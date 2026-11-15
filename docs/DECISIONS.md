@@ -1,43 +1,43 @@
-# Decisions taken while building the mockup
+# Decisões tomadas durante a construção do mockup
 
-`REQUIREMENTS.md` is the source of truth. Its assumptions A1–A8 (§12) are applied as written. The points below are gaps or ambiguities that I resolved myself during the build, each with the simplest workable option.
+A referência principal é o `REQUIREMENTS.md`, e os seus pressupostos A1–A8 (§12) foram aplicados tal como estão escritos. Os pontos abaixo são lacunas ou ambiguidades resolvidas durante a construção, sempre com a opção mais simples que funciona.
 
-## Money and pricing
-1. **Amounts are integer cents.** Percentages are applied in basis points with half-up rounding to the cent (`src/domain/money.ts`). For example, 2,5 % of 45,00 € = 1,125 € → **1,13 €**.
-2. **pt-PT format:** `105,00 €`. Thousands are grouped with a space only from five digits up (`1234,56 €`, `12 345,67 €`), following Portuguese typographic convention.
-3. **The ledger has signed entries.** A cancellation never deletes anything. It appends reversal entries (negative `valor_entidade`, `comissão_entidade`, `comissão_caçador`) plus a `reembolso`, `retenção_plataforma` or `penalização_entidade` entry. Totals are the sum of the entries. Platform gross revenue = hunter fees + entity commissions + penalties + retentions.
+## Valores e preços
+1. **Os valores são guardados em cêntimos inteiros.** As percentagens são aplicadas em pontos base, com arredondamento ao cêntimo (metade para cima), em `src/domain/money.ts`. Por exemplo, 2,5 % de 45,00 € = 1,125 € → **1,13 €**.
+2. **Formato pt-PT:** `105,00 €`. Os milhares só são separados por espaço a partir de cinco algarismos (`1234,56 €`, `12 345,67 €`), segundo a convenção tipográfica portuguesa.
+3. **Os movimentos têm sinal.** Um cancelamento nunca apaga nada. Acrescenta movimentos de anulação (`valor_entidade`, `comissão_entidade` e `comissão_caçador` negativos) e um movimento de `reembolso`, `retenção_plataforma` ou `penalização_entidade`. Os totais são a soma dos movimentos. Receita bruta da plataforma = comissões dos caçadores + comissões das entidades + penalizações + retenções.
 
-## Cancellations and resale
-4. **Which booking counts as a resale.** Any booking for the same jornada that is created *after* a hunter's cancellation, and then confirmed, fills the oldest pending resale slot (FIFO), even if the jornada also had never-sold free slots. This is the simplest rule that makes scenario 4 work, and it favours the hunter who cancelled.
-5. **Unresold cancellations are settled at the jornada start** (A6). They are also settled as "não revendida" if the entity cancels the jornada first, because the hunter had already given up the slot.
-6. **Giving up before paying** (the "Desistir" button on the payment screen) moves the booking to `expirada` and releases the slot. No new status was added.
+## Cancelamentos e revenda
+4. **Que reserva conta como revenda.** Qualquer reserva da mesma jornada criada *depois* do cancelamento de um caçador, e depois confirmada, ocupa a vaga de revenda pendente mais antiga (pela ordem dos cancelamentos), mesmo que a jornada ainda tenha vagas que nunca foram vendidas. É a regra mais simples que faz funcionar o cenário 4, e favorece o caçador que cancelou.
+5. **Os cancelamentos não revendidos são resolvidos no início da jornada** (A6). Também são tratados como "não revendida" se a entidade cancelar a jornada primeiro, porque o caçador já tinha desistido da vaga.
+6. **Desistir antes de pagar** (botão "Desistir" no ecrã de pagamento) passa a reserva a `expirada` e liberta a vaga. Não foi criado nenhum estado novo.
 
-## Payments and holds
-7. **Transfer is offered only while `start − 24 h > now`.** The deadline is `min(now + 48 h, start − 24 h)`. MB WAY holds are 15 min, capped at the jornada start.
-8. **MB WAY auto-confirms after 5 simulated seconds.** The dev menu can switch this off, so an MB WAY hold can be left to expire, and can confirm a payment by hand.
-9. **Hold for lottery winners:** 48 h from the draw (capped at the jornada start). The hunter picks the payment method when paying.
+## Pagamentos e retenções
+7. **A transferência só é oferecida enquanto `início − 24 h > agora`.** O prazo é `min(agora + 48 h, início − 24 h)`. A retenção do MB WAY é de 15 min, limitada ao início da jornada.
+8. **O MB WAY confirma-se sozinho ao fim de 5 segundos simulados.** O menu de demonstração permite desligar isto, para deixar expirar uma retenção MB WAY, e confirmar um pagamento à mão.
+9. **Retenção para os selecionados no sorteio:** 48 h a contar do sorteio (limitada ao início da jornada). O caçador escolhe o método de pagamento quando paga.
 
-## Lottery
-10. **Residents and members share the top priority rank.** Each rank is shuffled with a seeded PRNG (mulberry32). Entrants are sorted by id first, so the same seed always gives the same order. The seed is stored on the jornada and in the audit log.
-11. **The draw can run as soon as the application deadline has passed.** `lotteryAt` is the announced date and is not enforced. The seed field defaults to a value derived from the clock and can be edited.
-12. **Reserve list:** when a lottery booking expires or is cancelled before the jornada starts, the next reserve gets a `pendente_pagamento` booking with a 48 h hold. Lottery jornadas never switch to direct booking.
-13. **Priority criteria (residence, membership) are soft:** they only set the priority group. Licence and insurance are hard criteria that block.
+## Sorteio
+10. **Residentes e sócios partilham o primeiro nível de prioridade.** Cada nível é baralhado com um gerador pseudoaleatório com semente (mulberry32). Os candidatos são primeiro ordenados por id, para que a mesma semente dê sempre a mesma ordem. A semente fica guardada na jornada e no histórico.
+11. **O sorteio pode ser realizado logo que o prazo de candidatura termina.** `lotteryAt` é a data anunciada e não é imposta. O campo da semente tem um valor por omissão derivado do relógio e pode ser editado.
+12. **Lista de suplentes:** quando uma reserva de sorteio expira ou é cancelada antes do início da jornada, o suplente seguinte recebe uma reserva `pendente_pagamento` com retenção de 48 h. As jornadas com sorteio nunca passam a reserva direta.
+13. **Os critérios de prioridade (residência, sócio) não bloqueiam:** só definem o grupo de prioridade. A licença e o seguro são critérios obrigatórios que bloqueiam.
 
-## Location, field day, declarations
-14. **Exact location is decided per zone.** A hunter sees the perimeter and meeting point of a zone if they have any confirmed-or-later booking (confirmada, presente, declarada, validada, ausente) in that zone, including past ones. The seed gives Ana no booking in ZCM de Vale Fictício, so the reveal in scenario 1 is visible.
-15. **Check-in is allowed at any time on the jornada's calendar date** (simulated clock).
-16. **Declaring requires a check-in** (`presente`). The hunter's app says so if the entity hasn't checked them in yet. The window closes 48 h after the jornada ends (A7).
-17. **Corrections keep the declared values in `entries` and put the validated values in `correction.after`,** together with the mandatory reason. Reports show declared and validated totals side by side.
-18. **Confirmed bookings without a check-in become `ausente` at the jornada end time.**
-19. **"Hunting effort" (§9)** is shown as validated harvest per participant present. Attendance duration is not tracked.
+## Localização, terreno e declarações
+14. **A localização exata é decidida por zona.** Um caçador vê o perímetro e o ponto de encontro de uma zona se tiver nessa zona alguma reserva confirmada ou num estado posterior (confirmada, presente, declarada, validada, ausente), incluindo reservas passadas. Nos dados de exemplo, a Ana não tem reservas na ZCM de Vale Fictício, para que no cenário 1 se veja a localização a aparecer.
+15. **O registo de presença é permitido a qualquer hora do dia da jornada** (relógio simulado).
+16. **Declarar exige o registo de presença** (`presente`). Se a entidade ainda não registou a presença, a app do caçador diz isso. O prazo fecha 48 h depois do fim da jornada (A7).
+17. **As correções mantêm os valores declarados em `entries` e põem os valores validados em `correction.after`,** com o motivo obrigatório. Os relatórios mostram lado a lado os totais declarados e os validados.
+18. **As reservas confirmadas sem registo de presença passam a `ausente` à hora de fim da jornada.**
+19. **"Esforço de caça" (§9)** é mostrado como abates validados por participante presente. A duração da presença não é registada.
 
-## Simulated clock and seed
-20. **The clock runs in real time** (1 simulated second per second) and can be paused. Jumps process every due event (MB WAY auto-confirm, hold expiry, settlement at start, absences at end) in chronological order. Moving the clock backwards is not offered.
-21. **"Ir para a data da jornada"** moves the clock to the chosen jornada's start time. A "Fim" button moves it to one minute after the end.
-22. **The seed is replayed through the real engine** on a timeline that starts 40 days before "now", so every ledger and audit entry is consistent. "Now" after a reset is **16/11/2026 07:30**. The pending transfer has the fixed reference `JR-7K3Q9-T` used in AC-A2.
-23. **The seed has 14 hunters (the minimum was 6).** AC-E2 needs 12 applicants with 4 residents. The 6 "named" hunters from §11.1 are Ana, Bruno, Carla, Diogo, Eduardo and Filipa.
+## Relógio simulado e dados de exemplo
+20. **O relógio corre em tempo real** (1 segundo simulado por segundo) e pode ser posto em pausa. Os saltos processam por ordem cronológica todos os eventos devidos: confirmação automática do MB WAY, expiração de retenções, resolução no início da jornada, ausências no fim. Não há forma de andar com o relógio para trás.
+21. **"Ir para a data da jornada"** leva o relógio à hora de início da jornada escolhida. Um botão "Fim" leva-o a um minuto depois do fim.
+22. **Os dados de exemplo são gerados correndo o próprio motor da app** numa linha temporal que começa 40 dias antes do "agora", para que todos os movimentos e o histórico fiquem coerentes. Depois de repor os dados, o "agora" é **16/11/2026 07:30**. A transferência pendente tem a referência fixa `JR-7K3Q9-T`, usada no AC-A2.
+23. **Os dados de exemplo têm 14 caçadores (o mínimo era 6).** O AC-E2 precisa de 12 candidatos, 4 deles residentes. Os 6 caçadores "com nome" da §11.1 são a Ana, o Bruno, a Carla, o Diogo, o Eduardo e a Filipa.
 
-## UI and privacy
-24. **Entity operational views show hunter names** (Inscritos, Terreno, Revenda, Financeiro). These are the "entity's own operations views" allowed in §5.6. Relatórios and Estatísticas show aggregates only.
-25. **CSV export** uses `;` as separator, decimal commas and a UTF-8 BOM, so pt-PT Excel opens it correctly.
-26. **Stack:** as recommended, with Zustand for the store, Tailwind CSS v3, Leaflet used directly (no react-leaflet) and `qrcode.react` for QR codes. Map animations are off, so fast navigation never leaves a half-destroyed map.
+## Ecrãs e privacidade
+24. **As vistas de operação da entidade mostram os nomes dos caçadores** (Inscritos, Terreno, Revenda, Financeiro). São as "vistas de operação da própria entidade" permitidas na §5.6. Relatórios e Estatísticas mostram só valores agregados.
+25. **A exportação CSV** usa `;` como separador, vírgula decimal e BOM UTF-8, para o Excel em pt-PT a abrir corretamente.
+26. **Tecnologia:** a recomendada, com Zustand para o store, Tailwind CSS v3, Leaflet usado diretamente (sem react-leaflet) e `qrcode.react` para os QR. As animações do mapa estão desligadas, para que uma navegação rápida nunca deixe um mapa meio destruído.
