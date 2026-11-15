@@ -1,4 +1,6 @@
 import { useEffect, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes } from 'react';
+import { NavLink } from 'react-router-dom';
+import type { LucideIcon } from 'lucide-react';
 import { useStore } from '../store/store';
 import { BOOKING_STATUS_LABEL, RESALE_LABEL, type JornadaDisplayStatus } from '../domain/engine';
 import type { Booking } from '../domain/types';
@@ -10,8 +12,8 @@ export function cx(...c: (string | false | null | undefined)[]) {
 
 export function Banner() {
   return (
-    <div role="note" className="sticky top-0 z-[1100] bg-amber-300 text-amber-950 text-center text-xs font-bold tracking-wide py-1">
-      PROTÓTIPO — dados fictícios
+    <div role="note" className="sticky top-0 z-[1100] bg-stone-900 text-stone-300 text-center text-xs py-1">
+      <span className="font-medium text-amber-300">Protótipo</span> · dados fictícios
     </div>
   );
 }
@@ -22,12 +24,12 @@ export function Button({ variant = 'primary', small, className, ...p }: BtnProps
     <button
       {...p}
       className={cx(
-        'rounded-lg font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-mato-700 disabled:opacity-40 disabled:cursor-not-allowed',
-        small ? 'px-2.5 py-1 text-xs' : 'px-4 py-2 text-sm',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-mato-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100',
+        small ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm',
         variant === 'primary' && 'bg-mato-700 text-white hover:bg-mato-800',
-        variant === 'secondary' && 'bg-white text-mato-800 border border-mato-300 hover:bg-mato-50',
-        variant === 'danger' && 'bg-red-700 text-white hover:bg-red-800',
-        variant === 'ghost' && 'text-mato-800 hover:bg-mato-50',
+        variant === 'secondary' && 'bg-white text-stone-800 border border-stone-900/10 hover:bg-stone-100',
+        variant === 'danger' && 'bg-white text-red-700 border border-red-700/25 hover:bg-red-50',
+        variant === 'ghost' && 'text-stone-700 hover:bg-stone-100',
         className,
       )}
     />
@@ -36,10 +38,10 @@ export function Button({ variant = 'primary', small, className, ...p }: BtnProps
 
 export function Card({ children, className, title, actions }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode }) {
   return (
-    <section className={cx('bg-white rounded-xl border border-stone-200 shadow-sm', className)}>
+    <section className={cx('bg-white rounded-xl border border-stone-900/[0.08]', className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-2 px-4 pt-3">
-          {title && <h2 className="font-semibold text-stone-800">{title}</h2>}
+        <header className="flex items-center justify-between gap-2 px-4 pt-4">
+          {title && <h2 className="text-sm font-medium text-stone-900">{title}</h2>}
           {actions}
         </header>
       )}
@@ -48,18 +50,28 @@ export function Card({ children, className, title, actions }: { children: ReactN
   );
 }
 
-const TONES = {
-  green: 'bg-mato-100 text-mato-800 border-mato-200',
-  brown: 'bg-terra-100 text-terra-800 border-terra-200',
-  amber: 'bg-amber-100 text-amber-900 border-amber-200',
-  red: 'bg-red-100 text-red-800 border-red-200',
-  gray: 'bg-stone-100 text-stone-700 border-stone-200',
-  blue: 'bg-sky-100 text-sky-800 border-sky-200',
-  purple: 'bg-violet-100 text-violet-800 border-violet-200',
+/** Status tags are quiet: neutral text with one small dot that carries the meaning. */
+const DOTS = {
+  green: 'bg-mato-600',
+  amber: 'bg-amber-500',
+  red: 'bg-red-600',
+  blue: 'bg-stone-700',
+  purple: 'bg-stone-500',
+  brown: 'bg-terra-500',
+  gray: 'bg-stone-300',
 };
-export type Tone = keyof typeof TONES;
+export type Tone = keyof typeof DOTS;
 export function Chip({ children, tone = 'gray', className }: { children: ReactNode; tone?: Tone; className?: string }) {
-  return <span className={cx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap', TONES[tone], className)}>{children}</span>;
+  return (
+    <span className={cx('inline-flex items-center gap-1.5 rounded-md bg-stone-100 px-2 py-0.5 text-xs text-stone-700 whitespace-nowrap', className)}>
+      <span aria-hidden className={cx('h-1.5 w-1.5 rounded-full flex-none', DOTS[tone])} />
+      {children}
+    </span>
+  );
+}
+/** A plain tag without status meaning, like a species or a modality. */
+export function Tag({ children }: { children: ReactNode }) {
+  return <span className="inline-flex items-center rounded-md border border-stone-900/10 px-2 py-0.5 text-xs text-stone-600 whitespace-nowrap">{children}</span>;
 }
 
 const BOOKING_TONE: Record<Booking['status'], Tone> = {
@@ -92,7 +104,7 @@ export function DeclChip({ st }: { st: DeclarationState }) {
 export function Field({ label, children, hint, error }: { label: string; children: ReactNode; hint?: string; error?: string }) {
   return (
     <label className="block text-sm">
-      <span className="block font-medium text-stone-700 mb-1">{label}</span>
+      <span className="block text-stone-700 mb-1.5">{label}</span>
       {children}
       {hint && <span className="block text-xs text-stone-500 mt-1">{hint}</span>}
       {error && <span className="block text-xs text-red-700 mt-1">{error}</span>}
@@ -100,7 +112,7 @@ export function Field({ label, children, hint, error }: { label: string; childre
   );
 }
 
-const inputCls = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-mato-500';
+const inputCls = 'w-full h-10 rounded-lg border border-stone-900/15 bg-white px-3 text-sm text-stone-900 placeholder:text-stone-400 transition-colors duration-150 hover:border-stone-900/25 focus:outline-none focus:border-mato-600 focus:ring-2 focus:ring-mato-600/20';
 export function Input(p: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...p} className={cx(inputCls, p.className)} />;
 }
@@ -120,11 +132,11 @@ export function Modal({ open, title, children, onClose, footer }: { open: boolea
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[1200] bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="bg-white rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="px-5 pt-4 pb-2 font-semibold text-lg text-stone-800">{title}</div>
-        <div className="px-5 pb-4 text-sm text-stone-700 space-y-3">{children}</div>
-        {footer && <div className="px-5 py-3 border-t border-stone-200 flex justify-end gap-2">{footer}</div>}
+    <div className="fixed inset-0 z-[1200] bg-stone-950/40 flex items-center justify-center p-4" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={title} className="bg-white rounded-2xl border border-stone-900/10 shadow-[0_8px_24px_rgba(0,0,0,0.08)] w-full max-w-md max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="px-6 pt-5 pb-2 text-lg font-medium text-stone-900">{title}</div>
+        <div className="px-6 pb-5 text-sm text-stone-700 space-y-3">{children}</div>
+        {footer && <div className="px-6 py-4 border-t border-stone-900/[0.08] flex justify-end gap-2">{footer}</div>}
       </div>
     </div>
   );
@@ -139,7 +151,7 @@ export function Toast() {
   }, [toast]);
   if (!toast) return null;
   return (
-    <div role="status" className={cx('fixed z-[1300] left-1/2 -translate-x-1/2 bottom-6 max-w-md w-[92%] rounded-lg px-4 py-3 text-sm shadow-lg', toast.kind === 'erro' ? 'bg-red-700 text-white' : 'bg-mato-800 text-white')}>
+    <div role="status" className={cx('fixed z-[1300] left-1/2 -translate-x-1/2 bottom-6 max-w-md w-[92%] rounded-lg px-4 py-3 text-sm shadow-[0_8px_24px_rgba(0,0,0,0.12)]', toast.kind === 'erro' ? 'bg-red-700 text-white' : 'bg-stone-900 text-stone-100')}>
       {toast.text}
     </div>
   );
@@ -147,10 +159,10 @@ export function Toast() {
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: { id: T; label: ReactNode }[] }) {
   return (
-    <div role="tablist" className="flex gap-1 border-b border-stone-200 overflow-x-auto">
+    <div role="tablist" className="flex gap-4 border-b border-stone-900/[0.08] overflow-x-auto">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={cx('px-3 py-2 text-sm whitespace-nowrap border-b-2 -mb-px', value === t.id ? 'border-mato-700 text-mato-800 font-semibold' : 'border-transparent text-stone-500 hover:text-stone-800')}>
+          className={cx('py-2 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors duration-150', value === t.id ? 'border-mato-700 text-stone-900 font-medium' : 'border-transparent text-stone-500 hover:text-stone-800')}>
           {t.label}
         </button>
       ))}
@@ -164,10 +176,10 @@ export function Empty({ children }: { children: ReactNode }) {
 
 export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="bg-white rounded-xl border border-stone-200 p-4">
-      <div className="text-xs uppercase tracking-wide text-stone-500">{label}</div>
-      <div className="text-2xl font-bold text-stone-800 mt-1">{value}</div>
-      {sub && <div className="text-xs text-stone-500 mt-1">{sub}</div>}
+    <div className="bg-white rounded-xl border border-stone-900/[0.08] p-5">
+      <div className="text-sm text-stone-500">{label}</div>
+      <div className="text-[28px] leading-none font-medium text-stone-900 mt-3 tabular-nums">{value}</div>
+      {sub && <div className="text-xs text-stone-500 mt-2">{sub}</div>}
     </div>
   );
 }
@@ -177,15 +189,15 @@ export function Table({ head, rows, empty = 'Sem registos.' }: { head: ReactNode
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-xs uppercase text-stone-500 border-b border-stone-200">
-            {head.map((h, i) => <th key={i} className="py-2 pr-3 font-medium">{h}</th>)}
+          <tr className="text-left text-xs text-stone-500 border-b border-stone-900/[0.08]">
+            {head.map((h, i) => <th key={i} className="py-2 pr-4 font-normal">{h}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 && <tr><td colSpan={head.length} className="py-6 text-center text-stone-500">{empty}</td></tr>}
           {rows.map((r, i) => (
-            <tr key={i} className="border-b border-stone-100 align-top">
-              {r.map((c, j) => <td key={j} className="py-2 pr-3">{c}</td>)}
+            <tr key={i} className="border-b border-stone-900/[0.05] align-top hover:bg-stone-50 transition-colors duration-150">
+              {r.map((c, j) => <td key={j} className="py-2.5 pr-4">{c}</td>)}
             </tr>
           ))}
         </tbody>
@@ -198,10 +210,49 @@ export function Bar({ label, value, max, text }: { label: string; value: number;
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
     <div className="text-sm">
-      <div className="flex justify-between"><span>{label}</span><span className="text-stone-600">{text ?? value}</span></div>
-      <div className="h-2 bg-stone-100 rounded"><div className="h-2 bg-mato-500 rounded" style={{ width: `${Math.min(100, pct)}%` }} /></div>
+      <div className="flex justify-between mb-1.5"><span className="text-stone-700">{label}</span><span className="font-mono text-xs text-stone-500 tabular-nums">{text ?? value}</span></div>
+      <div className="h-1.5 bg-stone-100 rounded-full"><div className="h-1.5 bg-mato-600 rounded-full" style={{ width: `${Math.min(100, pct)}%` }} /></div>
     </div>
   );
 }
 
-export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** The product mark: a flat topographic contour, the signature of a field notebook. */
+export function Mark({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" className={cx('flex-none text-mato-700', className)} fill="none" stroke="currentColor" strokeWidth="1.5">
+      <rect x="1" y="1" width="22" height="22" rx="6" className="fill-mato-700 stroke-none" />
+      <path d="M5 15c2.5-3 5-3.5 7-1.5s4.5 1.5 7-1.5" className="stroke-white" strokeLinecap="round" />
+      <path d="M5 10.5c2.5-3 5-3.5 7-1.5s4.5 1.5 7-1.5" className="stroke-white/60" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Wordmark used by the desktop shells. */
+export function Wordmark({ sub }: { sub: string }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <Mark />
+      <div>
+        <div className="text-[15px] font-semibold leading-tight text-stone-900">Jornada</div>
+        <div className="text-xs text-stone-500 leading-tight">{sub}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Side navigation shared by the entity portal and the backoffice. */
+export function SideNav({ base, items, label }: { base: string; items: readonly (readonly [string, string, LucideIcon])[]; label: string }) {
+  return (
+    <nav className="flex-1 px-3 space-y-0.5" aria-label={label}>
+      {items.map(([to, text, Icon]) => (
+        <NavLink key={to} to={`${base}/${to}`}
+          className={({ isActive }) => cx('flex items-center gap-2.5 h-9 rounded-lg px-2.5 text-sm transition-colors duration-150', isActive ? 'bg-white text-stone-900 font-medium border border-stone-900/[0.08]' : 'text-stone-600 border border-transparent hover:bg-stone-900/[0.04] hover:text-stone-900')}>
+          <Icon aria-hidden size={16} strokeWidth={1.5} />
+          {text}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+export const cap =(s: string) => s.charAt(0).toUpperCase() + s.slice(1);

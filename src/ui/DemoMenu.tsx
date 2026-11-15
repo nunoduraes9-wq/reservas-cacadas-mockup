@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Pause, Play, SlidersHorizontal, X } from 'lucide-react';
 import { useStore, useS, useAct } from '../store/store';
 import * as E from '../domain/engine';
 import { DAY, fmtDateTime, HOUR, MIN, weekday, ymd } from '../domain/time';
@@ -54,20 +55,20 @@ export function DemoMenu() {
     <>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="fixed z-[1150] right-3 bottom-20 md:bottom-4 rounded-full bg-stone-900 text-white shadow-lg px-4 py-2 text-sm font-semibold hover:bg-stone-700"
+        className="fixed z-[1150] right-3 bottom-20 md:bottom-4 inline-flex items-center gap-2 h-9 rounded-lg bg-stone-900 text-stone-100 shadow-[0_8px_24px_rgba(0,0,0,0.12)] px-3 text-sm font-medium transition-colors duration-150 hover:bg-stone-800"
         aria-expanded={open}
       >
-        ⚙ Demo
+        <SlidersHorizontal aria-hidden size={16} strokeWidth={1.5} />Demo
       </button>
       {open && (
-        <aside className="fixed z-[1150] right-3 bottom-32 md:bottom-16 w-[340px] max-w-[94vw] max-h-[75vh] overflow-auto rounded-xl bg-stone-900 text-stone-100 shadow-2xl p-4 text-sm space-y-4" aria-label="Menu de demonstração">
+        <aside className="fixed z-[1150] right-3 bottom-32 md:bottom-16 w-[340px] max-w-[94vw] max-h-[75vh] overflow-auto rounded-2xl bg-stone-900 text-stone-100 border border-white/10 shadow-[0_8px_24px_rgba(0,0,0,0.18)] p-4 text-sm space-y-4" aria-label="Menu de demonstração">
           <div className="flex justify-between items-center">
-            <strong>Menu de demonstração</strong>
-            <button onClick={() => setOpen(false)} aria-label="Fechar" className="text-stone-400 hover:text-white">✕</button>
+            <span className="font-medium">Menu de demonstração</span>
+            <button onClick={() => setOpen(false)} aria-label="Fechar" className="text-stone-400 hover:text-white transition-colors duration-150"><X aria-hidden size={16} strokeWidth={1.5} /></button>
           </div>
 
           <section className="space-y-2">
-            <div className="text-xs uppercase text-stone-400">Utilizador</div>
+            <div className="text-xs text-stone-400">Utilizador</div>
             <Select
               value={s.currentUserId ?? ''}
               onChange={(e) => {
@@ -86,14 +87,14 @@ export function DemoMenu() {
           </section>
 
           <section className="space-y-2">
-            <div className="text-xs uppercase text-stone-400">Relógio simulado</div>
+            <div className="text-xs text-stone-400">Relógio simulado</div>
             <div className="font-mono text-base">{fmtDateTime(s.now)} <span className="text-stone-400 text-xs">({weekday(ymd(s.now))})</span></div>
             <div className="flex flex-wrap gap-2">
               <Button small variant="secondary" onClick={() => jump(15 * MIN)}>+15 min</Button>
               <Button small variant="secondary" onClick={() => jump(HOUR)}>+1 h</Button>
               <Button small variant="secondary" onClick={() => jump(DAY)}>+1 dia</Button>
               <Button small variant="secondary" onClick={() => jump(48 * HOUR)}>+48 h</Button>
-              <Button small variant="ghost" className="!text-stone-200" onClick={() => setRunning(!running)}>{running ? '⏸ Pausar' : '▶ Retomar'}</Button>
+              <Button small variant="ghost" className="!text-stone-200" onClick={() => setRunning(!running)}>{running ? <><Pause aria-hidden size={14} strokeWidth={1.5} />Pausar</> : <><Play aria-hidden size={14} strokeWidth={1.5} />Retomar</>}</Button>
             </div>
             <div className="flex gap-2">
               <Select value={jid} onChange={(e) => setJid(e.target.value)} className="!text-stone-900 !py-1 text-xs" aria-label="Jornada">
@@ -114,15 +115,15 @@ export function DemoMenu() {
           </section>
 
           <section className="space-y-2">
-            <div className="text-xs uppercase text-stone-400">Rede (modo offline)</div>
+            <div className="text-xs text-stone-400">Rede (modo offline)</div>
             <div className="flex gap-2">
-              <button onClick={() => act((d) => E.setOnline(d, true), 'Online: declarações pendentes sincronizadas.')} className={cx('flex-1 rounded-lg py-1.5 font-semibold', s.online ? 'bg-mato-500 text-white' : 'bg-stone-700')}>Online</button>
-              <button onClick={() => act((d) => E.setOnline(d, false))} className={cx('flex-1 rounded-lg py-1.5 font-semibold', !s.online ? 'bg-red-600 text-white' : 'bg-stone-700')}>Sem rede</button>
+              <button onClick={() => act((d) => E.setOnline(d, true), 'Online: declarações pendentes sincronizadas.')} className={cx('flex-1 rounded-lg h-8 font-medium transition-colors duration-150', s.online ? 'bg-stone-100 text-stone-900' : 'bg-stone-800 text-stone-300 hover:bg-stone-700')}>Online</button>
+              <button onClick={() => act((d) => E.setOnline(d, false))} className={cx('flex-1 rounded-lg h-8 font-medium transition-colors duration-150', !s.online ? 'bg-red-700 text-white' : 'bg-stone-800 text-stone-300 hover:bg-stone-700')}>Sem rede</button>
             </div>
           </section>
 
           <section className="space-y-2">
-            <div className="text-xs uppercase text-stone-400">Pagamentos</div>
+            <div className="text-xs text-stone-400">Pagamentos</div>
             <label className="flex items-center gap-2 text-xs">
               <input type="checkbox" checked={s.mbwayAutoConfirm} onChange={(e) => act((d) => { d.mbwayAutoConfirm = e.target.checked; })} />
               Confirmar MB WAY automaticamente após 5 s

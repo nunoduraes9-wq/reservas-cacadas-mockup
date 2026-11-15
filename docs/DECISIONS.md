@@ -41,3 +41,12 @@ A referência principal é o `REQUIREMENTS.md`, e os seus pressupostos A1–A8 (
 24. **As vistas de operação da entidade mostram os nomes dos caçadores** (Inscritos, Terreno, Revenda, Financeiro). São as "vistas de operação da própria entidade" permitidas na §5.6. Relatórios e Estatísticas mostram só valores agregados.
 25. **A exportação CSV** usa `;` como separador, vírgula decimal e BOM UTF-8, para o Excel em pt-PT a abrir corretamente.
 26. **Tecnologia:** a recomendada, com Zustand para o store, Tailwind CSS v3, Leaflet usado diretamente (sem react-leaflet) e `qrcode.react` para os QR. As animações do mapa estão desligadas, para que uma navegação rápida nunca deixe um mapa meio destruído.
+
+## Design
+27. **O design foi revisto com a lista de verificação [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (CC BY 4.0).** Direção: *sóbrio, de campo, exato*, no mundo dos cadernos de campo e da cartografia de terreno.
+28. **Cores:** superfícies neutras (escala `stone`), linhas finas a 8 % de opacidade e um único acento verde-musgo (`mato-700`) para a ação principal e a seleção. As barras laterais deixaram de ser verde e castanho escuros.
+29. **Estados:** as pastilhas passaram a ser neutras, com um pequeno ponto de cor que leva o significado (verde bom, âmbar pendente, vermelho problema). Espécies e modalidades são etiquetas simples, sem cor.
+30. **Tipografia:** IBM Plex Sans para a interface e IBM Plex Mono para códigos de reserva, horas e coordenadas. Pesos 400 a 600, sem títulos a negrito pesado e sem etiquetas em maiúsculas.
+31. **Ícones:** todos os emoji foram trocados por ícones de linha `lucide-react` (16–20 px, traço 1,5).
+32. **Momento:** o ecrã de reserva confirmada é uma "senha de jornada", com o código em mono e o QR. A marca é uma curva de nível plana.
+33. **Faixa do protótipo:** passou a "Protótipo · dados fictícios", numa faixa escura discreta. Continua visível em todos os ecrãs, como pede a §2.1.

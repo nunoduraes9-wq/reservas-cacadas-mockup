@@ -5,40 +5,42 @@ import * as E from '../domain/engine';
 import { eur } from '../domain/money';
 import { fmtDate, fmtDateTime } from '../domain/time';
 import { BOOKING_STATUS_LABEL } from '../domain/engine';
-import { BookingChip, Button, Card, Chip, Field, Input, Modal, Select, Stat, Table, Textarea, cx, cap } from '../ui/ui';
+import { BarChart3, Building2, CreditCard, LayoutDashboard, MessageSquare, Percent, ScrollText } from 'lucide-react';
+import { BookingChip, Button, Card, Chip, Field, Input, Modal, Select, SideNav, Stat, Table, Textarea, Wordmark, cx, cap } from '../ui/ui';
 import { MapView } from '../ui/MapView';
 import { StatsPanel } from '../ui/Stats';
 import { AuditTable } from '../ui/AuditTable';
 import { LEDGER_LABEL } from '../entity/FinanceReports';
 import type { Booking, Complaint, LedgerType } from '../domain/types';
 
-const NAV = [['visao', 'Visão geral'], ['entidades', 'Entidades e zonas'], ['pagamentos', 'Pagamentos'], ['comissoes', 'Comissões e reembolsos'], ['reclamacoes', 'Reclamações'], ['estatisticas', 'Estatísticas'], ['auditoria', 'Auditoria']] as const;
+const NAV = [
+  ['visao', 'Visão geral', LayoutDashboard], ['entidades', 'Entidades e zonas', Building2], ['pagamentos', 'Pagamentos', CreditCard],
+  ['comissoes', 'Comissões e reembolsos', Percent], ['reclamacoes', 'Reclamações', MessageSquare], ['estatisticas', 'Estatísticas', BarChart3], ['auditoria', 'Auditoria', ScrollText],
+] as const;
 
 function Shell({ children }: { children: ReactNode }) {
   const me = useMe()!;
   const s = useS();
   return (
     <div className="flex min-h-[calc(100vh-24px)]">
-      <aside className="w-56 bg-terra-800 text-terra-50 flex-none hidden md:flex flex-col">
-        <div className="px-4 py-4"><div className="font-bold text-lg">Jornada</div><div className="text-xs text-terra-200">Backoffice</div></div>
-        <nav className="flex-1 px-2 space-y-0.5" aria-label="Backoffice">
-          {NAV.map(([to, label]) => <NavLink key={to} to={`/a/${to}`} className={({ isActive }) => cx('block rounded-lg px-3 py-2 text-sm', isActive ? 'bg-terra-600 text-white font-semibold' : 'hover:bg-terra-700')}>{label}</NavLink>)}
-        </nav>
-        <div className="p-4 text-xs text-terra-200">{me.name}</div>
+      <aside className="w-60 bg-stone-100 border-r border-stone-900/[0.08] flex-none hidden md:flex flex-col">
+        <div className="px-4 h-16 flex items-center"><Wordmark sub="Backoffice" /></div>
+        <SideNav base="/a" items={NAV} label="Backoffice" />
+        <div className="px-4 py-4 text-xs text-stone-500">{me.name}</div>
       </aside>
       <div className="flex-1 min-w-0">
-        <header className="bg-white border-b border-stone-200 px-6 py-3 flex justify-between items-center">
-          <div className="font-semibold">Administração da plataforma</div>
-          <div className="text-xs text-stone-500">agora: {fmtDateTime(s.now)}</div>
+        <header className="bg-white border-b border-stone-900/[0.08] px-8 h-16 flex justify-between items-center">
+          <div className="text-[15px] font-medium text-stone-900">Administração da plataforma</div>
+          <div className="text-xs text-stone-500">agora <span className="font-mono">{fmtDateTime(s.now)}</span></div>
         </header>
-        <nav className="md:hidden flex flex-wrap gap-1 p-2">{NAV.map(([to, label]) => <NavLink key={to} to={`/a/${to}`} className={({ isActive }) => cx('text-xs px-2 py-1 rounded', isActive ? 'bg-terra-600 text-white' : 'bg-stone-100')}>{label}</NavLink>)}</nav>
-        <main className="p-6 max-w-7xl">{children}</main>
+        <nav className="md:hidden flex flex-wrap gap-1 p-2">{NAV.map(([to, label]) => <NavLink key={to} to={`/a/${to}`} className={({ isActive }) => cx('text-xs px-2 py-1 rounded-md', isActive ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700')}>{label}</NavLink>)}</nav>
+        <main className="px-8 py-8 max-w-[1440px]">{children}</main>
       </div>
     </div>
   );
 }
 
-const H1 = ({ children }: { children: ReactNode }) => <h1 className="text-2xl font-bold text-stone-800 mb-4">{children}</h1>;
+const H1 = ({ children }: { children: ReactNode }) => <h1 className="text-[28px] leading-tight font-medium text-stone-900 mb-6">{children}</h1>;
 
 export function AdminRoutes() {
   return (

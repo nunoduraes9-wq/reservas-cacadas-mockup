@@ -1,10 +1,11 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Check, MapPin, Minus, X } from 'lucide-react';
 import { useAct, useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { priceBreakdown } from '../domain/pricing';
 import { eur } from '../domain/money';
 import { fmtDate, fmtDateTime, weekday } from '../domain/time';
-import { Button, Card, Chip, JornadaChip, cap } from '../ui/ui';
+import { Button, Card, Chip, JornadaChip, Tag, cap } from '../ui/ui';
 import { MapView } from '../ui/MapView';
 import { approxArea, speciesLabel } from '../ui/helpers';
 import { PageHead } from './HunterApp';
@@ -22,7 +23,7 @@ export function ZoneMap({ zone, height = 200, extraMarker }: { zone: Zone; heigh
           polygons: [{ points: zone.perimeter, label: `Perímetro ${zone.officialCode}` }],
           markers: [{ at: [zone.meetingPoint.lat, zone.meetingPoint.lng], label: `Ponto de encontro: ${zone.meetingPoint.description}` }, ...(extraMarker ? [extraMarker] : [])],
         }} />
-        <p className="text-xs text-mato-800 mt-1">📍 Ponto de encontro: {zone.meetingPoint.description} ({zone.meetingPoint.lat.toFixed(4)}, {zone.meetingPoint.lng.toFixed(4)})</p>
+        <p className="flex items-start gap-1.5 text-xs text-stone-600 mt-2"><MapPin aria-hidden size={14} strokeWidth={1.5} className="mt-0.5 flex-none text-mato-700" /><span>Ponto de encontro: {zone.meetingPoint.description} ({zone.meetingPoint.lat.toFixed(4)}, <span className="font-mono">{zone.meetingPoint.lng.toFixed(4)}</span>)</span></p>
       </div>
     );
   }
@@ -55,8 +56,8 @@ export function ZonePage() {
           ))}
         </div>
         <Card title="Espécies e modalidades">
-          <div className="flex flex-wrap gap-1">{z.species.map((sp) => <Chip key={sp} tone="green">{speciesLabel(sp)}</Chip>)}</div>
-          <div className="flex flex-wrap gap-1 mt-2">{z.modalities.map((m) => <Chip key={m} tone="brown">{m}</Chip>)}</div>
+          <div className="flex flex-wrap gap-1">{z.species.map((sp) => <Tag key={sp}>{speciesLabel(sp)}</Tag>)}</div>
+          <div className="flex flex-wrap gap-1 mt-2">{z.modalities.map((m) => <Tag key={m}>{m}</Tag>)}</div>
         </Card>
         <Card title="Regras"><p className="text-sm">{z.rules}</p></Card>
         <Card title="Acesso"><p className="text-sm">{z.access}</p></Card>
@@ -68,7 +69,7 @@ export function ZonePage() {
               <li key={j.id}>
                 <Link to={`/c/jornada/${j.id}`} className="flex justify-between py-2 text-sm hover:bg-mato-50">
                   <span>{fmtDate(j.date)} · {j.species.map(speciesLabel).join(', ')} · {j.modality}</span>
-                  <span className="font-semibold">{eur(priceBreakdown(j.basePrice).hunterTotal)}</span>
+                  <span className="font-medium">{eur(priceBreakdown(j.basePrice).hunterTotal)}</span>
                 </Link>
               </li>
             ))}
@@ -125,7 +126,7 @@ export function JornadaPage() {
             <tbody>
               <tr><td>Preço base</td><td className="text-right">{eur(pb.base)}</td></tr>
               <tr><td>Plataforma (5%)</td><td className="text-right">{eur(pb.hunterFee)}</td></tr>
-              <tr className="font-bold border-t border-stone-200"><td className="pt-1">Total a pagar</td><td className="text-right pt-1">{eur(pb.hunterTotal)}</td></tr>
+              <tr className="font-medium border-t border-stone-900/[0.08]"><td className="pt-1">Total a pagar</td><td className="text-right pt-1">{eur(pb.hunterTotal)}</td></tr>
             </tbody>
           </table>
         </Card>
@@ -133,7 +134,7 @@ export function JornadaPage() {
           <ul className="space-y-1 text-sm">
             {adm.rows.map((r) => (
               <li key={r.criterion} className="flex gap-2">
-                <span aria-hidden>{r.ok ? '✅' : r.hard ? '❌' : '➖'}</span>
+                <span aria-hidden className="flex-none">{r.ok ? <Check size={16} strokeWidth={1.5} className="text-mato-700 mt-0.5" /> : r.hard ? <X size={16} strokeWidth={1.5} className="text-red-700 mt-0.5" /> : <Minus size={16} strokeWidth={1.5} className="text-stone-400 mt-0.5" />}</span>
                 <span><span className="font-medium">{r.label}</span><br /><span className={r.ok ? 'text-stone-500' : r.hard ? 'text-red-700' : 'text-stone-500'}>{r.detail}</span></span>
               </li>
             ))}
@@ -179,12 +180,12 @@ export function AdmissionPage() {
         <Card>
           <ul className="space-y-3">
             {adm.rows.map((r) => (
-              <li key={r.criterion} className={`rounded-lg p-2 border ${r.ok ? 'border-mato-200 bg-mato-50' : r.hard ? 'border-red-200 bg-red-50' : 'border-stone-200'}`}>
+              <li key={r.criterion} className={`rounded-lg p-3 border bg-white ${r.ok || !r.hard ? 'border-stone-900/[0.08]' : 'border-red-700/25'}`}>
                 <div className="flex gap-2 text-sm">
-                  <span aria-hidden>{r.ok ? '✅' : r.hard ? '❌' : '➖'}</span>
+                  <span aria-hidden className="flex-none">{r.ok ? <Check size={16} strokeWidth={1.5} className="text-mato-700 mt-0.5" /> : r.hard ? <X size={16} strokeWidth={1.5} className="text-red-700 mt-0.5" /> : <Minus size={16} strokeWidth={1.5} className="text-stone-400 mt-0.5" />}</span>
                   <div className="flex-1">
                     <div className="font-medium">{r.label}</div>
-                    <div className={r.ok || !r.hard ? 'text-stone-600' : 'text-red-800 font-semibold'}>{r.detail}</div>
+                    <div className={r.ok || !r.hard ? 'text-stone-600' : 'text-red-700'}>{r.detail}</div>
                     {!r.ok && r.hard && r.docType && (
                       <Link to={`/c/perfil?doc=${r.docType}`} className="text-mato-700 underline text-xs">Carregar novo documento</Link>
                     )}
@@ -197,7 +198,7 @@ export function AdmissionPage() {
         {lottery && (
           <Card title="Sorteio">
             <dl className="grid grid-cols-2 gap-y-1 text-sm">
-              <dt className="text-stone-500">Grupo de prioridade</dt><dd className="font-semibold">{GROUP[adm.group]}</dd>
+              <dt className="text-stone-500">Grupo de prioridade</dt><dd className="font-medium">{GROUP[adm.group]}</dd>
               <dt className="text-stone-500">Candidaturas até</dt><dd>{j.applicationDeadline ? fmtDateTime(j.applicationDeadline) : '—'}</dd>
               <dt className="text-stone-500">Data do sorteio</dt><dd>{j.lotteryAt ? fmtDateTime(j.lotteryAt) : '—'}</dd>
             </dl>

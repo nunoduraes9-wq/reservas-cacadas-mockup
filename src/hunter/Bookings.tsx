@@ -45,7 +45,7 @@ export function MyBookings() {
           const z = E.getZone(s, j.zoneId);
           const offered = a.offeredBookingId ? E.getBooking(s, a.offeredBookingId) : undefined;
           return (
-            <div key={a.id} className="bg-white rounded-xl border border-stone-200 p-3">
+            <div key={a.id} className="bg-white rounded-xl border border-stone-900/[0.08] p-3">
               <div className="flex justify-between gap-2">
                 <Link to={`/c/jornada/${j.id}`} className="font-medium text-sm">{z.name} · {fmtDate(j.date)}</Link>
                 <Chip tone={a.status === 'selecionada' ? 'green' : a.status === 'não selecionada' ? 'amber' : a.status === 'expirada' ? 'gray' : 'blue'}>{a.status}</Chip>
@@ -71,13 +71,13 @@ function BookingRow({ b }: { b: Booking }) {
   const j = E.getJornada(s, b.jornadaId);
   const z = E.getZone(s, j.zoneId);
   return (
-    <Link to={b.status === 'pendente_pagamento' ? `/c/reserva/${b.id}/pagamento` : `/c/reserva/${b.id}`} className="block bg-white rounded-xl border border-stone-200 p-3 hover:border-mato-300">
+    <Link to={b.status === 'pendente_pagamento' ? `/c/reserva/${b.id}/pagamento` : `/c/reserva/${b.id}`} className="block bg-white rounded-xl border border-stone-900/[0.08] p-3 hover:border-stone-900/20 transition-colors duration-150">
       <div className="flex justify-between gap-2">
         <div>
           <div className="font-medium text-sm">{z.name}</div>
           <div className="text-xs text-stone-500">{fmtDate(j.date)} · {j.species.map(speciesLabel).join(', ')} · <span className="font-mono">{b.code}</span></div>
         </div>
-        <div className="text-sm font-semibold">{eur(b.totalPaid)}</div>
+        <div className="text-sm font-medium">{eur(b.totalPaid)}</div>
       </div>
       <div className="mt-1"><BookingChip b={b} /></div>
     </Link>
@@ -130,9 +130,9 @@ export function BookingDetail() {
           <div className="text-xs text-stone-500">{fmtDate(j.date)} · {j.startTime}–{j.endTime} · {j.species.map(speciesLabel).join(', ')}</div>
         </Card>
         {confirmedLike && (
-          <div className="text-center bg-white rounded-xl border border-stone-200 p-3">
+          <div className="text-center bg-white rounded-xl border border-stone-900/[0.08] p-3">
             <QRCodeSVG value={b.code} size={120} className="inline-block" />
-            <div className="font-mono font-bold mt-1">{b.code}</div>
+            <div className="font-mono font-medium mt-1">{b.code}</div>
           </div>
         )}
         <Card title="Estado">
@@ -154,12 +154,12 @@ export function BookingDetail() {
         <Card title="Pagamento">
           {pays.length === 0 && <p className="text-sm text-stone-500">Ainda sem pagamento.</p>}
           {pays.map((p) => (
-            <div key={p.id} className="text-sm flex justify-between border-b border-stone-100 py-1">
+            <div key={p.id} className="text-sm flex justify-between border-b border-stone-900/[0.05] py-1">
               <span>{p.method === 'mbway' ? 'MB WAY' : 'Transferência'} · <span className="font-mono text-xs">{p.reference}</span></span>
               <span>{eur(p.amount)} · {p.status}</span>
             </div>
           ))}
-          {totals.refunds > 0 && <p className="text-sm mt-2 text-mato-800 font-semibold">Reembolso: {eur(totals.refunds)}</p>}
+          {totals.refunds > 0 && <p className="text-sm mt-2 text-mato-800 font-medium">Reembolso: {eur(totals.refunds)}</p>}
           {b.resaleStatus === 'aguarda_revenda' && <p className="text-xs mt-2 text-amber-800">A sua vaga está em revenda. Se for revendida até ao início da jornada, recebe {eur(resold.hunterRefund)}; caso contrário, não há reembolso.</p>}
           {b.resaleStatus === 'não_revendida' && <p className="text-xs mt-2 text-stone-600">A vaga não foi revendida até ao início da jornada: sem reembolso.</p>}
         </Card>
@@ -176,7 +176,7 @@ export function BookingDetail() {
         <Button variant="danger" onClick={() => { if (act((d) => E.cancelByHunter(d, me.id, b.id), 'Reserva cancelada. A vaga foi colocada em revenda.')) setCancelOpen(false); }}>Confirmar cancelamento</Button>
       </>}>
         <p>Pagou {eur(b.totalPaid)}. A sua vaga passa para revenda.</p>
-        <p className="font-semibold">Se a vaga for revendida: reembolso de {eur(resold.hunterRefund)}. Se não for revendida: sem reembolso.</p>
+        <p className="font-medium">Se a vaga for revendida: reembolso de {eur(resold.hunterRefund)}. Se não for revendida: sem reembolso.</p>
         <p className="text-xs text-stone-500">O resultado é decidido quando a vaga for revendida (reembolso imediato) ou no início da jornada ({fmtDateTime(E.jornadaStart(j))}). A plataforma retém {eur(resold.platformKeeps)} em caso de revenda.</p>
       </Modal>
 

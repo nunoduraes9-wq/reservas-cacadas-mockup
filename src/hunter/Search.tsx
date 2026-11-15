@@ -6,7 +6,7 @@ import { priceBreakdown } from '../domain/pricing';
 import { eur, parseEur } from '../domain/money';
 import { fmtDate, weekday } from '../domain/time';
 import { MODALITIES, REGIONS, SPECIES } from '../domain/seed';
-import { Button, Chip, Empty, Field, Input, Select, cx } from '../ui/ui';
+import { Button, Chip, Empty, Field, Input, Select, Tag, cx } from '../ui/ui';
 import { MapView } from '../ui/MapView';
 import { approxArea, speciesLabel } from '../ui/helpers';
 import { PageHead } from './HunterApp';
@@ -44,18 +44,18 @@ export function Search() {
   return (
     <div>
       <PageHead title="Pesquisar jornadas" />
-      <div className="px-4 space-y-2">
-        <button className="text-xs text-mato-700 underline" onClick={() => setShowFilters((v) => !v)}>{showFilters ? 'Esconder filtros' : 'Mostrar filtros'}</button>
+      <div className="px-4 space-y-3">
+        <button className="text-sm text-mato-700 hover:text-mato-800 transition-colors duration-150" onClick={() => setShowFilters((v) => !v)}>{showFilters ? 'Esconder filtros' : 'Mostrar filtros'}</button>
         {showFilters && (
-          <div className="grid grid-cols-2 gap-2 bg-white rounded-xl border border-stone-200 p-3">
+          <div className="grid grid-cols-2 gap-3 bg-white rounded-xl border border-stone-900/[0.08] p-4">
             <Field label="Espécie"><Select value={f.species} onChange={(e) => upd('species', e.target.value)}><option value="">Todas</option>{SPECIES.map((x) => <option key={x} value={x}>{speciesLabel(x)}</option>)}</Select></Field>
             <Field label="Região"><Select value={f.region} onChange={(e) => upd('region', e.target.value)}><option value="">Todas</option>{REGIONS.map((x) => <option key={x}>{x}</option>)}</Select></Field>
             <Field label="De"><Input type="date" value={f.from} onChange={(e) => upd('from', e.target.value)} /></Field>
             <Field label="Até"><Input type="date" value={f.to} onChange={(e) => upd('to', e.target.value)} /></Field>
             <Field label="Modalidade"><Select value={f.modality} onChange={(e) => upd('modality', e.target.value)}><option value="">Todas</option>{MODALITIES.map((x) => <option key={x}>{x}</option>)}</Select></Field>
-            <div className="grid grid-cols-2 gap-1">
-              <Field label="Total mín. €"><Input inputMode="decimal" value={f.min} onChange={(e) => upd('min', e.target.value)} placeholder="0" /></Field>
-              <Field label="máx. €"><Input inputMode="decimal" value={f.max} onChange={(e) => upd('max', e.target.value)} placeholder="500" /></Field>
+            <div className="col-span-2 grid grid-cols-2 gap-3">
+              <Field label="Preço mín. €"><Input inputMode="decimal" value={f.min} onChange={(e) => upd('min', e.target.value)} placeholder="0" /></Field>
+              <Field label="Preço máx. €"><Input inputMode="decimal" value={f.max} onChange={(e) => upd('max', e.target.value)} placeholder="500" /></Field>
             </div>
             {active && <Button small variant="ghost" className="col-span-2" onClick={clear}>Limpar filtros</Button>}
           </div>
@@ -100,21 +100,21 @@ function ResultCard({ id, compact }: { id: string; compact?: boolean }) {
   const resale = E.resaleSlots(s, j);
   const total = priceBreakdown(j.basePrice).hunterTotal;
   return (
-    <Link to={`/c/jornada/${j.id}`} className="block bg-white rounded-xl border border-stone-200 p-3 hover:border-mato-300 shadow-sm">
+    <Link to={`/c/jornada/${j.id}`} className="block bg-white rounded-xl border border-stone-900/[0.08] p-4 hover:border-stone-900/20 transition-colors duration-150">
       <div className="flex justify-between gap-2">
         <div>
-          <div className="font-semibold text-stone-800">{z.name}</div>
+          <div className="font-medium text-stone-900">{z.name}</div>
           <div className="text-xs text-stone-500">{z.region} · {fmtDate(j.date)} ({weekday(j.date)}) · {j.startTime}</div>
         </div>
         <div className="text-right">
-          <div className="font-bold text-mato-800">{eur(total)}</div>
-          <div className="text-[10px] text-stone-500">total c/ taxa</div>
+          <div className="font-medium text-stone-900 whitespace-nowrap tabular-nums">{eur(total)}</div>
+          <div className="text-[11px] text-stone-500 whitespace-nowrap">total c/ taxa</div>
         </div>
       </div>
       {!compact && (
-        <div className="flex flex-wrap gap-1 mt-2">
-          {j.species.map((sp) => <Chip key={sp} tone="green">{speciesLabel(sp)}</Chip>)}
-          <Chip tone="brown">{j.modality}</Chip>
+        <div className="flex flex-wrap gap-1 mt-3">
+          {j.species.map((sp) => <Tag key={sp}>{speciesLabel(sp)}</Tag>)}
+          <Tag>{j.modality}</Tag>
         </div>
       )}
       <div className="flex flex-wrap gap-1 mt-2 items-center">

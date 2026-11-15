@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
+import { CalendarPlus, Loader2 } from 'lucide-react';
 import { useAct, useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { priceBreakdown } from '../domain/pricing';
@@ -18,7 +19,7 @@ function MethodPicker({ value, onChange, transferOk }: { value: PaymentMethod; o
   const opt = (m: PaymentMethod, title: string, sub: string, disabled = false) => (
     <button type="button" disabled={disabled} onClick={() => onChange(m)} aria-pressed={value === m}
       className={cx('text-left rounded-lg border p-3 w-full', value === m ? 'border-mato-600 bg-mato-50 ring-1 ring-mato-600' : 'border-stone-300 bg-white', disabled && 'opacity-50')}>
-      <div className="font-semibold text-sm">{title}</div>
+      <div className="font-medium text-sm">{title}</div>
       <div className="text-xs text-stone-500">{sub}</div>
     </button>
   );
@@ -58,7 +59,7 @@ export function NewPaymentPage() {
           <table className="w-full text-sm mt-2"><tbody>
             <tr><td>Preço base</td><td className="text-right">{eur(pb.base)}</td></tr>
             <tr><td>Plataforma (5%)</td><td className="text-right">{eur(pb.hunterFee)}</td></tr>
-            <tr className="font-bold"><td>Total</td><td className="text-right">{eur(pb.hunterTotal)}</td></tr>
+            <tr className="font-medium"><td>Total</td><td className="text-right">{eur(pb.hunterTotal)}</td></tr>
           </tbody></table>
         </Card>
         <MethodPicker value={method} onChange={setMethod} transferOk={opts.transferência} />
@@ -123,8 +124,8 @@ export function BookingPaymentPage() {
           <Card title="Pedido enviado — aprove na app MB WAY">
             <div className="text-sm space-y-2">
               <p>Enviámos um pedido de {eur(pay.amount)} para o número <span className="font-mono">{pay.phone}</span>.</p>
-              <div className="flex items-center gap-2 text-stone-600"><span className="animate-spin inline-block">⏳</span> A aguardar confirmação do pagamento…</div>
-              <p className="text-xs text-stone-500">Simulação: {s.mbwayAutoConfirm ? 'confirma automaticamente após 5 segundos' : 'confirme no menu ⚙ Demo'}.</p>
+              <div className="flex items-center gap-2 text-stone-600"><Loader2 aria-hidden size={16} strokeWidth={1.5} className="animate-spin" /> A aguardar confirmação do pagamento…</div>
+              <p className="text-xs text-stone-500">Simulação: {s.mbwayAutoConfirm ? 'confirma automaticamente após 5 segundos' : 'confirme no menu Demo'}.</p>
             </div>
           </Card>
         )}
@@ -132,7 +133,7 @@ export function BookingPaymentPage() {
           <Card title="Dados para transferência">
             <dl className="text-sm space-y-1">
               <dt className="text-stone-500 text-xs">IBAN</dt><dd className="font-mono">{DEMO_IBAN}</dd>
-              <dt className="text-stone-500 text-xs">Montante</dt><dd className="font-semibold">{eur(pay.amount)}</dd>
+              <dt className="text-stone-500 text-xs">Montante</dt><dd className="font-medium">{eur(pay.amount)}</dd>
               <dt className="text-stone-500 text-xs">Referência (obrigatória no descritivo)</dt><dd className="font-mono text-lg">{pay.reference}</dd>
               <dt className="text-stone-500 text-xs">Prazo</dt><dd>{fmtDateTime(b.holdExpiresAt)} (faltam {fmtCountdown(left)})</dd>
             </dl>
@@ -141,7 +142,7 @@ export function BookingPaymentPage() {
         )}
         {(!pay || pay.status !== 'pendente') && (
           <>
-            {b.applicationId && <p className="text-sm text-mato-800">🎉 Foi selecionado no sorteio. Escolha o método de pagamento.</p>}
+            {b.applicationId && <p className="text-sm text-stone-700">Foi selecionado no sorteio. Escolha o método de pagamento.</p>}
             <MethodPicker value={method} onChange={setMethod} transferOk={E.paymentOptions(s, j).transferência} />
             {method === 'mbway' && <Field label="Número de telemóvel MB WAY"><Input inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>}
             <Button className="w-full" onClick={() => act((d) => { E.startPayment(d, me.id, b.id, method, phone); })}>Pagar {eur(b.totalPaid)}</Button>
@@ -174,11 +175,25 @@ export function ConfirmedPage() {
     <div>
       <PageHead title="Reserva confirmada" back="/c/reservas" />
       <div className="px-4 space-y-3 pb-6">
-        <div className="rounded-xl bg-mato-700 text-white p-4 text-center">
-          <div className="text-xs uppercase tracking-wide">Código da reserva</div>
-          <div className="text-3xl font-mono font-bold">{b.code}</div>
-          <div className="bg-white inline-block p-2 rounded-lg mt-3"><QRCodeSVG value={b.code} size={150} /></div>
-          <div className="text-xs mt-2">Mostre este QR no ponto de encontro.</div>
+        <div className="rounded-2xl bg-white border border-stone-900/[0.08] shadow-[0_8px_24px_rgba(0,0,0,0.06)] overflow-hidden">
+          <div className="bg-mato-800 text-white px-5 pt-4 pb-5">
+            <div className="flex items-center justify-between text-xs text-mato-100">
+              <span>Senha de jornada</span>
+              <span className="font-mono">{fmtDate(j.date)} · {j.startTime}</span>
+            </div>
+            <div className="mt-3 text-[15px] font-medium leading-snug">{z.name}</div>
+            <div className="text-xs text-mato-100">{j.species.map(speciesLabel).join(', ')} · {j.modality}</div>
+          </div>
+          <div className="relative border-t border-dashed border-stone-900/15">
+            <span aria-hidden className="absolute -left-2 -top-2 h-4 w-4 rounded-full bg-stone-50 border border-stone-900/[0.08]" />
+            <span aria-hidden className="absolute -right-2 -top-2 h-4 w-4 rounded-full bg-stone-50 border border-stone-900/[0.08]" />
+          </div>
+          <div className="px-5 py-5 flex flex-col items-center">
+            <QRCodeSVG value={b.code} size={156} fgColor="#1c1917" />
+            <div className="mt-4 text-xs text-stone-500">Código da reserva</div>
+            <div className="font-mono text-2xl tracking-[0.08em] text-stone-900">{b.code}</div>
+            <div className="text-xs text-stone-500 mt-2">Mostre este QR no ponto de encontro</div>
+          </div>
         </div>
         <Card title="Jornada">
           <div className="text-sm">{z.name} ({z.officialCode})</div>
@@ -189,7 +204,7 @@ export function ConfirmedPage() {
           <ZoneMap zone={z} height={200} />
         </Card>
         <Button variant="secondary" className="w-full" onClick={() => downloadText(`jornada-${b.code}.ics`, icsFor(b.code, `Jornada de caça — ${z.name}`, j.date, j.startTime, j.endTime, z.meetingPoint.description), 'text/calendar')}>
-          📅 Adicionar ao calendário
+          <CalendarPlus aria-hidden size={16} strokeWidth={1.5} />Adicionar ao calendário
         </Button>
         <Link to={`/c/reserva/${b.id}`}><Button variant="ghost" className="w-full">Ver detalhe da reserva</Button></Link>
       </div>

@@ -31,7 +31,7 @@ export function Dashboard() {
       </div>
       <Card title="Hoje e próximos 7 dias">
         <Table head={['Data', 'Zona', 'Espécies', 'Vagas ocupadas', 'Estado', '']} rows={soon.map((j) => [
-          <span key="d" className={j.date === today ? 'font-bold' : ''}>{fmtDate(j.date)}{j.date === today && ' (hoje)'}</span>,
+          <span key="d" className={j.date === today ? 'font-medium text-stone-900' : ''}>{fmtDate(j.date)}{j.date === today && ' (hoje)'}</span>,
           E.getZone(s, j.zoneId).name,
           j.species.map(speciesLabel).join(', '),
           `${E.occupied(s, j.id)}/${j.slots}`,
@@ -42,8 +42,8 @@ export function Dashboard() {
       <div className="grid md:grid-cols-2 gap-4">
         <Card title="Alertas">
           <ul className="text-sm space-y-1">
-            {unvalidated.map((z) => <li key={z.id}>⚠ Zona <strong>{z.name}</strong> por validar pela administração ({z.validationStatus}).</li>)}
-            {expiring.map((b) => <li key={b.id}>⏳ Reserva {b.code} expira às {fmtDateTime(b.holdExpiresAt)} se não for paga.</li>)}
+            {unvalidated.map((z) => <li key={z.id}>Zona <strong>{z.name}</strong> por validar pela administração ({z.validationStatus}).</li>)}
+            {expiring.map((b) => <li key={b.id}>Reserva <span className="font-mono">{b.code}</span> expira às {fmtDateTime(b.holdExpiresAt)} se não for paga.</li>)}
             {!unvalidated.length && !expiring.length && <li className="text-stone-500">Sem alertas.</li>}
           </ul>
         </Card>

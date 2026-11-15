@@ -1,7 +1,8 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useMe, useS } from '../store/store';
-import { cx, Chip } from '../ui/ui';
+import { ChevronLeft, MapPin, Search as SearchIcon, Ticket, User } from 'lucide-react';
+import { cx, Chip, Mark } from '../ui/ui';
 import { Search } from './Search';
 import { ZonePage, JornadaPage, AdmissionPage } from './Discovery';
 import { NewPaymentPage, BookingPaymentPage, ConfirmedPage } from './Payment';
@@ -14,18 +15,21 @@ function HunterShell({ children }: { children: ReactNode }) {
   const s = useS();
   const local = s.declarations.filter((d) => d.syncStatus === 'local').length;
   const tabs = [
-    { to: '/c/pesquisa', label: 'Pesquisar', icon: '🔎' },
-    { to: '/c/reservas', label: 'Reservas', icon: '🎫' },
-    { to: '/c/terreno', label: 'Jornada', icon: '🌿' },
-    { to: '/c/perfil', label: 'Perfil', icon: '👤' },
+    { to: '/c/pesquisa', label: 'Pesquisar', icon: SearchIcon },
+    { to: '/c/reservas', label: 'Reservas', icon: Ticket },
+    { to: '/c/terreno', label: 'Jornada', icon: MapPin },
+    { to: '/c/perfil', label: 'Perfil', icon: User },
   ];
   return (
-    <div className="md:py-6 flex justify-center">
-      <div className="w-full md:w-[400px] md:h-[820px] md:rounded-[2rem] md:border-8 md:border-stone-800 md:shadow-2xl bg-stone-50 flex flex-col overflow-hidden min-h-[calc(100vh-24px)] md:min-h-0">
-        <header className="bg-mato-800 text-white px-4 py-2.5 flex items-center justify-between">
-          <div>
-            <div className="font-bold leading-tight">Jornada</div>
-            <div className="text-[11px] text-mato-100">{me?.name}</div>
+    <div className="md:py-8 flex justify-center">
+      <div className="w-full md:w-[400px] md:h-[820px] md:rounded-[2.25rem] md:border-[10px] md:border-stone-900 md:shadow-[0_8px_24px_rgba(0,0,0,0.10)] bg-stone-50 flex flex-col overflow-hidden min-h-[calc(100vh-24px)] md:min-h-0">
+        <header className="bg-white border-b border-stone-900/[0.08] px-4 h-14 flex-none flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Mark />
+            <div>
+              <div className="text-[15px] font-semibold leading-tight text-stone-900">Jornada</div>
+              <div className="text-xs text-stone-500 leading-tight">{me?.name}</div>
+            </div>
           </div>
           <div className="flex gap-1 items-center">
             {!s.online && <Chip tone="red">Sem rede</Chip>}
@@ -33,10 +37,10 @@ function HunterShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="flex-1 overflow-y-auto">{children}</main>
-        <nav className="grid grid-cols-4 border-t border-stone-200 bg-white" aria-label="Navegação principal">
+        <nav className="grid grid-cols-4 border-t border-stone-900/[0.08] bg-white flex-none" aria-label="Navegação principal">
           {tabs.map((t) => (
-            <NavLink key={t.to} to={t.to} className={({ isActive }) => cx('flex flex-col items-center py-2 text-[11px]', isActive ? 'text-mato-800 font-semibold' : 'text-stone-500')}>
-              <span aria-hidden className="text-lg leading-none">{t.icon}</span>
+            <NavLink key={t.to} to={t.to} className={({ isActive }) => cx('flex flex-col items-center gap-1 pt-2 pb-2.5 text-[11px] transition-colors duration-150', isActive ? 'text-mato-700 font-medium' : 'text-stone-500 hover:text-stone-900')}>
+              <t.icon aria-hidden size={20} strokeWidth={1.5} />
               {t.label}
             </NavLink>
           ))}
@@ -70,9 +74,13 @@ export function HunterRoutes() {
 
 export function PageHead({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
   return (
-    <div className="px-4 pt-3 pb-2">
-      {back && <NavLink to={back} className="text-xs text-mato-700">← Voltar</NavLink>}
-      <h1 className="text-lg font-bold text-stone-800">{title}</h1>
+    <div className="px-4 pt-4 pb-3">
+      {back && (
+        <NavLink to={back} className="inline-flex items-center gap-1 -ml-1 mb-1 text-sm text-stone-500 hover:text-stone-900 transition-colors duration-150">
+          <ChevronLeft aria-hidden size={16} strokeWidth={1.5} />Voltar
+        </NavLink>
+      )}
+      <h1 className="text-xl font-medium text-stone-900">{title}</h1>
       {children}
     </div>
   );

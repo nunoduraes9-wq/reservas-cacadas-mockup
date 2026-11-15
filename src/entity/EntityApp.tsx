@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { create } from 'zustand';
 import { useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
-import { cx, Select } from '../ui/ui';
+import { BarChart3, CalendarDays, Crosshair, History as HistoryIcon, LayoutDashboard, Map as MapIcon, Repeat, Users, Wallet } from 'lucide-react';
+import { cx, Select, SideNav, Wordmark } from '../ui/ui';
 import { fmtDateTime } from '../domain/time';
 import { Dashboard, ZonesPage, ZoneEditor } from './DashboardZones';
 import { JornadasPage, JornadaForm } from './Jornadas';
@@ -28,8 +29,8 @@ export function useScope() {
 }
 
 const NAV = [
-  ['painel', 'Painel'], ['zonas', 'Zonas'], ['jornadas', 'Jornadas'], ['inscritos', 'Inscritos'], ['terreno', 'Terreno'],
-  ['revenda', 'Revenda'], ['financeiro', 'Financeiro'], ['relatorios', 'Relatórios'], ['historico', 'Histórico'],
+  ['painel', 'Painel', LayoutDashboard], ['zonas', 'Zonas', MapIcon], ['jornadas', 'Jornadas', CalendarDays], ['inscritos', 'Inscritos', Users], ['terreno', 'Terreno', Crosshair],
+  ['revenda', 'Revenda', Repeat], ['financeiro', 'Financeiro', Wallet], ['relatorios', 'Relatórios', BarChart3], ['historico', 'Histórico', HistoryIcon],
 ] as const;
 
 function Shell({ children }: { children: ReactNode }) {
@@ -38,25 +39,18 @@ function Shell({ children }: { children: ReactNode }) {
   const pendingZones = allZones.filter((z) => z.validationStatus !== 'validada');
   return (
     <div className="flex min-h-[calc(100vh-24px)]">
-      <aside className="w-56 bg-mato-900 text-mato-50 flex-none hidden md:flex flex-col">
-        <div className="px-4 py-4">
-          <div className="font-bold text-lg">Jornada</div>
-          <div className="text-xs text-mato-200">Portal da entidade</div>
-        </div>
-        <nav className="flex-1 px-2 space-y-0.5" aria-label="Portal da entidade">
-          {NAV.map(([to, label]) => (
-            <NavLink key={to} to={`/e/${to}`} className={({ isActive }) => cx('block rounded-lg px-3 py-2 text-sm', isActive ? 'bg-mato-700 text-white font-semibold' : 'hover:bg-mato-800')}>{label}</NavLink>
-          ))}
-        </nav>
-        <div className="p-4 text-xs text-mato-200">{me.name}</div>
+      <aside className="w-60 bg-stone-100 border-r border-stone-900/[0.08] flex-none hidden md:flex flex-col">
+        <div className="px-4 h-16 flex items-center"><Wordmark sub="Portal da entidade" /></div>
+        <SideNav base="/e" items={NAV} label="Portal da entidade" />
+        <div className="px-4 py-4 text-xs text-stone-500">{me.name}</div>
       </aside>
       <div className="flex-1 min-w-0">
-        <header className="bg-white border-b border-stone-200 px-6 py-3 flex flex-wrap items-center gap-4 justify-between">
+        <header className="bg-white border-b border-stone-900/[0.08] px-8 min-h-16 py-3 flex flex-wrap items-center gap-4 justify-between">
           <div>
-            <div className="font-semibold">{entity.name}</div>
-            <div className="text-xs text-stone-500">Entidade {entity.type} · {entity.verificationStatus}{entity.suspended ? ' · SUSPENSA' : ''} · agora: {fmtDateTime(s.now)}</div>
+            <div className="text-[15px] font-medium text-stone-900">{entity.name}</div>
+            <div className="text-xs text-stone-500">Entidade {entity.type} · {entity.verificationStatus}{entity.suspended ? ' · suspensa' : ''} · agora <span className="font-mono">{fmtDateTime(s.now)}</span></div>
           </div>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm text-stone-600">
             Zona
             <Select value={zoneId} onChange={(e) => setZone(e.target.value)} className="!w-64">
               <option value="">Todas as zonas ({allZones.length})</option>
@@ -64,18 +58,18 @@ function Shell({ children }: { children: ReactNode }) {
             </Select>
           </label>
           <nav className="md:hidden flex flex-wrap gap-1 w-full">
-            {NAV.map(([to, label]) => <NavLink key={to} to={`/e/${to}`} className={({ isActive }) => cx('text-xs px-2 py-1 rounded', isActive ? 'bg-mato-700 text-white' : 'bg-stone-100')}>{label}</NavLink>)}
+            {NAV.map(([to, label]) => <NavLink key={to} to={`/e/${to}`} className={({ isActive }) => cx('text-xs px-2 py-1 rounded-md', isActive ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700')}>{label}</NavLink>)}
           </nav>
         </header>
         {(entity.verificationStatus !== 'verificada' || entity.suspended || pendingZones.length > 0) && (
-          <div role="alert" className="bg-amber-100 border-b border-amber-200 text-amber-900 px-6 py-2 text-sm">
-            <strong>Pendente de validação.</strong>{' '}
+          <div role="alert" className="bg-amber-50 border-b border-amber-900/10 text-amber-950 px-8 py-2.5 text-sm">
+            <span className="font-medium">Pendente de validação.</span>{' '}
             {entity.suspended ? 'A entidade está suspensa: não pode publicar jornadas.' :
               entity.verificationStatus !== 'verificada' ? 'A administração da plataforma tem de verificar a entidade antes de poder publicar jornadas.' : ''}
             {pendingZones.length > 0 && ` Zona(s) por validar: ${pendingZones.map((z) => z.name).join(', ')}.`}
           </div>
         )}
-        <main className="p-6 max-w-7xl">{children}</main>
+        <main className="px-8 py-8 max-w-[1440px]">{children}</main>
       </div>
     </div>
   );
@@ -105,8 +99,8 @@ export function EntityRoutes() {
 
 export function H1({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 mb-4">
-      <h1 className="text-2xl font-bold text-stone-800">{children}</h1>
+    <div className="flex items-center justify-between gap-3 mb-6">
+      <h1 className="text-[28px] leading-tight font-medium text-stone-900">{children}</h1>
       {actions && <div className="flex gap-2">{actions}</div>}
     </div>
   );

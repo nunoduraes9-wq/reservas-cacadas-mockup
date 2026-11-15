@@ -61,8 +61,8 @@ export function JornadasPage() {
           <div className="grid grid-cols-7 text-xs text-stone-500 mb-1">{['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((d) => <div key={d} className="px-1">{d}</div>)}</div>
           <div className="grid grid-cols-7 gap-1">
             {cells.map((d, i) => (
-              <div key={i} className={cx('min-h-[84px] rounded border p-1 text-xs', !d ? 'bg-stone-50 border-transparent' : d === ymd(s.now) ? 'border-mato-500 bg-mato-50' : 'border-stone-200')}>
-                {d && <div className="font-semibold text-stone-600">{Number(d.slice(8))}</div>}
+              <div key={i} className={cx('min-h-[84px] rounded border p-1 text-xs', !d ? 'bg-stone-50 border-transparent' : d === ymd(s.now) ? 'border-mato-500 bg-mato-50' : 'border-stone-900/[0.08]')}>
+                {d && <div className="font-mono text-stone-500">{Number(d.slice(8))}</div>}
                 {d && jornadas.filter((j) => j.date === d).map((j) => (
                   <Link key={j.id} to={`/e/inscritos?j=${j.id}`} className={cx('block truncate rounded px-1 mt-0.5', j.status === 'cancelada' ? 'bg-red-100 line-through' : j.status === 'rascunho' ? 'bg-stone-200' : 'bg-mato-100')}
                     title={`${E.getZone(s, j.zoneId).name} — ${j.species.join(', ')}`}>
@@ -96,7 +96,7 @@ export function JornadasPage() {
       </>}>
         {cj && <>
           <p>{E.getZone(s, cj.zoneId).name} · {fmtDate(cj.date)} · {cBookings.length} reserva(s) confirmada(s).</p>
-          <p className="font-semibold">Será cobrada uma penalização de {eur(penalty)} por reserva (total {eur(penalty * cBookings.length)}).</p>
+          <p className="font-medium">Será cobrada uma penalização de {eur(penalty)} por reserva (total {eur(penalty * cBookings.length)}).</p>
           <p>Cada caçador recebe o reembolso integral de {eur(priceBreakdown(cj.basePrice).hunterTotal)}.</p>
           <Field label="Motivo (opcional)"><Input value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
         </>}
@@ -180,8 +180,8 @@ export function JornadaForm() {
             {pb ? (
               <table className="w-full text-sm"><tbody>
                 <tr><td>Preço base</td><td className="text-right">{eur(pb.base)}</td></tr>
-                <tr><td>O caçador paga</td><td className="text-right font-bold">{eur(pb.hunterTotal)}</td></tr>
-                <tr><td>A entidade recebe</td><td className="text-right font-bold">{eur(pb.entityNet)}</td></tr>
+                <tr><td>O caçador paga</td><td className="text-right font-medium">{eur(pb.hunterTotal)}</td></tr>
+                <tr><td>A entidade recebe</td><td className="text-right font-medium">{eur(pb.entityNet)}</td></tr>
                 <tr className="text-stone-500"><td>Plataforma (5% + 5%)</td><td className="text-right">{eur(pb.platformGross)}</td></tr>
                 <tr className="text-stone-500"><td>Por {j.slots} vagas, a entidade recebe</td><td className="text-right">{eur(pb.entityNet * (j.slots || 0))}</td></tr>
               </tbody></table>

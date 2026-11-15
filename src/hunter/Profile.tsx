@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { FileText } from 'lucide-react';
 import { useAct, useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { fmtDate, ymd } from '../domain/time';
@@ -28,7 +29,7 @@ export function Profile() {
     return (
       <div className="flex justify-between text-sm py-1">
         <span>{label}</span>
-        <span className={cx(expired ? 'text-red-700 font-semibold' : 'text-stone-700')}>{expired ? `Expirado em ${fmtDate(date)}` : `Válido até ${fmtDate(date)}`}</span>
+        <span className={cx(expired ? 'text-red-700 font-medium' : 'text-stone-700')}>{expired ? `Expirado em ${fmtDate(date)}` : `Válido até ${fmtDate(date)}`}</span>
       </div>
     );
   };
@@ -72,7 +73,7 @@ export function Profile() {
                 <Input type="file" accept=".pdf,.jpg,.png" onChange={(e) => setFile(e.target.files?.[0]?.name ?? '')} />
               </Field>
               {!file && <button type="button" className="text-xs text-mato-700 underline" onClick={() => setFile(`${type}_novo.pdf`)}>Usar ficheiro de exemplo</button>}
-              {file && <div className="text-xs">📄 {file}</div>}
+              {file && <div className="flex items-center gap-1.5 text-xs text-stone-600"><FileText aria-hidden size={14} strokeWidth={1.5} />{file}</div>}
               <Field label="Válido até"><Input type="date" value={valid} onChange={(e) => setValid(e.target.value)} /></Field>
               <Button className="w-full" onClick={() => {
                 if (act((d) => { E.uploadDocument(d, me.id, me.id, type, file, valid); }, 'Documento carregado.')) { setFile(''); setValid(''); }

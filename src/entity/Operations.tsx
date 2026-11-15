@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { ScanLine } from 'lucide-react';
 import { useAct } from '../store/store';
 import * as E from '../domain/engine';
 import { declarationState } from '../domain/harvest';
@@ -90,7 +91,7 @@ export function Registrants() {
             PRIORITY[E.priorityGroupFor(s, b.hunterId, j)],
             <BookingChip key="s" b={b} />,
             p ? `${p.method === 'mbway' ? 'MB WAY' : 'Transferência'} · ${p.status}` : 'sem pagamento',
-            <Button key="d" small variant="secondary" onClick={() => setDocsFor(b.hunterId)}>{docsOk ? '✅' : '⚠'} Ver</Button>,
+            <Button key="d" small variant="secondary" onClick={() => setDocsFor(b.hunterId)}>{docsOk ? 'Ver' : 'Ver · em falta'}</Button>,
           ];
         })} empty="Sem reservas para esta jornada." />
       </Card>
@@ -151,12 +152,12 @@ export function FieldOps() {
             <Input placeholder="Código, ex.: JR-7K3Q9" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Código da reserva" />
             <Button type="submit" disabled={!code.trim()}>Registar</Button>
           </form>
-          <Button variant="secondary" className="w-full mt-2" onClick={() => setQrOpen(true)}>📷 Ler QR</Button>
+          <Button variant="secondary" className="w-full mt-2" onClick={() => setQrOpen(true)}><ScanLine aria-hidden size={16} strokeWidth={1.5} />Ler QR</Button>
           {!isToday && <p className="text-xs text-amber-800 mt-2">Só é possível registar presenças no dia da jornada ({fmtDate(j.date)}).</p>}
           <div className="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
-            <div className="bg-mato-50 rounded p-2"><div className="text-lg font-bold">{counts.presente}</div>presentes</div>
-            <div className="bg-stone-100 rounded p-2"><div className="text-lg font-bold">{counts.porRegistar}</div>por registar</div>
-            <div className="bg-red-50 rounded p-2"><div className="text-lg font-bold">{counts.ausente}</div>ausentes</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="text-xl font-medium tabular-nums">{counts.presente}</div>presentes</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="text-xl font-medium tabular-nums">{counts.porRegistar}</div>por registar</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="text-xl font-medium tabular-nums">{counts.ausente}</div>ausentes</div>
           </div>
         </Card>
         <Card title="Presenças" className="lg:col-span-2">

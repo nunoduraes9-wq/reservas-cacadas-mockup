@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
+import { LocateFixed } from 'lucide-react';
 import { useAct, useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { limitWarnings } from '../domain/harvest';
@@ -54,7 +55,7 @@ export function FieldDay() {
         <Card title="Fila de sincronização">
           {queue.length === 0 ? <p className="text-sm text-stone-500">Nada por enviar.</p> : (
             <ul className="text-sm space-y-1">
-              {queue.map((d) => <li key={d.id}>📱 {E.getBooking(s, d.bookingId).code}: {declStatusText(d)} <span className="text-xs text-stone-500">({fmtDateTime(d.declaredAt)})</span></li>)}
+              {queue.map((d) => <li key={d.id}>{E.getBooking(s, d.bookingId).code}: {declStatusText(d)} <span className="text-xs text-stone-500">({fmtDateTime(d.declaredAt)})</span></li>)}
             </ul>
           )}
           <p className="text-xs text-stone-500 mt-2">As declarações guardadas sem rede são enviadas automaticamente quando a ligação voltar.</p>
@@ -94,7 +95,7 @@ function FieldBooking({ b }: { b: Booking }) {
         {b.status === 'confirmada' && (
           <div className="text-center mt-3">
             <QRCodeSVG value={b.code} size={140} className="inline-block" />
-            <div className="font-mono font-bold">{b.code}</div>
+            <div className="font-mono text-lg tracking-wide text-stone-900">{b.code}</div>
             <div className="text-xs text-stone-500">Mostre o QR à entidade para registar a presença.</div>
           </div>
         )}
@@ -111,12 +112,12 @@ function FieldBooking({ b }: { b: Booking }) {
 
       {decl ? (
         <Card title="Resultado declarado">
-          <p className={cx('text-sm font-semibold', decl.syncStatus === 'local' ? 'text-amber-800' : 'text-mato-800')}>{declStatusText(decl)}</p>
+          <p className={cx('text-sm font-medium', decl.syncStatus === 'local' ? 'text-amber-800' : 'text-mato-800')}>{declStatusText(decl)}</p>
           <p className="text-xs text-stone-500 mt-1">Local: {decl.location.lat.toFixed(4)}, {decl.location.lng.toFixed(4)} ({decl.location.source === 'gps' ? 'GPS' : 'mapa'}) · {fmtDateTime(decl.declaredAt)}</p>
           <p className="text-xs text-stone-500">Estado: {decl.validationStatus}</p>
         </Card>
       ) : !can.ok ? (
-        <p className="text-sm text-stone-600 bg-white border border-stone-200 rounded-lg p-3">{can.reason}</p>
+        <p className="text-sm text-stone-600 bg-white border border-stone-900/[0.08] rounded-lg p-3">{can.reason}</p>
       ) : !open ? (
         <Button className="w-full" onClick={() => setOpen(true)}>Registar resultado</Button>
       ) : (
@@ -136,11 +137,11 @@ function FieldBooking({ b }: { b: Booking }) {
                 </div>
               </div>
             ))}
-            {warnings.map((w) => <p key={w} className="text-xs text-amber-800 bg-amber-50 rounded p-1">⚠ {w}</p>)}
+            {warnings.map((w) => <p key={w} className="text-xs text-amber-800 bg-amber-50 rounded-md px-2 py-1">{w}</p>)}
             <div>
               <div className="text-sm font-medium mb-1">Localização</div>
               <div className="flex gap-2 items-center">
-                <Button small variant="secondary" onClick={() => setLoc({ ...me0, source: 'gps' })}>📍 Usar localização atual</Button>
+                <Button small variant="secondary" onClick={() => setLoc({ ...me0, source: 'gps' })}><LocateFixed aria-hidden size={16} strokeWidth={1.5} />Usar localização atual</Button>
                 <span className="text-xs text-stone-500">ou toque no mapa</span>
               </div>
               {loc && <p className="text-xs mt-1">{loc.lat.toFixed(4)}, {loc.lng.toFixed(4)} ({loc.source === 'gps' ? 'GPS' : 'mapa'}){!pointInPolygon(loc.lat, loc.lng, z.perimeter) && <span className="text-amber-800"> — fora do perímetro da zona</span>}</p>}

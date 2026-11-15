@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { Banner, Toast, Chip } from './ui/ui';
+import { Banner, Toast, Chip, Mark } from './ui/ui';
 import { ClockRunner, DemoMenu, homeFor } from './ui/DemoMenu';
 import { useAct, useS } from './store/store';
 import { profileOf } from './domain/engine';
@@ -25,15 +25,15 @@ function Login() {
     return notes;
   };
   const col = (role: Role, title: string, desc: string) => (
-    <section className="bg-white rounded-xl border border-stone-200 p-4">
-      <h2 className="font-semibold text-lg text-mato-800">{title}</h2>
-      <p className="text-xs text-stone-500 mb-3">{desc}</p>
-      <ul className="space-y-1">
+    <section className="bg-white rounded-2xl border border-stone-900/[0.08] p-5">
+      <h2 className="text-[15px] font-medium text-stone-900">{title}</h2>
+      <p className="text-sm text-stone-500 mt-0.5 mb-4">{desc}</p>
+      <ul className="-mx-2 space-y-0.5">
         {s.users.filter((u) => u.role === role).map((u) => (
           <li key={u.id}>
-            <button onClick={() => choose(u.id, role)} className="w-full text-left rounded-lg px-3 py-2 hover:bg-mato-50 border border-transparent hover:border-mato-200">
-              <div className="font-medium text-sm">{u.name}</div>
-              {role === 'hunter' && <div className="flex gap-1 flex-wrap mt-0.5">{hunterNote(u.id).map((n) => <Chip key={n} tone={n.includes('expirado') ? 'red' : 'brown'}>{n}</Chip>)}</div>}
+            <button onClick={() => choose(u.id, role)} className="w-full text-left rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-stone-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-mato-600">
+              <div className="text-sm text-stone-900">{u.name}</div>
+              {role === 'hunter' && <div className="flex gap-1 flex-wrap mt-1">{hunterNote(u.id).map((n) => <Chip key={n} tone={n.includes('expirado') ? 'red' : 'brown'}>{n}</Chip>)}</div>}
               {role === 'entity' && (() => {
                 const e = s.entities.find((x) => x.id === u.entityId)!;
                 return <div className="text-xs text-stone-500">{e.name} · {e.verificationStatus}</div>;
@@ -45,11 +45,11 @@ function Login() {
     </section>
   );
   return (
-    <main className="max-w-5xl mx-auto p-6">
-      <div className="text-center my-6">
-        <h1 className="text-3xl font-bold text-mato-800">Jornada</h1>
-        <p className="text-stone-600">Reservas de jornadas de caça em zonas municipais e turísticas</p>
-        <p className="text-xs text-stone-500 mt-2">Entrada simulada (sem palavra-passe): escolha um utilizador de demonstração.</p>
+    <main className="max-w-5xl mx-auto px-6 py-12">
+      <div className="mb-10 max-w-xl">
+        <div className="flex items-center gap-2.5 mb-6"><Mark /><span className="text-[15px] font-semibold">Jornada</span></div>
+        <h1 className="text-[36px] leading-[1.1] font-medium text-stone-900">Reservas de jornadas de caça em zonas municipais e turísticas</h1>
+        <p className="text-sm text-stone-500 mt-3">Entrada simulada, sem palavra-passe. Escolha um utilizador de demonstração</p>
       </div>
       <div className="grid md:grid-cols-3 gap-4">
         {col('hunter', 'Caçador', 'App móvel: pesquisar, reservar, pagar e declarar abates.')}
