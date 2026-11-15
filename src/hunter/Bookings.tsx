@@ -114,6 +114,10 @@ export function BookingDetail() {
     { label: decl?.zeroHarvest ? 'Declarado: zero abates' : 'Resultado declarado', at: decl?.declaredAt, done: !!decl, extra: decl?.syncStatus === 'local' ? 'guardado no telemóvel' : undefined },
     { label: decl?.validationStatus === 'corrigido' ? 'Corrigido pela entidade' : 'Validado pela entidade', at: decl?.validatedAt, done: !!decl && decl.validationStatus !== 'declarado' },
   ];
+  const ended = ['expirada', 'cancelada_pelo_caçador', 'cancelada_pela_entidade', 'ausente'].includes(b.status);
+  if (ended) steps.splice(0, steps.length, ...steps.filter((x) => x.done));
+  if (b.status === 'ausente') steps.push({ label: 'Ausente (sem registo de presença)', at: E.jornadaEnd(j), done: true });
+  if (b.status === 'expirada' && !b.cancelledAt) steps.push({ label: 'Expirada: prazo de pagamento ultrapassado', at: b.holdExpiresAt, done: true });
   if (b.cancelledAt) steps.push({ label: b.status === 'cancelada_pela_entidade' ? 'Cancelada pela entidade' : b.status === 'expirada' ? 'Anulada' : 'Cancelada por si', at: b.cancelledAt, done: true });
 
   return (

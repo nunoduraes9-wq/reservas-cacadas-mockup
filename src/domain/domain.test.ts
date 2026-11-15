@@ -161,9 +161,10 @@ describe('motor: cenários com dados de demonstração', () => {
     const s = fresh();
     const b = E.createBooking(s, 'u-ana', 'u-ana', 'j02', 'mbway', '912 345 678');
     expect(b.totalPaid).toBe(euros(105));
-    expect(E.canSeeExactLocation(s, 'u-ana', 'z-vale')).toBe(true); // already confirmed for j01 (today) in the seed
+    expect(E.canSeeExactLocation(s, 'u-ana', 'z-vale')).toBe(false); // pending: still approximate
     E.advanceTo(s, s.now + 5000); // auto-confirm after 5 s
     expect(E.getBooking(s, b.id).status).toBe('confirmada');
+    expect(E.canSeeExactLocation(s, 'u-ana', 'z-vale')).toBe(true);
     expect(b.code).toMatch(/^JR-[A-Z0-9]{5}$/);
   });
 
@@ -171,8 +172,8 @@ describe('motor: cenários com dados de demonstração', () => {
     const s = fresh();
     expect(E.canSeeExactLocation(s, 'u-eduardo', 'z-vale')).toBe(false);
     s.mbwayAutoConfirm = false;
-    E.createBooking(s, 'u-ines', 'u-ines', 'j12', 'mbway', '912345678');
-    expect(E.canSeeExactLocation(s, 'u-ines', 'z-vale')).toBe(false); // pending is not enough
+    E.createBooking(s, 'u-ana', 'u-ana', 'j12', 'mbway', '912345678');
+    expect(E.canSeeExactLocation(s, 'u-ana', 'z-vale')).toBe(false); // pending is not enough
   });
 
   it('AC-H2: seguro expirado bloqueia a reserva', () => {
@@ -222,10 +223,10 @@ describe('motor: cenários com dados de demonstração', () => {
 
   it('cenário 4 (FIFO com vários cancelamentos)', () => {
     const s = fresh();
-    const ids = ['u-ana', 'u-bruno', 'u-carla'].map((h) => { const b = E.createBooking(s, h, h, 'j02', 'mbway', '912345678'); pay(s, b.id); return b.id; });
+    const ids = ['u-ana', 'u-bruno', 'u-joao'].map((h) => { const b = E.createBooking(s, h, h, 'j02', 'mbway', '912345678'); pay(s, b.id); return b.id; });
     s.now += HOUR; E.cancelByHunter(s, 'u-bruno', ids[1]);
     s.now += HOUR; E.cancelByHunter(s, 'u-ana', ids[0]);
-    s.now += HOUR; E.cancelByHunter(s, 'u-carla', ids[2]);
+    s.now += HOUR; E.cancelByHunter(s, 'u-joao', ids[2]);
     s.now += HOUR;
     const n1 = E.createBooking(s, 'u-goncalo', 'u-goncalo', 'j02', 'mbway', '912345678'); pay(s, n1.id);
     const n2 = E.createBooking(s, 'u-ines', 'u-ines', 'j02', 'mbway', '912345678'); pay(s, n2.id);

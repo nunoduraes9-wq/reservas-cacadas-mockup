@@ -24,7 +24,7 @@ export function MapView({ shapes, height = 220, onPick, fitTo, className }: { sh
 
   useEffect(() => {
     if (!el.current || map.current) return;
-    const m = L.map(el.current, { zoomControl: true, attributionControl: true }).setView([39.5, -8], 6);
+    const m = L.map(el.current, { zoomControl: true, attributionControl: true, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView([39.5, -8], 6);
     let errors = 0;
     const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' });
     tiles.on('tileerror', () => {
@@ -62,8 +62,9 @@ export function MapView({ shapes, height = 220, onPick, fitTo, className }: { sh
       bounds.push(mk.at);
     }
     const fb = fitTo && fitTo.length ? fitTo : bounds;
-    if (fb.length) m.fitBounds(L.latLngBounds(fb as L.LatLngTuple[]).pad(0.2), { maxZoom: 13 });
-    setTimeout(() => m.invalidateSize(), 50);
+    if (fb.length) m.fitBounds(L.latLngBounds(fb as L.LatLngTuple[]).pad(0.2), { maxZoom: 13, animate: false });
+    const t = setTimeout(() => { if (map.current === m) m.invalidateSize({ animate: false }); }, 50);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, fitKey]);
 

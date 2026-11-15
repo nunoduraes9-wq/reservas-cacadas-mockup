@@ -129,7 +129,7 @@ export function buildSeed(): AppState {
     status: 'publicada', ...extra,
   });
   s.jornadas = [
-    J('j01', 'z-vale', 0, ['perdiz-vermelha', 'coelho-bravo'], 'caça de salto', 8, 60, { startTime: '08:00', endTime: '14:00' }),
+    J('j01', 'z-ribeira', 0, ['perdiz-vermelha', 'coelho-bravo'], 'caça de salto', 8, 60, { startTime: '08:00', endTime: '14:00' }),
     J('j02', 'z-vale', 5, ['perdiz-vermelha'], 'caça de salto', 10, 100),
     J('j03', 'z-ribeira', 8, ['coelho-bravo'], 'caça de salto', 6, 100),
     J('j04', 'z-vale', 12, ['lebre'], 'caça de salto', 6, 100),
@@ -171,7 +171,7 @@ export function buildSeed(): AppState {
 
   // Past jornada j16 (Vale Fictício, −14 days)
   go(-30, '10:00');
-  const b16 = ['u-ana', 'u-bruno', 'u-carla', 'u-diogo', 'u-filipa', 'u-goncalo'].map((h) => book(h, 'j16'));
+  const b16 = ['u-olga', 'u-bruno', 'u-carla', 'u-diogo', 'u-filipa', 'u-goncalo'].map((h) => book(h, 'j16'));
   // Past jornada j17 (Monte Inventado, −7 days)
   const b17 = ['u-helena', 'u-ines', 'u-joao', 'u-luis', 'u-mariana'].map((h) => book(h, 'j17'));
 
@@ -180,13 +180,13 @@ export function buildSeed(): AppState {
   go(-14, '07:45');
   for (const b of b16.slice(0, 5)) E.checkIn(s, 'u-marta', 'ent-vale', b.code, 'qr');
   go(-14, '15:00');
-  const dAna = decl(b16[0].code, [['perdiz-vermelha', 3]], zVale);
+  const dOlga = decl(b16[0].code, [['perdiz-vermelha', 3]], zVale);
   const dBruno = decl(b16[1].code, [['perdiz-vermelha', 3]], zVale);
   const dCarla = decl(b16[2].code, [], zVale);
   go(-14, '17:30');
   decl(b16[4].code, [['perdiz-vermelha', 3]], zVale); // Filipa: left "declarado" for AC-E4
   go(-13, '10:00');
-  E.validateDecl(s, 'u-marta', dAna.id);
+  E.validateDecl(s, 'u-marta', dOlga.id);
   E.correctDecl(s, 'u-marta', dBruno.id, [{ species: 'perdiz-vermelha', quantity: 2 }], 'Contagem no ponto de encontro');
   E.validateDecl(s, 'u-marta', dCarla.id);
 
@@ -202,7 +202,7 @@ export function buildSeed(): AppState {
 
   // Future bookings
   go(-12, '11:00');
-  ['u-ana', 'u-bruno', 'u-carla', 'u-diogo', 'u-filipa', 'u-goncalo'].forEach((h) => book(h, 'j04')); // full
+  ['u-ines', 'u-bruno', 'u-carla', 'u-diogo', 'u-filipa', 'u-goncalo'].forEach((h) => book(h, 'j04')); // full
   ['u-mariana', 'u-nuno'].forEach((h) => book(h, 'j19'));
   // Lottery applications
   go(-10, '18:00');

@@ -74,6 +74,15 @@ export function Finance() {
             eur(jt.entityGross), eur(jt.penalties), <strong key="n">{eur(jt.entityNet)}</strong>];
         })} />
       </Card>
+      <Card title="Penalizações por jornadas canceladas">
+        <Table head={['Jornada', 'Cancelada em', 'Reservas reembolsadas', 'Reembolsos', 'Penalização']} rows={jornadas.filter((j) => j.status === 'cancelada').map((j) => {
+          const jb = bookings.filter((b) => b.jornadaId === j.id && b.status === 'cancelada_pela_entidade');
+          const jt = E.ledgerTotals(ledger.filter((l) => jb.some((b) => b.id === l.bookingId)));
+          const n = jb.filter((b) => E.bookingLedger(s, b.id).some((l) => l.type === 'penalização_entidade')).length;
+          return [`${fmtDate(j.date)} · ${E.getZone(s, j.zoneId).name}`, j.cancelledAt ? fmtDateTime(j.cancelledAt) : '—', n, eur(jt.refunds),
+            <strong key="p">{n} × {eur(n ? jt.penalties / n : 0)} = {eur(jt.penalties)}</strong>];
+        })} empty="Nenhuma jornada cancelada." />
+      </Card>
       <Card title="Extrato por reserva" actions={
         <Select value={selB?.id ?? ''} onChange={(e) => setSel(e.target.value)} className="!w-auto" aria-label="Reserva">
           {withLedger.map((b) => <option key={b.id} value={b.id}>{b.code} · {E.userName(s, b.hunterId)} · {fmtDate(E.getJornada(s, b.jornadaId).date)}</option>)}
