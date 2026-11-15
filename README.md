@@ -15,9 +15,12 @@ npm install && npm run dev
 
 Then open http://localhost:5173.
 
+**On a phone:** the dev server also listens on the local network (`npm run dev:phone` does the same). Connect the phone to the same Wi-Fi, find the PC's address with `ipconfig` ("IPv4 Address", e.g. `192.168.1.20`) and open `http://<that-address>:5173` on the phone. Windows may ask to allow Node.js through the firewall: allow it on private networks.
+
 | Command | What it does |
 |---|---|
-| `npm run dev` | Development server |
+| `npm run dev` | Development server (also reachable from the local network) |
+| `npm run dev:phone` | Same, with `--host` explicit |
 | `npm test` | Vitest domain tests (`src/domain/*.test.ts`) |
 | `npm run build` | Type-check and production build |
 
