@@ -1,0 +1,163 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAct } from '../store/store';
+import * as E from '../domain/engine';
+import { eur } from '../domain/money';
+import { DAY, fmtDate, fmtDateTime, HOUR, ymd } from '../domain/time';
+import { MODALITIES, REGIONS, SPECIES } from '../domain/seed';
+import { Button, Card, Chip, Field, Input, JornadaChip, Select, Stat, Table, Textarea, cap } from '../ui/ui';
+import { MapView } from '../ui/MapView';
+import { speciesLabel } from '../ui/helpers';
+import { H1, useScope } from './EntityApp';
+import type { Zone } from '../domain/types';
+
+export function Dashboard() {
+  const { s, jornadas, bookings, allZones } = useScope();
+  const today = ymd(s.now);
+  const week = ymd(s.now + 7 * DAY);
+  const soon = jornadas.filter((j) => j.status !== 'rascunho' && j.date >= today && j.date <= week);
+  const pendingPays = s.payments.filter((p) => p.status === 'pendente' && bookings.some((b) => b.id === p.bookingId));
+  const toValidate = s.declarations.filter((d) => d.validationStatus === 'declarado' && d.syncStatus === 'sincronizado' && bookings.some((b) => b.id === d.bookingId));
+  const expiring = bookings.filter((b) => b.status === 'pendente_pagamento' && b.holdExpiresAt - s.now < 6 * HOUR);
+  const unvalidated = allZones.filter((z) => z.validationStatus !== 'validada');
+  return (
+    <div className="space-y-6">
+      <H1>Painel</H1>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <Stat label="Jornadas hoje e próximos 7 dias" value={soon.length} />
+        <Stat label="Pagamentos pendentes" value={pendingPays.length} sub={eur(pendingPays.reduce((a, p) => a + p.amount, 0))} />
+        <Stat label="Declarações por validar" value={toValidate.length} />
+        <Stat label="Alertas" value={expiring.length + unvalidated.length} />
+      </div>
+      <Card title="Hoje e próximos 7 dias">
+        <Table head={['Data', 'Zona', 'Espécies', 'Vagas ocupadas', 'Estado', '']} rows={soon.map((j) => [
+          <span key="d" className={j.date === today ? 'font-bold' : ''}>{fmtDate(j.date)}{j.date === today && ' (hoje)'}</span>,
+          E.getZone(s, j.zoneId).name,
+          j.species.map(speciesLabel).join(', '),
+          `${E.occupied(s, j.id)}/${j.slots}`,
+          <JornadaChip key="s" st={E.jornadaStatus(s, j)} />,
+          <Link key="l" className="text-mato-700 underline text-xs" to={`/e/inscritos?j=${j.id}`}>Inscritos</Link>,
+        ])} />
+      </Card>
+      <div className="grid md:grid-cols-2 gap-4">
+        <Card title="Alertas">
+          <ul className="text-sm space-y-1">
+            {unvalidated.map((z) => <li key={z.id}>⚠ Zona <strong>{z.name}</strong> por validar pela administração ({z.validationStatus}).</li>)}
+            {expiring.map((b) => <li key={b.id}>⏳ Reserva {b.code} expira às {fmtDateTime(b.holdExpiresAt)} se não for paga.</li>)}
+            {!unvalidated.length && !expiring.length && <li className="text-stone-500">Sem alertas.</li>}
+          </ul>
+        </Card>
+        <Card title="Declarações por validar">
+          <ul className="text-sm space-y-1">
+            {toValidate.map((d) => {
+              const b = E.getBooking(s, d.bookingId);
+              return <li key={d.id}>{E.userName(s, b.hunterId)} — {d.zeroHarvest ? 'zero abates' : d.entries.map((e) => `${e.quantity} ${e.species}`).join(', ')} <Link className="text-mato-700 underline text-xs" to={`/e/terreno?j=${b.jornadaId}`}>validar</Link></li>;
+            })}
+            {!toValidate.length && <li className="text-stone-500">Nada por validar.</li>}
+          </ul>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function ZonesPage() {
+  const { s, allZones } = useScope();
+  return (
+    <div>
+      <H1 actions={<Link to="/e/zonas/nova"><Button>Nova zona</Button></Link>}>Zonas</H1>
+      <Card>
+        <Table head={['Zona', 'Código', 'Tipo', 'Região', 'Espécies', 'Validação', '']} rows={allZones.map((z) => [
+          z.name, z.officialCode, z.type, z.region, z.species.map(speciesLabel).join(', '),
+          <Chip key="v" tone={z.validationStatus === 'validada' ? 'green' : z.validationStatus === 'rejeitada' ? 'red' : 'amber'}>{cap(z.validationStatus)}</Chip>,
+          <Link key="e" to={`/e/zonas/${z.id}`} className="text-mato-700 underline text-sm">Editar</Link>,
+        ])} />
+        <p className="text-xs text-stone-500 mt-2">Zonas novas ficam pendentes até serem validadas pela administração.</p>
+      </Card>
+    </div>
+  );
+}
+
+export function ZoneEditor() {
+  const { id } = useParams();
+  const { s, me, entity, allZones } = useScope();
+  const act = useAct();
+  const nav = useNavigate();
+  const existing = allZones.find((z) => z.id === id);
+  const blank: Zone = {
+    id: 'nova', entityId: entity.id, name: '', officialCode: '', type: entity.type, region: 'Alentejo', municipality: '',
+    perimeter: [[38.6, -8.0], [38.62, -7.95], [38.58, -7.93], [38.57, -7.99]], meetingPoint: { lat: 38.6, lng: -7.96, description: '' },
+    species: [], modalities: [], photos: ['Paisagem geral'], rules: '', access: '', includedServices: [], validationStatus: 'pendente',
+  };
+  const [z, setZ] = useState<Zone>(existing ?? blank);
+  const [geo, setGeo] = useState(JSON.stringify(z.perimeter));
+  const [geoErr, setGeoErr] = useState('');
+  if (id !== 'nova' && !existing) return <p>Zona não encontrada.</p>;
+  const upd = <K extends keyof Zone>(k: K, v: Zone[K]) => setZ({ ...z, [k]: v });
+  const toggle = (k: 'species' | 'modalities', v: string) => upd(k, z[k].includes(v) ? z[k].filter((x) => x !== v) : [...z[k], v]);
+  const applyGeo = (text: string) => {
+    setGeo(text);
+    try {
+      let pts = JSON.parse(text);
+      if (pts.type === 'FeatureCollection') pts = pts.features[0].geometry;
+      if (pts.type === 'Feature') pts = pts.geometry;
+      if (pts.type === 'Polygon') pts = (pts.coordinates[0] as [number, number][]).map(([lng, lat]) => [lat, lng]);
+      if (!Array.isArray(pts) || pts.length < 3 || !pts.every((p: unknown) => Array.isArray(p) && p.length === 2)) throw new Error();
+      upd('perimeter', pts);
+      setGeoErr('');
+    } catch {
+      setGeoErr('GeoJSON inválido: use um Polygon ou uma lista [[lat, lng], …] com pelo menos 3 pontos.');
+    }
+  };
+  return (
+    <div className="space-y-4">
+      <H1>{existing ? `Editar ${existing.name}` : 'Nova zona'}</H1>
+      {existing && <Chip tone={z.validationStatus === 'validada' ? 'green' : 'amber'}>Validação: {z.validationStatus}{z.rejectionReason ? ` — ${z.rejectionReason}` : ''}</Chip>}
+      <div className="grid lg:grid-cols-2 gap-4">
+        <Card title="Identificação">
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Nome"><Input value={z.name} onChange={(e) => upd('name', e.target.value)} /></Field>
+            <Field label="Código oficial"><Input value={z.officialCode} onChange={(e) => upd('officialCode', e.target.value)} placeholder="ZCM 1234" /></Field>
+            <Field label="Tipo"><Select value={z.type} onChange={(e) => upd('type', e.target.value as Zone['type'])}><option value="municipal">municipal</option><option value="turística">turística</option></Select></Field>
+            <Field label="Região"><Select value={z.region} onChange={(e) => upd('region', e.target.value)}>{REGIONS.map((r) => <option key={r}>{r}</option>)}</Select></Field>
+            <Field label="Município"><Input value={z.municipality} onChange={(e) => upd('municipality', e.target.value)} /></Field>
+          </div>
+          <div className="mt-3">
+            <div className="text-sm font-medium mb-1">Espécies</div>
+            <div className="flex flex-wrap gap-2">{SPECIES.map((sp) => <label key={sp} className="text-sm flex gap-1"><input type="checkbox" checked={z.species.includes(sp)} onChange={() => toggle('species', sp)} />{speciesLabel(sp)}</label>)}</div>
+            <div className="text-sm font-medium mb-1 mt-3">Modalidades</div>
+            <div className="flex flex-wrap gap-2">{MODALITIES.map((m) => <label key={m} className="text-sm flex gap-1"><input type="checkbox" checked={z.modalities.includes(m)} onChange={() => toggle('modalities', m)} />{m}</label>)}</div>
+          </div>
+          <div className="grid gap-3 mt-3">
+            <Field label="Regras"><Textarea rows={2} value={z.rules} onChange={(e) => upd('rules', e.target.value)} /></Field>
+            <Field label="Acesso"><Textarea rows={2} value={z.access} onChange={(e) => upd('access', e.target.value)} /></Field>
+            <Field label="Serviços incluídos (separados por vírgulas)"><Input value={z.includedServices.join(', ')} onChange={(e) => upd('includedServices', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} /></Field>
+            <Field label="Fotografias (legendas, separadas por vírgulas)" hint="Simulação: as fotografias são marcadores de posição."><Input value={z.photos.join(', ')} onChange={(e) => upd('photos', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} /></Field>
+          </div>
+        </Card>
+        <Card title="Mapa: perímetro e ponto de encontro">
+          <MapView height={300} onPick={(lat, lng) => upd('meetingPoint', { ...z.meetingPoint, lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 })}
+            shapes={{ polygons: [{ points: z.perimeter }], markers: [{ at: [z.meetingPoint.lat, z.meetingPoint.lng], label: 'Ponto de encontro' }] }} />
+          <p className="text-xs text-stone-500 mt-1">Clique no mapa para mover o ponto de encontro.</p>
+          <div className="grid grid-cols-2 gap-3 mt-2">
+            <Field label="Ponto de encontro — descrição"><Input value={z.meetingPoint.description} onChange={(e) => upd('meetingPoint', { ...z.meetingPoint, description: e.target.value })} /></Field>
+            <div className="text-xs text-stone-600 pt-6">{z.meetingPoint.lat}, {z.meetingPoint.lng}</div>
+          </div>
+          <Field label="Perímetro (GeoJSON Polygon ou [[lat, lng], …])" error={geoErr}>
+            <Textarea rows={4} className="font-mono text-xs" value={geo} onChange={(e) => applyGeo(e.target.value)} />
+          </Field>
+          <Field label="Carregar ficheiro GeoJSON">
+            <Input type="file" accept=".json,.geojson" onChange={async (e) => { const f = e.target.files?.[0]; if (f) applyGeo(await f.text()); }} />
+          </Field>
+        </Card>
+      </div>
+      <div className="flex gap-2">
+        <Button disabled={!!geoErr || !z.name.trim()} onClick={() => {
+          let nid = '';
+          if (act((d) => { nid = E.saveZone(d, me.id, z).id; }, existing ? 'Zona guardada.' : 'Zona criada: aguarda validação da administração.')) nav(`/e/zonas/${nid}`, { replace: true });
+        }}>Guardar</Button>
+        <Link to="/e/zonas"><Button variant="secondary">Voltar</Button></Link>
+      </div>
+    </div>
+  );
+}

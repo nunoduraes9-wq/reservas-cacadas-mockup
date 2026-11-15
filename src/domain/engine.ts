@@ -468,6 +468,10 @@ function markAbsent(s: AppState, jornadaId: string) {
   }
 }
 
+export function hasDueEvents(s: AppState, until: number): boolean {
+  return nextDueEvent(s, until) !== null;
+}
+
 /** Move the simulated clock forward, processing every due transition in chronological order. */
 export function advanceTo(s: AppState, target: number) {
   if (target < s.now) {

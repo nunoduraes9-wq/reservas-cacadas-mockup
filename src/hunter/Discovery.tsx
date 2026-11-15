@@ -1,0 +1,219 @@
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAct, useMe, useS } from '../store/store';
+import * as E from '../domain/engine';
+import { priceBreakdown } from '../domain/pricing';
+import { eur } from '../domain/money';
+import { fmtDate, fmtDateTime, weekday } from '../domain/time';
+import { Button, Card, Chip, JornadaChip, cap } from '../ui/ui';
+import { MapView } from '../ui/MapView';
+import { approxArea, speciesLabel } from '../ui/helpers';
+import { PageHead } from './HunterApp';
+import type { Zone } from '../domain/types';
+
+/** Zone map that enforces the exact-location rule (§3, AC-H7). */
+export function ZoneMap({ zone, height = 200, extraMarker }: { zone: Zone; height?: number; extraMarker?: { at: [number, number]; label: string; color?: string } }) {
+  const s = useS();
+  const me = useMe();
+  const exact = !!me && E.canSeeExactLocation(s, me.id, zone.id);
+  if (exact) {
+    return (
+      <div>
+        <MapView height={height} shapes={{
+          polygons: [{ points: zone.perimeter, label: `Perímetro ${zone.officialCode}` }],
+          markers: [{ at: [zone.meetingPoint.lat, zone.meetingPoint.lng], label: `Ponto de encontro: ${zone.meetingPoint.description}` }, ...(extraMarker ? [extraMarker] : [])],
+        }} />
+        <p className="text-xs text-mato-800 mt-1">📍 Ponto de encontro: {zone.meetingPoint.description} ({zone.meetingPoint.lat.toFixed(4)}, {zone.meetingPoint.lng.toFixed(4)})</p>
+      </div>
+    );
+  }
+  const a = approxArea(zone);
+  return (
+    <div>
+      <MapView height={height} shapes={{ circles: [{ center: a.center, radiusM: a.radiusM, label: 'Área aproximada' }] }} />
+      <p className="text-xs text-stone-500 mt-1">Área aproximada ({zone.municipality}, {zone.region}). O perímetro exato e o ponto de encontro são mostrados só depois da reserva confirmada.</p>
+    </div>
+  );
+}
+
+export function ZonePage() {
+  const { id } = useParams();
+  const s = useS();
+  const z = s.zones.find((x) => x.id === id);
+  if (!z) return <PageHead title="Zona não encontrada" back="/c/pesquisa" />;
+  const e = E.getEntity(s, z.entityId);
+  const upcoming = s.jornadas.filter((j) => j.zoneId === z.id && E.isPubliclyVisible(s, j) && E.jornadaEnd(j) > s.now).sort((a, b) => E.jornadaStart(a) - E.jornadaStart(b));
+  return (
+    <div>
+      <PageHead title={z.name} back="/c/pesquisa">
+        <div className="text-xs text-stone-500">{z.officialCode} · {e.name} · zona {z.type}</div>
+      </PageHead>
+      <div className="px-4 space-y-3 pb-6">
+        <ZoneMap zone={z} />
+        <div className="grid grid-cols-3 gap-2">
+          {z.photos.map((p) => (
+            <div key={p} className="aspect-square rounded-lg bg-gradient-to-br from-mato-200 to-terra-200 flex items-end p-1 text-[10px] text-stone-700" role="img" aria-label={`Fotografia: ${p}`}>{p}</div>
+          ))}
+        </div>
+        <Card title="Espécies e modalidades">
+          <div className="flex flex-wrap gap-1">{z.species.map((sp) => <Chip key={sp} tone="green">{speciesLabel(sp)}</Chip>)}</div>
+          <div className="flex flex-wrap gap-1 mt-2">{z.modalities.map((m) => <Chip key={m} tone="brown">{m}</Chip>)}</div>
+        </Card>
+        <Card title="Regras"><p className="text-sm">{z.rules}</p></Card>
+        <Card title="Acesso"><p className="text-sm">{z.access}</p></Card>
+        <Card title="Serviços incluídos"><ul className="text-sm list-disc pl-5">{z.includedServices.map((x) => <li key={x}>{x}</li>)}</ul></Card>
+        <Card title="Próximas jornadas">
+          {upcoming.length === 0 && <p className="text-sm text-stone-500">Sem jornadas publicadas.</p>}
+          <ul className="divide-y divide-stone-100">
+            {upcoming.map((j) => (
+              <li key={j.id}>
+                <Link to={`/c/jornada/${j.id}`} className="flex justify-between py-2 text-sm hover:bg-mato-50">
+                  <span>{fmtDate(j.date)} · {j.species.map(speciesLabel).join(', ')} · {j.modality}</span>
+                  <span className="font-semibold">{eur(priceBreakdown(j.basePrice).hunterTotal)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function JornadaPage() {
+  const { id } = useParams();
+  const s = useS();
+  const me = useMe()!;
+  const j = s.jornadas.find((x) => x.id === id);
+  if (!j || !E.isPubliclyVisible(s, j) && !s.bookings.some((b) => b.jornadaId === j.id && b.hunterId === me.id))
+    return <PageHead title="Jornada indisponível" back="/c/pesquisa" />;
+  const z = E.getZone(s, j.zoneId);
+  const e = E.getEntity(s, z.entityId);
+  const pb = priceBreakdown(j.basePrice);
+  const adm = E.admissionCheck(s, me.id, j);
+  const st = E.jornadaStatus(s, j);
+  const mine = E.activeBookingFor(s, me.id, j.id);
+  const app = s.applications.find((a) => a.jornadaId === j.id && a.hunterId === me.id);
+  const free = E.freeSlots(s, j);
+  const resale = E.resaleSlots(s, j);
+  const canBook = E.isListed(s, j);
+
+  return (
+    <div>
+      <PageHead title={`${j.species.map(speciesLabel).join(', ')} — ${j.modality}`} back={`/c/zona/${z.id}`}>
+        <Link to={`/c/zona/${z.id}`} className="text-xs text-mato-700 underline">{z.name}</Link>
+        <span className="text-xs text-stone-500"> · {e.name}</span>
+      </PageHead>
+      <div className="px-4 space-y-3 pb-6">
+        <div className="flex flex-wrap gap-1 items-center">
+          <JornadaChip st={st} />
+          <Chip tone={j.admissionMode === 'sorteio' ? 'purple' : 'blue'}>{j.admissionMode === 'sorteio' ? 'Sorteio' : 'Reserva imediata'}</Chip>
+          {resale > 0 && <Chip tone="amber">Vaga de revenda</Chip>}
+        </div>
+        <Card>
+          <dl className="grid grid-cols-2 gap-y-2 text-sm">
+            <dt className="text-stone-500">Época</dt><dd>{j.season}</dd>
+            <dt className="text-stone-500">Data</dt><dd>{fmtDate(j.date)} ({weekday(j.date)})</dd>
+            <dt className="text-stone-500">Horário</dt><dd>{j.startTime}–{j.endTime}</dd>
+            <dt className="text-stone-500">Vagas</dt><dd>{free} livres de {j.slots}</dd>
+            <dt className="text-stone-500">Região</dt><dd>{z.municipality}, {z.region}</dd>
+            {j.admissionMode === 'sorteio' && <><dt className="text-stone-500">Candidaturas até</dt><dd>{j.applicationDeadline ? fmtDateTime(j.applicationDeadline) : '—'}</dd>
+              <dt className="text-stone-500">Sorteio</dt><dd>{j.lotteryAt ? fmtDateTime(j.lotteryAt) : '—'}</dd></>}
+          </dl>
+        </Card>
+        <Card title="Preço">
+          <table className="w-full text-sm">
+            <tbody>
+              <tr><td>Preço base</td><td className="text-right">{eur(pb.base)}</td></tr>
+              <tr><td>Plataforma (5%)</td><td className="text-right">{eur(pb.hunterFee)}</td></tr>
+              <tr className="font-bold border-t border-stone-200"><td className="pt-1">Total a pagar</td><td className="text-right pt-1">{eur(pb.hunterTotal)}</td></tr>
+            </tbody>
+          </table>
+        </Card>
+        <Card title="Critérios de admissão">
+          <ul className="space-y-1 text-sm">
+            {adm.rows.map((r) => (
+              <li key={r.criterion} className="flex gap-2">
+                <span aria-hidden>{r.ok ? '✅' : r.hard ? '❌' : '➖'}</span>
+                <span><span className="font-medium">{r.label}</span><br /><span className={r.ok ? 'text-stone-500' : r.hard ? 'text-red-700' : 'text-stone-500'}>{r.detail}</span></span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card title="Condições de cancelamento"><p className="text-sm">{j.cancellationPolicyText}</p></Card>
+        <Card title="Limites"><p className="text-sm">{j.limitsText || '—'}</p></Card>
+        <ZoneMap zone={z} height={180} />
+
+        <div className="sticky bottom-0 bg-stone-50 py-2">
+          {mine ? (
+            <Link to={`/c/reserva/${mine.id}`}><Button className="w-full">Ver a minha reserva ({mine.code})</Button></Link>
+          ) : app && app.status !== 'expirada' ? (
+            <Link to="/c/reservas?tab=candidaturas"><Button variant="secondary" className="w-full">Candidatura {app.status}{app.reservePosition ? ` · suplente n.º ${app.reservePosition}` : ''}</Button></Link>
+          ) : canBook ? (
+            <Link to={`/c/jornada/${j.id}/admissao`}><Button className="w-full">{j.admissionMode === 'sorteio' ? 'Candidatar-me ao sorteio' : 'Reservar'}</Button></Link>
+          ) : (
+            <Button className="w-full" disabled>{st === 'completa' ? 'Sem vagas' : j.admissionMode === 'sorteio' ? 'Candidaturas fechadas' : 'Indisponível'}</Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AdmissionPage() {
+  const { id } = useParams();
+  const s = useS();
+  const me = useMe()!;
+  const act = useAct();
+  const nav = useNavigate();
+  const j = s.jornadas.find((x) => x.id === id);
+  if (!j) return <PageHead title="Jornada não encontrada" back="/c/pesquisa" />;
+  const adm = E.admissionCheck(s, me.id, j);
+  const lottery = j.admissionMode === 'sorteio';
+  const GROUP = { residente: 'Residente (prioritário)', sócio: 'Sócio da entidade (prioritário)', geral: 'Geral' };
+  return (
+    <div>
+      <PageHead title="Admissão" back={`/c/jornada/${j.id}`}>
+        <p className="text-xs text-stone-500">Verificação dos critérios com os seus documentos.</p>
+      </PageHead>
+      <div className="px-4 space-y-3 pb-6">
+        <Card>
+          <ul className="space-y-3">
+            {adm.rows.map((r) => (
+              <li key={r.criterion} className={`rounded-lg p-2 border ${r.ok ? 'border-mato-200 bg-mato-50' : r.hard ? 'border-red-200 bg-red-50' : 'border-stone-200'}`}>
+                <div className="flex gap-2 text-sm">
+                  <span aria-hidden>{r.ok ? '✅' : r.hard ? '❌' : '➖'}</span>
+                  <div className="flex-1">
+                    <div className="font-medium">{r.label}</div>
+                    <div className={r.ok || !r.hard ? 'text-stone-600' : 'text-red-800 font-semibold'}>{r.detail}</div>
+                    {!r.ok && r.hard && r.docType && (
+                      <Link to={`/c/perfil?doc=${r.docType}`} className="text-mato-700 underline text-xs">Carregar novo documento</Link>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        {lottery && (
+          <Card title="Sorteio">
+            <dl className="grid grid-cols-2 gap-y-1 text-sm">
+              <dt className="text-stone-500">Grupo de prioridade</dt><dd className="font-semibold">{GROUP[adm.group]}</dd>
+              <dt className="text-stone-500">Candidaturas até</dt><dd>{j.applicationDeadline ? fmtDateTime(j.applicationDeadline) : '—'}</dd>
+              <dt className="text-stone-500">Data do sorteio</dt><dd>{j.lotteryAt ? fmtDateTime(j.lotteryAt) : '—'}</dd>
+            </dl>
+            <p className="text-xs text-stone-500 mt-2">Residentes e sócios são sorteados primeiro. Se for selecionado, terá 48 h para pagar.</p>
+          </Card>
+        )}
+        {!adm.ok && <p className="text-sm text-red-800 font-medium" role="alert">Reserva bloqueada: atualize os documentos em falta ou expirados.</p>}
+        {lottery ? (
+          <Button className="w-full" disabled={!adm.ok} onClick={() => {
+            if (act((d) => { E.applyToLottery(d, me.id, me.id, j.id); }, 'Candidatura submetida.')) nav('/c/reservas?tab=candidaturas');
+          }}>Submeter candidatura</Button>
+        ) : (
+          <Button className="w-full" disabled={!adm.ok} onClick={() => nav(`/c/jornada/${j.id}/pagamento`)}>Continuar para pagamento</Button>
+        )}
+        <p className="text-xs text-stone-500">{cap(j.cancellationPolicyText)}</p>
+      </div>
+    </div>
+  );
+}
