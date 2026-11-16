@@ -131,9 +131,9 @@ function FieldBooking({ b }: { b: Booking }) {
               <div key={sp} className="flex items-center justify-between">
                 <span className="text-sm">{speciesLabel(sp)}</span>
                 <div className="flex items-center gap-2">
-                  <Button small variant="secondary" aria-label={`Menos ${sp}`} onClick={() => setQty({ ...qty, [sp]: Math.max(0, (qty[sp] ?? 0) - 1) })}>−</Button>
+                  <Button small variant="secondary" aria-label={`Menos ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: Math.max(0, (qty[sp] ?? 0) - 1) })}>−</Button>
                   <span className="w-6 text-center font-mono">{qty[sp] ?? 0}</span>
-                  <Button small variant="secondary" aria-label={`Mais ${sp}`} onClick={() => setQty({ ...qty, [sp]: (qty[sp] ?? 0) + 1 })}>+</Button>
+                  <Button small variant="secondary" aria-label={`Mais ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: (qty[sp] ?? 0) + 1 })}>+</Button>
                 </div>
               </div>
             ))}

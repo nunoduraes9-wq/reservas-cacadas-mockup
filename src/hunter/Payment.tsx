@@ -18,7 +18,7 @@ import type { PaymentMethod } from '../domain/types';
 function MethodPicker({ value, onChange, transferOk }: { value: PaymentMethod; onChange: (m: PaymentMethod) => void; transferOk: boolean }) {
   const opt = (m: PaymentMethod, title: string, sub: string, disabled = false) => (
     <button type="button" disabled={disabled} onClick={() => onChange(m)} aria-pressed={value === m}
-      className={cx('text-left rounded-lg border p-3 w-full', value === m ? 'border-mato-600 bg-mato-50 ring-1 ring-mato-600' : 'border-stone-300 bg-white', disabled && 'opacity-50')}>
+      className={cx('text-left rounded-xl border p-4 w-full bg-white transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-mato-600', value === m ? 'border-mato-700 ring-1 ring-mato-700' : 'border-stone-900/10 hover:border-stone-900/20', disabled && 'opacity-50')}>
       <div className="font-medium text-sm">{title}</div>
       <div className="text-xs text-stone-500">{sub}</div>
     </button>
