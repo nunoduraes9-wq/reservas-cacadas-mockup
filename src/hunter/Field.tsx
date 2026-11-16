@@ -10,6 +10,7 @@ import { fmtDate, fmtDateTime, ymd } from '../domain/time';
 import { BookingChip, Button, Card, Chip, Empty, cx } from '../ui/ui';
 import { MapView } from '../ui/MapView';
 import { gpsInside, pointInPolygon, speciesLabel } from '../ui/helpers';
+import { SpeciesSeal } from '../ui/SpeciesArt';
 import { PageHead } from './HunterApp';
 import type { Booking, HarvestDeclaration } from '../domain/types';
 
@@ -132,7 +133,7 @@ function FieldBooking({ b }: { b: Booking }) {
             </label>
             {!zero && j.species.map((sp) => (
               <div key={sp} className="flex items-center justify-between py-1">
-                <span className="text-[15px] text-stone-900">{speciesLabel(sp)}</span>
+                <span className="flex items-center gap-3 text-[15px] text-stone-900"><SpeciesSeal species={sp} />{speciesLabel(sp)}</span>
                 <div className="flex items-center gap-3">
                   <button type="button" aria-label={`Menos ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: Math.max(0, (qty[sp] ?? 0) - 1) })} className="h-11 w-11 rounded-full border border-stone-900/15 bg-white flex items-center justify-center text-stone-700 hover:bg-stone-100 active:scale-[0.97] transition-[background-color,transform] duration-150"><Minus aria-hidden size={18} strokeWidth={1.5} /></button>
                   <span className="w-8 text-center font-serif text-[26px] tabular-nums text-stone-900" aria-live="polite">{qty[sp] ?? 0}</span>

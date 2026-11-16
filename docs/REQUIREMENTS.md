@@ -177,11 +177,12 @@ Com P = 100 €, o mockup tem de mostrar exatamente: 105,00 € / 2,50 € · 0 
 - **Os dados declarados e os validados ficam separados.** As correções da entidade guardam os valores originais e um motivo obrigatório.
 - **[PRESSUPOSTO]** Prazo de declaração: 48 h depois do fim da jornada. Depois disso, uma reserva com presença registada e sem declaração conta como "Sem resposta".
 
-### 5.5a Calendário de caça [PRESSUPOSTO — valores a confirmar com o ICNF]
+### 5.5a Calendário de caça [períodos e limites: calendário venatório FENCAÇA para terrenos ordenados, épocas 2024/2025 a 2026/2027; dias da semana: PRESSUPOSTO]
 - Cada zona define, para cada espécie, o **período do ano** (início e fim; pode atravessar o ano novo) e os **dias de caça** (dias da semana e, à parte, feriados nacionais obrigatórios).
-- Ao acrescentar uma espécie, a zona recebe valores indicativos do calendário venatório: caça menor às quintas, domingos e feriados; caça maior todos os dias. A entidade pode alterá-los.
+- Ao acrescentar uma espécie, a zona recebe automaticamente o período e o limite diário do calendário venatório (o início pode ser o terceiro domingo de agosto; o fim pode ser o último dia de fevereiro). Os dias propostos são caça menor às quintas, domingos e feriados e caça maior todos os dias. A entidade pode alterar tudo.
+- Batidas e montarias de caça maior só de 1 out ao fim de fevereiro. Corrico e cetraria ao coelho-bravo e à lebre até ao fim de fevereiro.
 - **Uma jornada só pode ser publicada** (ou, se já publicada, alterada) numa data que esteja dentro do período e num dia de caça de **todas** as suas espécies. O rascunho pode ser guardado. A mensagem diz que espécie falha e porquê.
-- O caçador vê o período e os dias de cada espécie na página da zona e pode procurar qualquer espécie cinegética nos filtros.
+- O caçador vê o período, os dias e o limite diário de cada espécie na página da zona, com o desenho de cada animal, e pode procurar qualquer espécie cinegética nos filtros.
 
 ### 5.6 Regras de confiança (fonte p.12)
 - A entidade tem de ser **validada** pelo administrador, e cada zona **validada**, antes de se poder publicar qualquer jornada. Até lá, aparece uma faixa "Pendente de validação" e a publicação fica desativada.

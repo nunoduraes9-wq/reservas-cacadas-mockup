@@ -5,7 +5,7 @@ import { advanceTo, hasDueEvents } from '../domain/engine';
 import type { AppState } from '../domain/types';
 
 // v2: zones gained a hunting calendar and the seed moved to a Thursday; older saved data is discarded.
-const STORAGE_KEY = 'jornada-mockup-v2';
+const STORAGE_KEY = 'jornada-mockup-v3';
 
 interface Store {
   s: AppState;

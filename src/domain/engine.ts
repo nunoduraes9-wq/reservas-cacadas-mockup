@@ -608,7 +608,7 @@ export function saveJornada(s: AppState, actor: string, j: Jornada, publish: boo
   }
   const willBePublished = publish || s.jornadas.find((x) => x.id === j.id)?.status === 'publicada';
   if (willBePublished) {
-    const problems = calendarProblems(z.calendar, j.species, j.date);
+    const problems = calendarProblems(z.calendar, j.species, j.date, j.modality);
     if (problems.length) fail(`Esta data não cumpre o calendário de caça da zona. ${problems.join(' ')}`);
   }
   const i = s.jornadas.findIndex((x) => x.id === j.id);

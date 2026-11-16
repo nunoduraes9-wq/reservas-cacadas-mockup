@@ -10,7 +10,7 @@ import * as E from './engine';
 import { buildSeed, SEED_NOW } from './seed';
 import { at, DAY, HOUR, MIN } from './time';
 import type { AppState, HarvestDeclaration } from './types';
-import { calendarProblems, holidayName, searchSpecies } from './species';
+import { calendarProblems, defaultCalendar, fmtPeriod, holidayName, resolveDayMonth, searchSpecies } from './species';
 
 const P = euros(100);
 
@@ -366,7 +366,7 @@ describe('calendário de caça por zona e espécie', () => {
 
   it('todas as jornadas dos dados de demonstração cumprem o calendário da sua zona', () => {
     const s = fresh();
-    for (const j of s.jornadas) expect([j.id, calendarProblems(E.getZone(s, j.zoneId).calendar, j.species, j.date)]).toEqual([j.id, []]);
+    for (const j of s.jornadas) expect([j.id, calendarProblems(E.getZone(s, j.zoneId).calendar, j.species, j.date, j.modality)]).toEqual([j.id, []]);
   });
 
   it('não se publica numa data fora do calendário; o rascunho pode ser guardado', () => {
@@ -383,6 +383,41 @@ describe('calendário de caça por zona e espécie', () => {
     expect(() => E.saveZone(s, 'u-marta', { ...z, calendar: z.calendar.map((c) => ({ ...c, days: [], holidays: false })) })).toThrow(/pelo menos um dia/);
     expect(() => E.saveZone(s, 'u-marta', { ...z, calendar: z.calendar.map((c) => ({ ...c, to: '02-30' })) })).toThrow(/dd\/mm/);
     const saved = E.saveZone(s, 'u-marta', { ...z, species: [...z.species, 'codorniz'] });
-    expect(saved.calendar.find((c) => c.species === 'codorniz')).toMatchObject({ from: '08-15', to: '09-30' });
+    expect(saved.calendar.find((c) => c.species === 'codorniz')).toMatchObject({ from: '09-01', to: '11-30' });
+  });
+
+  it('valores automáticos do calendário venatório FENCAÇA (terrenos ordenados)', () => {
+    const period = (sp: string) => fmtPeriod(defaultCalendar(sp));
+    expect(period('pato-real')).toBe('3.º dom. de ago – 20 jan');
+    expect(period('pombo-torcaz')).toBe('3.º dom. de ago – 20 fev');
+    expect(period('galinhola')).toBe('1 nov – 10 fev');
+    expect(period('tordo-zornal')).toBe('1 nov – 20 fev');
+    expect(period('coelho-bravo')).toBe('1 set – 31 dez');
+    expect(period('perdiz-vermelha')).toBe('1 out – 31 jan');
+    expect(period('raposa')).toBe('1 out – fim de fev');
+    expect(period('javali')).toBe('1 jun – 31 mai');
+  });
+
+  it('terceiro domingo de agosto e último dia de fevereiro', () => {
+    expect(resolveDayMonth('3D', 2026)).toBe('08-16');
+    expect(resolveDayMonth('3D', 2027)).toBe('08-15');
+    const pato = [{ ...defaultCalendar('pato-real'), days: [0, 1, 2, 3, 4, 5, 6] }];
+    expect(calendarProblems(pato, ['pato-real'], '2026-08-15')[0]).toMatch(/fora do período/); // sábado, véspera do 3.º domingo
+    expect(calendarProblems(pato, ['pato-real'], '2026-08-16')).toEqual([]);
+    const raposa = [{ ...defaultCalendar('raposa'), days: [0, 1, 2, 3, 4, 5, 6] }];
+    expect(calendarProblems(raposa, ['raposa'], '2027-02-28')).toEqual([]); // 2027 não é bissexto
+    expect(calendarProblems(raposa, ['raposa'], '2028-02-29')).toEqual([]);
+    expect(calendarProblems(raposa, ['raposa'], '2027-03-01')[0]).toMatch(/fora do período/);
+  });
+
+  it('batidas e montarias só de 1 out ao fim de fevereiro; corrico e cetraria ao coelho e à lebre até ao fim de fevereiro', () => {
+    const javali = [defaultCalendar('javali')];
+    expect(calendarProblems(javali, ['javali'], '2026-09-20', 'montaria')[0]).toMatch(/montarias só de 1 out/);
+    expect(calendarProblems(javali, ['javali'], '2026-09-20', 'espera')).toEqual([]);
+    expect(calendarProblems(javali, ['javali'], '2026-10-04', 'montaria')).toEqual([]);
+    const lebre = [defaultCalendar('lebre')];
+    expect(calendarProblems(lebre, ['lebre'], '2027-02-14', 'caça de salto')[0]).toMatch(/fora do período/);
+    expect(calendarProblems(lebre, ['lebre'], '2027-02-14', 'corrico')).toEqual([]);
+    expect(calendarProblems(lebre, ['lebre'], '2027-03-07', 'cetraria')[0]).toMatch(/fora do período/);
   });
 });

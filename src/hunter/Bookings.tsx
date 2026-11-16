@@ -9,6 +9,7 @@ import { declarationState } from '../domain/harvest';
 import { fmtDate, fmtDateTime } from '../domain/time';
 import { BookingChip, Button, Card, Chip, DeclChip, Empty, Field, Input, Modal, Tabs, Textarea, cap, cx } from '../ui/ui';
 import { speciesLabel } from '../ui/helpers';
+import { SpeciesGlyphs } from '../ui/SpeciesArt';
 import { DateTile } from '../ui/Topo';
 import { PageHead } from './HunterApp';
 import type { Booking } from '../domain/types';
@@ -82,7 +83,7 @@ function BookingRow({ b }: { b: Booking }) {
           <div className="font-medium text-stone-900 leading-snug">{z.name}</div>
           <div className="font-medium tabular-nums whitespace-nowrap">{eur(b.totalPaid)}</div>
         </div>
-        <div className="text-sm text-stone-600 mt-0.5">{j.species.map(speciesLabel).join(', ')} · <span className="font-mono text-xs">{j.startTime}</span></div>
+        <div className="flex items-center gap-1.5 text-sm text-stone-600 mt-0.5"><SpeciesGlyphs species={j.species} /><span>{j.species.map(speciesLabel).join(', ')} · <span className="font-mono text-xs">{j.startTime}</span></span></div>
         <div className="mt-2 flex items-center justify-between gap-2">
           <BookingChip b={b} />
           <span className="font-mono text-xs text-stone-500">{b.code}</span>
@@ -138,7 +139,7 @@ export function BookingDetail() {
         <Link to={`/c/jornada/${j.id}`} className="flex gap-4 items-center bg-white rounded-2xl border border-stone-900/[0.08] p-3 pr-4 hover:border-stone-900/20 transition-colors duration-150">
           <DateTile seed={z.id} date={j.date} small />
           <div className="min-w-0">
-            <div className="font-medium text-stone-900">{j.species.map(speciesLabel).join(', ')}</div>
+            <div className="flex items-center gap-1.5 font-medium text-stone-900"><SpeciesGlyphs species={j.species} /><span>{j.species.map(speciesLabel).join(', ')}</span></div>
             <div className="text-sm text-stone-600">{cap(j.modality)} · <span className="font-mono text-xs">{j.startTime}–{j.endTime}</span></div>
             <div className="text-xs text-mato-700 mt-1">Ver jornada</div>
           </div>

@@ -128,7 +128,7 @@ export function JornadaForm() {
   const price = parseEur(priceText);
   const pb = isNaN(price) ? null : priceBreakdown(price);
   const can = E.entityCanPublish(s, zone);
-  const calProblems = calendarProblems(zone.calendar, j.species, j.date);
+  const calProblems = calendarProblems(zone.calendar, j.species, j.date, j.modality);
   const upd = <K extends keyof Jornada>(k: K, v: Jornada[K]) => setJ({ ...j, [k]: v });
   const hasCrit = (t: Criterion['type']) => j.admissionCriteria.some((c) => c.type === t);
   const toggleCrit = (t: Criterion['type']) => upd('admissionCriteria', hasCrit(t) ? j.admissionCriteria.filter((c) => c.type !== t) : [...j.admissionCriteria, t === 'residente_município' ? { type: t, municipality: zone.municipality } : { type: t }]);

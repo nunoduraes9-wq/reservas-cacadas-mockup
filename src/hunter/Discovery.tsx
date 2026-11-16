@@ -9,7 +9,8 @@ import { Button, Card, Chip, Figure, JornadaChip, Meter, Tag, cap } from '../ui/
 import { Topo } from '../ui/Topo';
 import { MapView } from '../ui/MapView';
 import { approxArea, speciesLabel } from '../ui/helpers';
-import { defaultCalendar, fmtDays, fmtPeriod } from '../domain/species';
+import { defaultCalendar, fmtDailyLimit, fmtDays, fmtPeriod, getSpecies } from '../domain/species';
+import { SpeciesFrieze, SpeciesGlyphs, SpeciesSeal } from '../ui/SpeciesArt';
 import { PageHead } from './HunterApp';
 import type { Zone } from '../domain/types';
 
@@ -47,10 +48,20 @@ export function ZonePage() {
   const upcoming = s.jornadas.filter((j) => j.zoneId === z.id && E.isPubliclyVisible(s, j) && E.jornadaEnd(j) > s.now).sort((a, b) => E.jornadaStart(a) - E.jornadaStart(b));
   return (
     <div>
-      <PageHead title={z.name} back="/c/pesquisa">
-        <div className="text-xs text-stone-500">Processo <span className="font-mono">{z.processCode}</span> · {e.name} · zona {z.type}</div>
-      </PageHead>
-      <div className="px-4 space-y-3 pb-6">
+      <div className="relative h-60 text-stone-50 overflow-hidden">
+        <Topo seed={z.id} />
+        <div className="absolute inset-0 bg-gradient-to-t from-mato-900/90 via-mato-900/35 to-transparent" />
+        <SpeciesFrieze species={z.species} max={3} className="absolute right-4 top-6" />
+        <Link to="/c/pesquisa" className="absolute top-3 left-3 inline-flex items-center gap-1 h-8 pl-1.5 pr-3 rounded-full bg-mato-900/50 text-sm text-stone-100 hover:bg-mato-900/70 transition-colors duration-150">
+          <ChevronLeft aria-hidden size={18} strokeWidth={1.5} />Voltar
+        </Link>
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
+          <div className="text-xs text-latao-200">Processo <span className="font-mono">{z.processCode}</span> · zona {z.type}</div>
+          <h1 className="font-serif text-[30px] leading-[1.05] mt-1">{z.name}</h1>
+          <div className="text-sm text-stone-200 mt-1">{e.name} · {z.municipality}</div>
+        </div>
+      </div>
+      <div className="px-4 space-y-3 pt-4 pb-6">
         <ZoneMap zone={z} />
         <div className="grid grid-cols-3 gap-2">
           {z.photos.map((p) => (
@@ -65,8 +76,12 @@ export function ZonePage() {
             {z.species.map((sp) => {
               const c = z.calendar?.find((x) => x.species === sp) ?? defaultCalendar(sp);
               return (
-                <li key={sp} className="flex items-baseline justify-between gap-3 py-2">
-                  <span className="text-[15px] text-stone-900">{speciesLabel(sp)}</span>
+                <li key={sp} className="flex items-center gap-3 py-2.5">
+                  <SpeciesSeal species={sp} />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[15px] text-stone-900 leading-tight">{speciesLabel(sp)}</span>
+                    <span className="block text-xs text-stone-500 mt-0.5">{getSpecies(sp)?.status === 'migradora' ? 'Migradora' : 'Sedentária'} · {fmtDailyLimit(sp)}</span>
+                  </span>
                   <span className="text-right text-xs text-stone-600 leading-snug">{fmtPeriod(c)}<br />{fmtDays(c)}</span>
                 </li>
               );
@@ -83,8 +98,8 @@ export function ZonePage() {
           <ul className="divide-y divide-stone-100">
             {upcoming.map((j) => (
               <li key={j.id}>
-                <Link to={`/c/jornada/${j.id}`} className="flex justify-between py-2 text-sm hover:bg-mato-50">
-                  <span>{fmtDate(j.date)} · {j.species.map(speciesLabel).join(', ')} · {j.modality}</span>
+                <Link to={`/c/jornada/${j.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:bg-mato-50">
+                  <span className="flex items-center gap-2 min-w-0"><SpeciesGlyphs species={j.species} /><span>{fmtDate(j.date)} · {j.species.map(speciesLabel).join(', ')} · {j.modality}</span></span>
                   <span className="font-medium">{eur(priceBreakdown(j.basePrice).hunterTotal)}</span>
                 </Link>
               </li>
@@ -116,9 +131,10 @@ export function JornadaPage() {
 
   return (
     <div>
-      <div className="relative h-52 text-stone-50">
+      <div className="relative h-60 text-stone-50 overflow-hidden">
         <Topo seed={z.id} />
-        <div className="absolute inset-0 bg-gradient-to-t from-mato-900/85 via-mato-900/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-mato-900/90 via-mato-900/35 to-transparent" />
+        <SpeciesFrieze species={j.species} max={2} className="absolute right-4 top-6" />
         <Link to={`/c/zona/${z.id}`} className="absolute top-3 left-3 inline-flex items-center gap-1 h-8 pl-1.5 pr-3 rounded-full bg-mato-900/50 text-sm text-stone-100 hover:bg-mato-900/70 transition-colors duration-150">
           <ChevronLeft aria-hidden size={18} strokeWidth={1.5} />Voltar
         </Link>

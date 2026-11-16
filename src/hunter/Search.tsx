@@ -11,6 +11,7 @@ import { Button, Chip, Empty, Field, Input, Meter, Select, cap, cx } from '../ui
 import { DateTile } from '../ui/Topo';
 import { MapView } from '../ui/MapView';
 import { approxArea, speciesLabel } from '../ui/helpers';
+import { SpeciesGlyphs } from '../ui/SpeciesArt';
 import { PageHead } from './HunterApp';
 
 const KEY = 'jornada-filtros';
@@ -147,7 +148,7 @@ function ResultCard({ id }: { id: string; compact?: boolean }) {
             <div className="text-[11px] text-stone-500 whitespace-nowrap">total c/ taxa</div>
           </div>
         </div>
-        <div className="text-sm text-stone-600 mt-0.5">{j.species.map(speciesLabel).join(', ')} · {j.modality}</div>
+        <div className="flex items-center gap-1.5 text-sm text-stone-600 mt-0.5"><SpeciesGlyphs species={j.species} /><span>{j.species.map(speciesLabel).join(', ')} · {j.modality}</span></div>
         <div className="text-xs text-stone-500 mt-1">{z.region} · <span className="font-mono">{j.startTime}</span> · {j.admissionMode === 'sorteio' ? 'sorteio' : 'reserva imediata'}</div>
         <div className="mt-2.5 flex items-center gap-2">
           <Meter value={j.slots - free} max={j.slots} className="flex-1" />

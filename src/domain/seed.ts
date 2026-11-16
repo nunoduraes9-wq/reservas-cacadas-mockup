@@ -11,7 +11,7 @@ export const SEED_TODAY = '2026-11-19'; // a Thursday: a hunting day in the muni
 export const SEED_NOW = at(SEED_TODAY, '07:30');
 export const SEASON = '2026/2027';
 
-export const MODALITIES = ['caça de salto', 'batida', 'montaria', 'espera', 'aproximação'];
+export const MODALITIES = ['caça de salto', 'batida', 'montaria', 'espera', 'aproximação', 'corrico', 'cetraria'];
 export const REGIONS = ['Alentejo', 'Beira Interior', 'Trás-os-Montes', 'Ribatejo'];
 
 export const DEFAULT_LIMITS: SpeciesLimit[] = [

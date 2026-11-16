@@ -6,8 +6,9 @@ import * as E from '../domain/engine';
 import { eur } from '../domain/money';
 import { DAY, fmtDate, fmtDateTime, HOUR, ymd } from '../domain/time';
 import { MODALITIES, REGIONS } from '../domain/seed';
-import { WEEKDAYS, defaultCalendar, getSpecies, isValidDayMonth, type SpeciesCalendar } from '../domain/species';
+import { THIRD_SUNDAY_OF_AUGUST, WEEKDAYS, defaultCalendar, fmtDailyLimit, getSpecies, isValidDayMonth, type SpeciesCalendar } from '../domain/species';
 import { SpeciesSearch } from '../ui/SpeciesSearch';
+import { SpeciesSeal } from '../ui/SpeciesArt';
 import { Button, Card, Chip, Field, Figure, Input, JornadaChip, Select, Stat, Table, Textarea, cap, cx } from '../ui/ui';
 import { MapView } from '../ui/MapView';
 import { speciesLabel } from '../ui/helpers';
@@ -229,9 +230,12 @@ function SpeciesCalendarEditor({ z, onChange }: { z: Zone; onChange: (species: s
             const name = getSpecies(sp)?.label ?? sp;
             return (
               <div key={sp} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
-                <div className="w-44">
-                  <div className="font-medium text-stone-900">{name}</div>
-                  <div className="text-xs text-stone-500">{getSpecies(sp)?.group}</div>
+                <div className="w-60 flex items-center gap-3">
+                  <SpeciesSeal species={sp} />
+                  <div>
+                    <div className="font-medium text-stone-900">{name}</div>
+                    <div className="text-xs text-stone-500">{getSpecies(sp)?.group} · {fmtDailyLimit(sp, true)}</div>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-stone-600">
                   <DayMonthInput label={`Início do período de ${name}`} value={c.from} onChange={(v) => set(sp, { from: v })} />
@@ -252,22 +256,23 @@ function SpeciesCalendarEditor({ z, onChange }: { z: Zone; onChange: (species: s
           })}
         </div>
       )}
-      <p className="text-xs text-stone-500 mt-3 max-w-2xl">Os valores propostos ao acrescentar uma espécie são indicativos, tirados do calendário venatório (Portaria n.º 67/2024). Confirme-os no calendário em vigor e no plano de gestão da zona.</p>
+      <p className="text-xs text-stone-500 mt-3 max-w-2xl">Ao acrescentar uma espécie, o período e o limite diário vêm do calendário venatório das épocas 2024/2025 a 2026/2027 para terrenos ordenados (FENCAÇA, Portaria n.º 67/2024). 3D é o terceiro domingo de agosto; 29/02 é o último dia de fevereiro em qualquer ano. Os dias da semana propostos são uma sugestão: confirme-os no plano de gestão da zona.</p>
     </Card>
   );
 }
 
-/** Day and month typed as dd/mm; stored as MM-DD. */
+/** Day and month typed as dd/mm (or 3D, the third Sunday of August); stored as MM-DD. */
 function DayMonthInput({ value, onChange, label }: { value: string; onChange: (md: string) => void; label: string }) {
-  const [text, setText] = useState(`${value.slice(3)}/${value.slice(0, 2)}`);
+  const [text, setText] = useState(value === THIRD_SUNDAY_OF_AUGUST ? '3D' : `${value.slice(3)}/${value.slice(0, 2)}`);
   const [bad, setBad] = useState(false);
   const parse = (v: string) => {
+    if (/^3\s*d$/i.test(v.trim())) return THIRD_SUNDAY_OF_AUGUST;
     const m = /^(\d{1,2})\/(\d{1,2})$/.exec(v.trim());
     const md = m ? `${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
     return isValidDayMonth(md) ? md : null;
   };
   return (
-    <input aria-label={label} aria-invalid={bad} value={text} inputMode="numeric" placeholder="dd/mm"
+    <input aria-label={label} aria-invalid={bad} value={text} placeholder="dd/mm"
       onChange={(e) => { setText(e.target.value); const md = parse(e.target.value); if (md) { setBad(false); onChange(md); } }}
       onBlur={() => setBad(!parse(text))}
       className={cx('w-[4.5rem] h-9 rounded-lg border bg-white text-center font-mono text-sm tabular-nums text-stone-900 focus:outline-none focus:ring-2 focus:ring-mato-600/40',

@@ -88,6 +88,10 @@ src/admin/      A-01…A-07
 src/ui/         componentes partilhados, mapa Leaflet, menu de demonstração, estatísticas, tabela do histórico
 ```
 
+## Créditos
+
+Desenhos dos animais: [game-icons.net](https://game-icons.net) (CC BY 3.0; Lorc, Delapouite e outros), através de `react-icons`. A perdiz e o faisão foram desenhados para este mockup.
+
 ## O que não é real (§2.5)
 
 A autenticação, os pagamentos, os reembolsos, a liquidação e a sincronização sem rede são simulados. Os dados não têm histórico real de alterações nem controlo de concorrência. A acessibilidade segue as práticas WCAG 2.2 AA (etiquetas, foco visível, contraste), mas não foi auditada. Os mosaicos do OpenStreetMap carregam da internet: se falharem, as formas continuam a ser desenhadas sobre um fundo simples e aparece um aviso.
