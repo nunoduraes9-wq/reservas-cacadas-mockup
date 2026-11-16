@@ -1,11 +1,12 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Check, MapPin, Minus, X } from 'lucide-react';
+import { Check, ChevronLeft, MapPin, Minus, X } from 'lucide-react';
 import { useAct, useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { priceBreakdown } from '../domain/pricing';
 import { eur } from '../domain/money';
 import { fmtDate, fmtDateTime, weekday } from '../domain/time';
-import { Button, Card, Chip, JornadaChip, Tag, cap } from '../ui/ui';
+import { Button, Card, Chip, Figure, JornadaChip, Meter, Tag, cap } from '../ui/ui';
+import { Topo } from '../ui/Topo';
 import { MapView } from '../ui/MapView';
 import { approxArea, speciesLabel } from '../ui/helpers';
 import { PageHead } from './HunterApp';
@@ -52,7 +53,10 @@ export function ZonePage() {
         <ZoneMap zone={z} />
         <div className="grid grid-cols-3 gap-2">
           {z.photos.map((p) => (
-            <div key={p} className="aspect-square rounded-lg bg-gradient-to-br from-mato-200 to-terra-200 flex items-end p-1 text-[10px] text-stone-700" role="img" aria-label={`Fotografia: ${p}`}>{p}</div>
+            <div key={p} className="relative aspect-square rounded-lg overflow-hidden border border-stone-900/[0.08]" role="img" aria-label={`Fotografia: ${p}`}>
+              <Topo seed={z.id + p} tone="light" />
+              <span className="absolute inset-x-0 bottom-0 px-2 py-1.5 text-[11px] leading-tight text-stone-700 bg-white/80">{p}</span>
+            </div>
           ))}
         </div>
         <Card title="Espécies e modalidades">
@@ -100,22 +104,44 @@ export function JornadaPage() {
 
   return (
     <div>
-      <PageHead title={`${j.species.map(speciesLabel).join(', ')} — ${j.modality}`} back={`/c/zona/${z.id}`}>
-        <Link to={`/c/zona/${z.id}`} className="text-xs text-mato-700 underline">{z.name}</Link>
-        <span className="text-xs text-stone-500"> · {e.name}</span>
-      </PageHead>
-      <div className="px-4 space-y-3 pb-6">
-        <div className="flex flex-wrap gap-1 items-center">
+      <div className="relative h-52 text-stone-50">
+        <Topo seed={z.id} />
+        <div className="absolute inset-0 bg-gradient-to-t from-mato-900/85 via-mato-900/30 to-transparent" />
+        <Link to={`/c/zona/${z.id}`} className="absolute top-3 left-3 inline-flex items-center gap-1 h-8 pl-1.5 pr-3 rounded-full bg-mato-900/50 text-sm text-stone-100 hover:bg-mato-900/70 transition-colors duration-150">
+          <ChevronLeft aria-hidden size={18} strokeWidth={1.5} />Voltar
+        </Link>
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
+          <Link to={`/c/zona/${z.id}`} className="text-xs text-latao-200 hover:text-latao-100">{z.name} · {e.name}</Link>
+          <h1 className="font-serif text-[30px] leading-[1.05] mt-1">{j.species.map(speciesLabel).join(', ')}</h1>
+          <div className="text-sm text-stone-200 mt-1">{cap(j.modality)}</div>
+        </div>
+      </div>
+      <div className="px-4 space-y-4 pt-4 pb-6">
+        <div className="flex flex-wrap gap-1.5 items-center">
           <JornadaChip st={st} />
           <Chip tone={j.admissionMode === 'sorteio' ? 'purple' : 'blue'}>{j.admissionMode === 'sorteio' ? 'Sorteio' : 'Reserva imediata'}</Chip>
           {resale > 0 && <Chip tone="amber">Vaga de revenda</Chip>}
         </div>
+        <div className="grid grid-cols-3 bg-white rounded-xl border border-stone-900/[0.08] divide-x divide-stone-900/[0.08]">
+          <div className="p-3">
+            <div className="text-xs text-stone-500">Data</div>
+            <Figure className="block text-[22px] leading-tight text-stone-900 mt-1">{fmtDate(j.date).slice(0, 5)}</Figure>
+            <div className="text-xs text-stone-500">{weekday(j.date)}</div>
+          </div>
+          <div className="p-3">
+            <div className="text-xs text-stone-500">Horário</div>
+            <Figure className="block text-[22px] leading-tight text-stone-900 mt-1">{j.startTime}</Figure>
+            <div className="text-xs text-stone-500">até {j.endTime}</div>
+          </div>
+          <div className="p-3">
+            <div className="text-xs text-stone-500">Vagas</div>
+            <Figure className="block text-[22px] leading-tight text-stone-900 mt-1">{free}<span className="text-stone-400 text-base">/{j.slots}</span></Figure>
+            <Meter value={j.slots - free} max={j.slots} className="mt-2" />
+          </div>
+        </div>
         <Card>
           <dl className="grid grid-cols-2 gap-y-2 text-sm">
             <dt className="text-stone-500">Época</dt><dd>{j.season}</dd>
-            <dt className="text-stone-500">Data</dt><dd>{fmtDate(j.date)} ({weekday(j.date)})</dd>
-            <dt className="text-stone-500">Horário</dt><dd>{j.startTime}–{j.endTime}</dd>
-            <dt className="text-stone-500">Vagas</dt><dd>{free} livres de {j.slots}</dd>
             <dt className="text-stone-500">Região</dt><dd>{z.municipality}, {z.region}</dd>
             {j.admissionMode === 'sorteio' && <><dt className="text-stone-500">Candidaturas até</dt><dd>{j.applicationDeadline ? fmtDateTime(j.applicationDeadline) : '—'}</dd>
               <dt className="text-stone-500">Sorteio</dt><dd>{j.lotteryAt ? fmtDateTime(j.lotteryAt) : '—'}</dd></>}
@@ -126,7 +152,7 @@ export function JornadaPage() {
             <tbody>
               <tr><td>Preço base</td><td className="text-right">{eur(pb.base)}</td></tr>
               <tr><td>Plataforma (5%)</td><td className="text-right">{eur(pb.hunterFee)}</td></tr>
-              <tr className="font-medium border-t border-stone-900/[0.08]"><td className="pt-1">Total a pagar</td><td className="text-right pt-1">{eur(pb.hunterTotal)}</td></tr>
+              <tr className="border-t border-stone-900/[0.08]"><td className="pt-3 font-medium">Total a pagar</td><td className="text-right pt-3"><Figure className="text-[24px] text-stone-900">{eur(pb.hunterTotal)}</Figure></td></tr>
             </tbody>
           </table>
         </Card>

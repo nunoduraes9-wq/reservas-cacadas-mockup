@@ -5,7 +5,7 @@ import * as E from '../domain/engine';
 import { eur } from '../domain/money';
 import { DAY, fmtDate, fmtDateTime, HOUR, ymd } from '../domain/time';
 import { MODALITIES, REGIONS, SPECIES } from '../domain/seed';
-import { Button, Card, Chip, Field, Input, JornadaChip, Select, Stat, Table, Textarea, cap } from '../ui/ui';
+import { Button, Card, Chip, Field, Figure, Input, JornadaChip, Select, Stat, Table, Textarea, cap } from '../ui/ui';
 import { MapView } from '../ui/MapView';
 import { speciesLabel } from '../ui/helpers';
 import { H1, useScope } from './EntityApp';
@@ -29,6 +29,7 @@ export function Dashboard() {
         <Stat label="Declarações por validar" value={toValidate.length} />
         <Stat label="Alertas" value={expiring.length + unvalidated.length} />
       </div>
+      <Occupancy />
       <Card title="Hoje e próximos 7 dias">
         <Table head={['Data', 'Zona', 'Espécies', 'Vagas ocupadas', 'Estado', '']} rows={soon.map((j) => [
           <span key="d" className={j.date === today ? 'font-medium text-stone-900' : ''}>{fmtDate(j.date)}{j.date === today && ' (hoje)'}</span>,
@@ -58,6 +59,50 @@ export function Dashboard() {
         </Card>
       </div>
     </div>
+  );
+}
+
+/** The dashboard's main moment: how full each upcoming jornada is, today's in loden, the rest quieter. */
+function Occupancy() {
+  const { s, jornadas } = useScope();
+  const today = ymd(s.now);
+  const horizon = ymd(s.now + 21 * DAY);
+  const rows = jornadas.filter((j) => j.status !== 'rascunho' && j.status !== 'cancelada' && j.date >= today && j.date <= horizon);
+  const filled = rows.reduce((a, j) => a + E.occupied(s, j.id), 0);
+  const slots = rows.reduce((a, j) => a + j.slots, 0);
+  return (
+    <section className="bg-white rounded-xl border border-stone-900/[0.08] shadow-[0_1px_2px_rgba(31,27,22,0.04)] p-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 className="font-serif text-[22px] text-stone-900">Ocupação das próximas três semanas</h2>
+          <p className="text-sm text-stone-500 mt-1">{rows.length} jornadas publicadas · vagas ocupadas sobre o total</p>
+        </div>
+        <div className="text-right">
+          <Figure className="block text-[40px] leading-none text-stone-900">{slots ? Math.round((filled / slots) * 100) : 0}%</Figure>
+          <div className="text-xs text-stone-500 mt-1">{filled} de {slots} vagas</div>
+        </div>
+      </div>
+      {rows.length === 0 && <p className="text-sm text-stone-500">Sem jornadas publicadas neste período.</p>}
+      <ul className="space-y-3">
+        {rows.map((j) => {
+          const occ = E.occupied(s, j.id);
+          const pct = Math.round((occ / j.slots) * 100);
+          const isToday = j.date === today;
+          return (
+            <li key={j.id} className="grid grid-cols-[88px_1fr_64px] items-center gap-4">
+              <div className="text-sm">
+                <div className={isToday ? 'text-stone-900 font-medium' : 'text-stone-700'}>{fmtDate(j.date).slice(0, 5)}{isToday && <span className="ml-1.5 text-xs text-latao-600">hoje</span>}</div>
+                <div className="text-xs text-stone-500 truncate">{j.species.map(speciesLabel).join(', ')}</div>
+              </div>
+              <div className="h-6 rounded-md bg-stone-100 overflow-hidden" title={`${E.getZone(s, j.zoneId).name}: ${occ}/${j.slots}`}>
+                <div className={isToday ? 'h-full bg-mato-700' : 'h-full bg-mato-300'} style={{ width: `${pct}%` }} />
+              </div>
+              <div className="text-right font-mono text-xs text-stone-600 tabular-nums">{occ}/{j.slots}</div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

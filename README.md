@@ -59,7 +59,7 @@ O botão flutuante no canto inferior direito está em todos os ecrãs.
 
 Comece cada um com **Repor dados de demonstração**.
 
-1. **Reservar e pagar.** Ana → Pesquisar, Espécie *Perdiz-vermelha*, Região *Alentejo* → ZCM de Vale Fictício 21/11 (105,00 €) → Reservar → Continuar para pagamento → MB WAY → Pagar. Ao fim de cerca de 5 s: código e QR, e aparecem o ponto de encontro e o perímetro exatos.
+1. **Reservar e pagar.** Ana → Pesquisar, toque em *Perdiz-vermelha* na fila de espécies, depois Filtros → Região *Alentejo* → ZCM de Vale Fictício 21/11 (105,00 €) → Reservar → Continuar para pagamento → MB WAY → Pagar. Ao fim de cerca de 5 s: código e QR, e aparecem o ponto de encontro e o perímetro exatos.
 2. **Transferência expirada.** Bruno → mesma jornada → Transferência bancária → Pagar. ⚙ Demo `+48 h`. A reserva aparece como "Expirada" e as vagas livres voltam de 7 para 8.
 3. **Sorteio.** Marta → Inscritos → jornada de 22/11 (sorteio) → Realizar sorteio. Os 4 residentes saem primeiro, depois outros 4, e os 4 suplentes ficam numerados de 1 a 4. A semente é mostrada e registada. Diogo → Reservas → Candidaturas → Pagar.
 4. **Cancelar com revenda.** Depois do cenário 1: Ana → Reservas → a reserva → Cancelar reserva (a confirmação mostra os resultados 102,50 € / sem reembolso). O Bruno reserva a mesma jornada ("Vaga de revenda"). A Ana vê "Reembolso: 102,50 €". Em Marta → Financeiro → Extrato por reserva: a reserva da Ana mostra entidade 0,00 € e plataforma 2,50 €; a do Bruno mostra 95,00 € e 10,00 €.

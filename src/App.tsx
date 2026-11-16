@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Banner, Toast, Chip, Mark } from './ui/ui';
+import { Topo } from './ui/Topo';
 import { ClockRunner, DemoMenu, homeFor } from './ui/DemoMenu';
 import { useAct, useS } from './store/store';
 import { profileOf } from './domain/engine';
@@ -26,7 +27,7 @@ function Login() {
   };
   const col = (role: Role, title: string, desc: string) => (
     <section className="bg-white rounded-2xl border border-stone-900/[0.08] p-5">
-      <h2 className="text-[15px] font-medium text-stone-900">{title}</h2>
+      <h2 className="font-serif text-[22px] text-stone-900">{title}</h2>
       <p className="text-sm text-stone-500 mt-0.5 mb-4">{desc}</p>
       <ul className="-mx-2 space-y-0.5">
         {s.users.filter((u) => u.role === role).map((u) => (
@@ -45,16 +46,27 @@ function Login() {
     </section>
   );
   return (
-    <main className="max-w-5xl mx-auto px-6 py-12">
-      <div className="mb-10 max-w-xl">
-        <div className="flex items-center gap-2.5 mb-6"><Mark /><span className="text-[15px] font-semibold">Jornada</span></div>
-        <h1 className="text-[36px] leading-[1.1] font-medium text-stone-900">Reservas de jornadas de caça em zonas municipais e turísticas</h1>
-        <p className="text-sm text-stone-500 mt-3">Entrada simulada, sem palavra-passe. Escolha um utilizador de demonstração</p>
+    <main>
+      <section className="relative bg-mato-900 text-stone-50 overflow-hidden">
+        <div className="absolute inset-0 opacity-90"><Topo seed="jornada-capa" /></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-mato-900 via-mato-900/85 to-mato-900/20" />
+        <div className="relative max-w-6xl mx-auto px-6 py-16 md:py-24">
+          <div className="flex items-center gap-2.5 mb-10"><Mark size={32} /><span className="font-serif text-[22px]">Jornada</span></div>
+          <h1 className="font-serif text-[40px] md:text-[56px] leading-[1.04] tracking-[-0.02em] max-w-2xl">Encontrar uma caçada, reservar o lugar e registar o resultado</h1>
+          <p className="text-[17px] leading-7 text-mato-100 mt-5 max-w-xl">Zonas de caça municipais e turísticas, com vagas, preço e condições claras. Para o caçador, para a entidade gestora e para o setor</p>
+          <div className="mt-8 h-px w-24 bg-latao-300/70" />
+        </div>
+      </section>
+      <div className="max-w-6xl mx-auto px-6 py-12">
+      <div className="flex items-baseline justify-between gap-4 mb-6">
+        <h2 className="font-serif text-[26px] text-stone-900">Entrar na demonstração</h2>
+        <p className="text-sm text-stone-500">Entrada simulada, sem palavra-passe</p>
       </div>
       <div className="grid md:grid-cols-3 gap-4">
         {col('hunter', 'Caçador', 'App móvel: pesquisar, reservar, pagar e declarar abates.')}
         {col('entity', 'Entidade gestora', 'Portal: zonas, jornadas, inscritos, terreno e finanças.')}
         {col('admin', 'Administração', 'Backoffice: verificação, pagamentos, comissões e auditoria.')}
+      </div>
       </div>
     </main>
   );

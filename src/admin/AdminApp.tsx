@@ -23,10 +23,10 @@ function Shell({ children }: { children: ReactNode }) {
   const s = useS();
   return (
     <div className="flex min-h-[calc(100vh-24px)]">
-      <aside className="w-60 bg-stone-100 border-r border-stone-900/[0.08] flex-none hidden md:flex flex-col">
-        <div className="px-4 h-16 flex items-center"><Wordmark sub="Backoffice" /></div>
+      <aside className="w-64 bg-mato-900 flex-none hidden md:flex flex-col">
+        <div className="px-5 h-20 flex items-center border-b border-white/[0.06] mb-3"><Wordmark inverse sub="Backoffice" /></div>
         <SideNav base="/a" items={NAV} label="Backoffice" />
-        <div className="px-4 py-4 text-xs text-stone-500">{me.name}</div>
+        <div className="mx-3 mb-3 px-3 py-3 rounded-lg bg-white/[0.04] text-xs text-mato-200"><div className="text-stone-100 text-sm">{me.name}</div>Sessão de demonstração</div>
       </aside>
       <div className="flex-1 min-w-0">
         <header className="bg-white border-b border-stone-900/[0.08] px-8 h-16 flex justify-between items-center">
@@ -40,7 +40,7 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-const H1 = ({ children }: { children: ReactNode }) => <h1 className="text-[28px] leading-tight font-medium text-stone-900 mb-6">{children}</h1>;
+const H1 = ({ children }: { children: ReactNode }) => <h1 className="font-serif text-[34px] leading-tight text-stone-900 mb-6">{children}</h1>;
 
 export function AdminRoutes() {
   return (

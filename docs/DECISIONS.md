@@ -42,11 +42,11 @@ A referência principal é o `REQUIREMENTS.md`, e os seus pressupostos A1–A8 (
 25. **A exportação CSV** usa `;` como separador, vírgula decimal e BOM UTF-8, para o Excel em pt-PT a abrir corretamente.
 26. **Tecnologia:** a recomendada, com Zustand para o store, Tailwind CSS v3, Leaflet usado diretamente (sem react-leaflet) e `qrcode.react` para os QR. As animações do mapa estão desligadas, para que uma navegação rápida nunca deixe um mapa meio destruído.
 
-## Design
-27. **O design foi revisto com a lista de verificação [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (CC BY 4.0).** Direção: *sóbrio, de campo, exato*, no mundo dos cadernos de campo e da cartografia de terreno.
-28. **Cores:** superfícies neutras (escala `stone`), linhas finas a 8 % de opacidade e um único acento verde-musgo (`mato-700`) para a ação principal e a seleção. As barras laterais deixaram de ser verde e castanho escuros.
-29. **Estados:** as pastilhas passaram a ser neutras, com um pequeno ponto de cor que leva o significado (verde bom, âmbar pendente, vermelho problema). Espécies e modalidades são etiquetas simples, sem cor.
-30. **Tipografia:** IBM Plex Sans para a interface e IBM Plex Mono para códigos de reserva, horas e coordenadas. Pesos 400 a 600, sem títulos a negrito pesado e sem etiquetas em maiúsculas.
-31. **Ícones:** todos os emoji foram trocados por ícones de linha `lucide-react` (16–20 px, traço 1,5).
-32. **Momento:** o ecrã de reserva confirmada é uma "senha de jornada", com o código em mono e o QR. A marca é uma curva de nível plana.
-33. **Faixa do protótipo:** passou a "Protótipo · dados fictícios", numa faixa escura discreta. Continua visível em todos os ecrãs, como pede a §2.1.
+## Design (direção "clássico de campo")
+27. **O design foi revisto com a lista de verificação [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (CC BY 4.0).** Uma primeira passagem só poliu o aspeto; a segunda mudou a direção para um *clássico de campo*: sóbrio, de qualidade, pensado para o público habitual da caça, sem exageros.
+28. **Cores:** papel quente como fundo, verde loden (`mato`) como cor principal e latão (`latao`) só para pequenos detalhes, como a marca, a página ativa e as curvas de nível principais.
+29. **Tipografia:** Newsreader (serifa) para títulos, preços e números grandes; IBM Plex Sans para a interface e IBM Plex Mono para códigos e horas. A app do caçador usa letra a 15 px e áreas de toque maiores.
+30. **Momento visual:** relevos em curvas de nível (`src/ui/Topo.tsx`) nos cartões, no detalhe da jornada e na entrada. São gerados a partir do identificador da zona e **não** do perímetro, para nunca revelar a localização antes da reserva confirmada (AC-H7).
+31. **Pesquisa:** as espécies estão numa fila de botões no topo e os restantes filtros num painel "Filtros". Os cartões mostram a data em bloco, o preço em serifa e uma barra de ocupação.
+32. **Portais:** barra lateral em loden com a página ativa marcada a latão. O painel da entidade tem um gráfico de ocupação das próximas três semanas como peça principal.
+33. **Estados:** pastilhas neutras com um ponto de cor; ícones lucide em vez de emoji; faixa "Protótipo · dados fictícios" discreta em todos os ecrãs.

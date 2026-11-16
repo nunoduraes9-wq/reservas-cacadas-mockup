@@ -22,26 +22,31 @@ function HunterShell({ children }: { children: ReactNode }) {
   ];
   return (
     <div className="md:py-8 flex justify-center">
-      <div className="w-full md:w-[400px] md:h-[820px] md:rounded-[2.25rem] md:border-[10px] md:border-stone-900 md:shadow-[0_8px_24px_rgba(0,0,0,0.10)] bg-stone-50 flex flex-col overflow-hidden min-h-[calc(100vh-24px)] md:min-h-0">
-        <header className="bg-white border-b border-stone-900/[0.08] px-4 h-14 flex-none flex items-center justify-between">
-          <div className="flex items-center gap-2">
+      <div className="w-full md:w-[400px] md:h-[820px] md:rounded-[2.25rem] md:border-[10px] md:border-stone-900 md:shadow-[0_8px_24px_rgba(0,0,0,0.12)] bg-stone-50 flex flex-col overflow-hidden min-h-[calc(100vh-24px)] md:min-h-0 text-[15px]">
+        <header className="bg-mato-800 px-4 h-16 flex-none flex items-center justify-between border-b border-latao-500/30">
+          <div className="flex items-center gap-2.5">
             <Mark />
             <div>
-              <div className="text-[15px] font-semibold leading-tight text-stone-900">Jornada</div>
-              <div className="text-xs text-stone-500 leading-tight">{me?.name}</div>
+              <div className="font-serif text-[20px] leading-none text-stone-50">Jornada</div>
+              <div className="text-xs text-mato-200 leading-tight mt-1">{me?.name}</div>
             </div>
           </div>
           <div className="flex gap-1 items-center">
-            {!s.online && <Chip tone="red">Sem rede</Chip>}
-            {local > 0 && <Chip tone="amber">{local} por enviar</Chip>}
+            {!s.online && <span className="inline-flex items-center gap-1.5 rounded-md bg-red-700/90 px-2 py-0.5 text-xs text-white"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-white" />Sem rede</span>}
+            {local > 0 && <span className="rounded-md bg-latao-500/25 px-2 py-0.5 text-xs text-latao-100">{local} por enviar</span>}
           </div>
         </header>
         <main className="flex-1 overflow-y-auto">{children}</main>
         <nav className="grid grid-cols-4 border-t border-stone-900/[0.08] bg-white flex-none" aria-label="Navegação principal">
           {tabs.map((t) => (
-            <NavLink key={t.to} to={t.to} className={({ isActive }) => cx('flex flex-col items-center gap-1 pt-2 pb-2.5 text-[11px] transition-colors duration-150', isActive ? 'text-mato-700 font-medium' : 'text-stone-500 hover:text-stone-900')}>
-              <t.icon aria-hidden size={20} strokeWidth={1.5} />
-              {t.label}
+            <NavLink key={t.to} to={t.to} className={({ isActive }) => cx('relative flex flex-col items-center gap-1 pt-2.5 pb-3 text-xs transition-colors duration-150', isActive ? 'text-mato-800 font-medium' : 'text-stone-500 hover:text-stone-900')}>
+              {({ isActive }) => (
+                <>
+                  {isActive && <span aria-hidden className="absolute top-0 inset-x-6 h-[2px] rounded-full bg-latao-500" />}
+                  <t.icon aria-hidden size={22} strokeWidth={1.5} />
+                  {t.label}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -74,13 +79,13 @@ export function HunterRoutes() {
 
 export function PageHead({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
   return (
-    <div className="px-4 pt-4 pb-3">
+    <div className="px-4 pt-5 pb-4">
       {back && (
-        <NavLink to={back} className="inline-flex items-center gap-1 -ml-1 mb-1 text-sm text-stone-500 hover:text-stone-900 transition-colors duration-150">
-          <ChevronLeft aria-hidden size={16} strokeWidth={1.5} />Voltar
+        <NavLink to={back} className="inline-flex items-center gap-1 -ml-1 mb-2 h-8 text-sm text-stone-500 hover:text-stone-900 transition-colors duration-150">
+          <ChevronLeft aria-hidden size={18} strokeWidth={1.5} />Voltar
         </NavLink>
       )}
-      <h1 className="text-xl font-medium text-stone-900">{title}</h1>
+      <h1 className="font-serif text-[28px] leading-[1.1] text-stone-900">{title}</h1>
       {children}
     </div>
   );

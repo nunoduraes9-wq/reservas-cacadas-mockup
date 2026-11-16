@@ -38,7 +38,7 @@ export function Button({ variant = 'primary', small, className, ...p }: BtnProps
 
 export function Card({ children, className, title, actions }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode }) {
   return (
-    <section className={cx('bg-white rounded-xl border border-stone-900/[0.08]', className)}>
+    <section className={cx('bg-white rounded-xl border border-stone-900/[0.08] shadow-[0_1px_2px_rgba(31,27,22,0.04)]', className)}>
       {(title || actions) && (
         <header className="flex items-center justify-between gap-2 px-4 pt-4">
           {title && <h2 className="text-sm font-medium text-stone-900">{title}</h2>}
@@ -178,7 +178,7 @@ export function Stat({ label, value, sub }: { label: string; value: ReactNode; s
   return (
     <div className="bg-white rounded-xl border border-stone-900/[0.08] p-5">
       <div className="text-sm text-stone-500">{label}</div>
-      <div className="text-[28px] leading-none font-medium text-stone-900 mt-3 tabular-nums">{value}</div>
+      <div className="font-serif text-[34px] leading-none text-stone-900 mt-3 tabular-nums">{value}</div>
       {sub && <div className="text-xs text-stone-500 mt-2">{sub}</div>}
     </div>
   );
@@ -216,42 +216,64 @@ export function Bar({ label, value, max, text }: { label: string; value: number;
   );
 }
 
-/** The product mark: a flat topographic contour, the signature of a field notebook. */
-export function Mark({ className }: { className?: string }) {
+/** The product mark: a loden seal with brass contour lines, like an embossed badge. */
+export function Mark({ className, size = 28 }: { className?: string; size?: number }) {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" className={cx('flex-none text-mato-700', className)} fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="1" y="1" width="22" height="22" rx="6" className="fill-mato-700 stroke-none" />
-      <path d="M5 15c2.5-3 5-3.5 7-1.5s4.5 1.5 7-1.5" className="stroke-white" strokeLinecap="round" />
-      <path d="M5 10.5c2.5-3 5-3.5 7-1.5s4.5 1.5 7-1.5" className="stroke-white/60" strokeLinecap="round" />
+    <svg aria-hidden viewBox="0 0 28 28" width={size} height={size} className={cx('flex-none', className)} fill="none">
+      <rect x="0.5" y="0.5" width="27" height="27" rx="7" fill="#24382c" stroke="#a8823c" strokeOpacity="0.55" />
+      <path d="M6 17.5c3-3.4 6-3.9 8.2-1.7s5.4 1.7 7.8-1.6" stroke="#d2b77c" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M6 12.5c3-3.4 6-3.9 8.2-1.7s5.4 1.7 7.8-1.6" stroke="#f2ead8" strokeOpacity="0.55" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M8 21.5c2.4-1.8 4.6-2 6.4-.9s4 .9 5.6-.8" stroke="#f2ead8" strokeOpacity="0.3" strokeWidth="1" strokeLinecap="round" />
     </svg>
   );
 }
 
-/** Wordmark used by the desktop shells. */
-export function Wordmark({ sub }: { sub: string }) {
+/** Wordmark used by the shells. `inverse` is for dark loden surfaces. */
+export function Wordmark({ sub, inverse }: { sub: string; inverse?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
       <Mark />
       <div>
-        <div className="text-[15px] font-semibold leading-tight text-stone-900">Jornada</div>
-        <div className="text-xs text-stone-500 leading-tight">{sub}</div>
+        <div className={cx('font-serif text-[20px] leading-none', inverse ? 'text-stone-50' : 'text-stone-900')}>Jornada</div>
+        <div className={cx('text-xs leading-tight mt-1', inverse ? 'text-mato-200' : 'text-stone-500')}>{sub}</div>
       </div>
     </div>
   );
 }
 
-/** Side navigation shared by the entity portal and the backoffice. */
+/** Side navigation shared by the entity portal and the backoffice, on a loden panel. */
 export function SideNav({ base, items, label }: { base: string; items: readonly (readonly [string, string, LucideIcon])[]; label: string }) {
   return (
     <nav className="flex-1 px-3 space-y-0.5" aria-label={label}>
       {items.map(([to, text, Icon]) => (
         <NavLink key={to} to={`${base}/${to}`}
-          className={({ isActive }) => cx('flex items-center gap-2.5 h-9 rounded-lg px-2.5 text-sm transition-colors duration-150', isActive ? 'bg-white text-stone-900 font-medium border border-stone-900/[0.08]' : 'text-stone-600 border border-transparent hover:bg-stone-900/[0.04] hover:text-stone-900')}>
-          <Icon aria-hidden size={16} strokeWidth={1.5} />
-          {text}
+          className={({ isActive }) => cx('relative flex items-center gap-3 h-10 rounded-lg px-3 text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-latao-300',
+            isActive ? 'bg-white/[0.08] text-stone-50 font-medium' : 'text-mato-200 hover:bg-white/[0.05] hover:text-stone-50')}>
+          {({ isActive }) => (
+            <>
+              {isActive && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-latao-300" />}
+              <Icon aria-hidden size={17} strokeWidth={1.5} />
+              {text}
+            </>
+          )}
         </NavLink>
       ))}
     </nav>
+  );
+}
+
+/** Large figure set in the serif, used for prices and key numbers. */
+export function Figure({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cx('font-serif tabular-nums tracking-[-0.01em]', className)}>{children}</span>;
+}
+
+/** A thin meter for occupancy: filled share in loden, the rest as a hairline track. */
+export function Meter({ value, max, className }: { value: number; max: number; className?: string }) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  return (
+    <div className={cx('h-1 rounded-full bg-stone-900/[0.08] overflow-hidden', className)} role="meter" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
+      <div className="h-full rounded-full bg-mato-600" style={{ width: `${pct}%` }} />
+    </div>
   );
 }
 
