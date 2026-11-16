@@ -10,6 +10,7 @@ import * as E from './engine';
 import { buildSeed, SEED_NOW } from './seed';
 import { at, DAY, HOUR, MIN } from './time';
 import type { AppState, HarvestDeclaration } from './types';
+import { calendarProblems, holidayName, searchSpecies } from './species';
 
 const P = euros(100);
 
@@ -233,7 +234,7 @@ describe('motor: cenários com dados de demonstração', () => {
     expect(E.getBooking(s, ids[1]).resoldToBookingId).toBe(n1.id); // Bruno cancelled first
     expect(E.getBooking(s, ids[0]).resoldToBookingId).toBe(n2.id);
     expect(E.getBooking(s, ids[2]).resaleStatus).toBe('aguarda_revenda');
-    E.advanceTo(s, at('2026-11-21', '08:00'));
+    E.advanceTo(s, at(s.jornadas.find((x) => x.id === 'j02')!.date, '08:00'));
     expect(E.getBooking(s, ids[2]).resaleStatus).toBe('não_revendida');
     expect(eur(totalsFor(s, ids[2]).refunds)).toBe('0,00 €');
   });
@@ -243,7 +244,7 @@ describe('motor: cenários com dados de demonstração', () => {
     const carla = s.bookings.find((b) => b.jornadaId === 'j03' && b.hunterId === 'u-carla')!;
     E.cancelByHunter(s, 'u-carla', carla.id);
     expect(carla.resaleStatus).toBe('aguarda_revenda');
-    E.advanceTo(s, at('2026-11-24', '08:00'));
+    E.advanceTo(s, at(s.jornadas.find((x) => x.id === 'j03')!.date, '08:00'));
     const c = E.getBooking(s, carla.id);
     expect(c.resaleStatus).toBe('não_revendida');
     const t = totalsFor(s, c.id);
@@ -335,5 +336,53 @@ describe('motor: cenários com dados de demonstração', () => {
     const s = fresh();
     E.advanceTo(s, s.now + 60 * DAY);
     expect(s.bookings.some((b) => b.status === 'pendente_pagamento')).toBe(false);
+  });
+});
+
+describe('calendário de caça por zona e espécie', () => {
+  it('pesquisa sem acentos e por família: "faisao", "tordo", "pato", "caça maior"', () => {
+    expect(searchSpecies('faisao').map((x) => x.id)).toEqual(['faisao']);
+    expect(searchSpecies('tordo').map((x) => x.id)).toEqual(expect.arrayContaining(['tordo-comum', 'tordo-ruivo', 'tordo-zornal', 'tordeia']));
+    expect(searchSpecies('pato').map((x) => x.id)).toContain('pato-real');
+    expect(searchSpecies('caça maior').every((x) => x.group === 'caça maior')).toBe(true);
+    expect(searchSpecies('xyz')).toEqual([]);
+  });
+
+  it('feriados nacionais, incluindo os móveis', () => {
+    expect(holidayName('2026-12-01')).toBe('Restauração da Independência');
+    expect(holidayName('2027-03-26')).toBe('Sexta-feira Santa');
+    expect(holidayName('2027-05-27')).toBe('Corpo de Deus');
+    expect(holidayName('2026-11-26')).toBeUndefined();
+  });
+
+  const cal = [{ species: 'perdiz-vermelha', from: '10-01', to: '01-31', days: [4, 0], holidays: true }];
+  it('período que atravessa o ano, dias da semana e feriados', () => {
+    expect(calendarProblems(cal, ['perdiz-vermelha'], '2027-01-10')).toEqual([]); // domingo, dentro do período
+    expect(calendarProblems(cal, ['perdiz-vermelha'], '2026-12-08')).toEqual([]); // terça, mas feriado
+    expect(calendarProblems(cal, ['perdiz-vermelha'], '2026-11-25')[0]).toMatch(/quarta-feira não é dia de caça/);
+    expect(calendarProblems(cal, ['perdiz-vermelha'], '2027-02-07')[0]).toMatch(/fora do período/);
+    expect(calendarProblems([{ ...cal[0], holidays: false }], ['perdiz-vermelha'], '2026-12-08')[0]).toMatch(/Imaculada Conceição/);
+  });
+
+  it('todas as jornadas dos dados de demonstração cumprem o calendário da sua zona', () => {
+    const s = fresh();
+    for (const j of s.jornadas) expect([j.id, calendarProblems(E.getZone(s, j.zoneId).calendar, j.species, j.date)]).toEqual([j.id, []]);
+  });
+
+  it('não se publica numa data fora do calendário; o rascunho pode ser guardado', () => {
+    const s = fresh();
+    const base = { ...s.jornadas.find((x) => x.id === 'j02')!, id: 'nova', status: 'rascunho' as const, date: '2026-12-02' }; // quarta-feira
+    expect(() => E.saveJornada(s, 'u-marta', base, true)).toThrow(/calendário de caça/);
+    expect(E.saveJornada(s, 'u-marta', base, false).status).toBe('rascunho');
+    expect(E.saveJornada(s, 'u-marta', { ...base, date: '2026-12-03' }, true).status).toBe('publicada'); // quinta-feira
+  });
+
+  it('a zona exige período válido e pelo menos um dia de caça', () => {
+    const s = fresh();
+    const z = s.zones.find((x) => x.id === 'z-vale')!;
+    expect(() => E.saveZone(s, 'u-marta', { ...z, calendar: z.calendar.map((c) => ({ ...c, days: [], holidays: false })) })).toThrow(/pelo menos um dia/);
+    expect(() => E.saveZone(s, 'u-marta', { ...z, calendar: z.calendar.map((c) => ({ ...c, to: '02-30' })) })).toThrow(/dd\/mm/);
+    const saved = E.saveZone(s, 'u-marta', { ...z, species: [...z.species, 'codorniz'] });
+    expect(saved.calendar.find((c) => c.species === 'codorniz')).toMatchObject({ from: '08-15', to: '09-30' });
   });
 });

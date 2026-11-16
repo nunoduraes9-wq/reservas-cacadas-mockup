@@ -1,3 +1,4 @@
+import type { SpeciesCalendar } from './species';
 // Domain model (§4). All money values are integer cents. All instants are epoch milliseconds.
 
 export type Role = 'hunter' | 'entity' | 'admin';
@@ -56,7 +57,8 @@ export interface Zone {
   id: string;
   entityId: string;
   name: string;
-  officialCode: string;
+  processCode: string; // código de processo da zona no ICNF, ex. "9101-ICNF"
+  calendar: SpeciesCalendar[]; // período e dias de caça de cada espécie na zona
   type: ZoneType;
   region: string;
   municipality: string;

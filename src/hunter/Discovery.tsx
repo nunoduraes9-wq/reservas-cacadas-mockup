@@ -9,6 +9,7 @@ import { Button, Card, Chip, Figure, JornadaChip, Meter, Tag, cap } from '../ui/
 import { Topo } from '../ui/Topo';
 import { MapView } from '../ui/MapView';
 import { approxArea, speciesLabel } from '../ui/helpers';
+import { defaultCalendar, fmtDays, fmtPeriod } from '../domain/species';
 import { PageHead } from './HunterApp';
 import type { Zone } from '../domain/types';
 
@@ -21,7 +22,7 @@ export function ZoneMap({ zone, height = 200, extraMarker }: { zone: Zone; heigh
     return (
       <div>
         <MapView height={height} shapes={{
-          polygons: [{ points: zone.perimeter, label: `Perímetro ${zone.officialCode}` }],
+          polygons: [{ points: zone.perimeter, label: `Perímetro · processo ${zone.processCode}` }],
           markers: [{ at: [zone.meetingPoint.lat, zone.meetingPoint.lng], label: `Ponto de encontro: ${zone.meetingPoint.description}` }, ...(extraMarker ? [extraMarker] : [])],
         }} />
         <p className="flex items-start gap-1.5 text-xs text-stone-600 mt-2"><MapPin aria-hidden size={14} strokeWidth={1.5} className="mt-0.5 flex-none text-mato-700" /><span>Ponto de encontro: {zone.meetingPoint.description} ({zone.meetingPoint.lat.toFixed(4)}, <span className="font-mono">{zone.meetingPoint.lng.toFixed(4)}</span>)</span></p>
@@ -47,7 +48,7 @@ export function ZonePage() {
   return (
     <div>
       <PageHead title={z.name} back="/c/pesquisa">
-        <div className="text-xs text-stone-500">{z.officialCode} · {e.name} · zona {z.type}</div>
+        <div className="text-xs text-stone-500">Processo <span className="font-mono">{z.processCode}</span> · {e.name} · zona {z.type}</div>
       </PageHead>
       <div className="px-4 space-y-3 pb-6">
         <ZoneMap zone={z} />
@@ -59,9 +60,20 @@ export function ZonePage() {
             </div>
           ))}
         </div>
-        <Card title="Espécies e modalidades">
-          <div className="flex flex-wrap gap-1">{z.species.map((sp) => <Tag key={sp}>{speciesLabel(sp)}</Tag>)}</div>
-          <div className="flex flex-wrap gap-1 mt-2">{z.modalities.map((m) => <Tag key={m}>{m}</Tag>)}</div>
+        <Card title="Espécies e calendário de caça">
+          <ul className="divide-y divide-stone-900/[0.06] -my-1">
+            {z.species.map((sp) => {
+              const c = z.calendar?.find((x) => x.species === sp) ?? defaultCalendar(sp);
+              return (
+                <li key={sp} className="flex items-baseline justify-between gap-3 py-2">
+                  <span className="text-[15px] text-stone-900">{speciesLabel(sp)}</span>
+                  <span className="text-right text-xs text-stone-600 leading-snug">{fmtPeriod(c)}<br />{fmtDays(c)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="text-xs text-stone-500 mt-3 mb-1">Modalidades</div>
+          <div className="flex flex-wrap gap-1">{z.modalities.map((m) => <Tag key={m}>{m}</Tag>)}</div>
         </Card>
         <Card title="Regras"><p className="text-sm">{z.rules}</p></Card>
         <Card title="Acesso"><p className="text-sm">{z.access}</p></Card>

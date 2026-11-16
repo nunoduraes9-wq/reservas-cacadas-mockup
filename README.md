@@ -50,7 +50,7 @@ Todos os nomes, NIF, IBAN, telefones e emails são fictícios.
 O botão flutuante no canto inferior direito está em todos os ecrãs.
 
 - **Utilizador:** trocar de perfil ou de utilizador.
-- **Relógio simulado:** o "agora" simulado (começa a 16/11/2026 07:30 e corre em tempo real). Botões: `+15 min`, `+1 h`, `+1 dia`, `+48 h`, pausa/retomar. Escolha uma jornada e use **Ir para a data da jornada (início)** ou **Fim**. Todos os prazos são processados por ordem: retenções de pagamento, confirmação automática do MB WAY, resolução da revenda no início, ausências no fim.
+- **Relógio simulado:** o "agora" simulado (começa a quinta-feira, 19/11/2026 07:30, e corre em tempo real). Botões: `+15 min`, `+1 h`, `+1 dia`, `+48 h`, pausa/retomar. Escolha uma jornada e use **Ir para a data da jornada (início)** ou **Fim**. Todos os prazos são processados por ordem: retenções de pagamento, confirmação automática do MB WAY, resolução da revenda no início, ausências no fim.
 - **Rede:** `Online` / `Sem rede`. As declarações feitas sem rede ficam na fila do telemóvel e sincronizam quando volta a estar online.
 - **Pagamentos:** "Confirmar MB WAY automaticamente após 5 s" ligado/desligado. Qualquer pagamento pendente pode ser confirmado à mão ("Confirmar" para MB WAY, "Recebida" para transferência).
 - **Repor dados de demonstração:** volta aos dados de exemplo.
@@ -59,14 +59,14 @@ O botão flutuante no canto inferior direito está em todos os ecrãs.
 
 Comece cada um com **Repor dados de demonstração**.
 
-1. **Reservar e pagar.** Ana → Pesquisar, toque em *Perdiz-vermelha* na fila de espécies, depois Filtros → Região *Alentejo* → ZCM de Vale Fictício 21/11 (105,00 €) → Reservar → Continuar para pagamento → MB WAY → Pagar. Ao fim de cerca de 5 s: código e QR, e aparecem o ponto de encontro e o perímetro exatos.
+1. **Reservar e pagar.** Ana → Pesquisar, toque em *Perdiz-vermelha* na fila de espécies, depois Filtros → Região *Alentejo* → ZCM de Vale Fictício 26/11 (105,00 €) → Reservar → Continuar para pagamento → MB WAY → Pagar. Ao fim de cerca de 5 s: código e QR, e aparecem o ponto de encontro e o perímetro exatos.
 2. **Transferência expirada.** Bruno → mesma jornada → Transferência bancária → Pagar. ⚙ Demo `+48 h`. A reserva aparece como "Expirada" e as vagas livres voltam de 7 para 8.
 3. **Sorteio.** Marta → Inscritos → jornada de 22/11 (sorteio) → Realizar sorteio. Os 4 residentes saem primeiro, depois outros 4, e os 4 suplentes ficam numerados de 1 a 4. A semente é mostrada e registada. Diogo → Reservas → Candidaturas → Pagar.
 4. **Cancelar com revenda.** Depois do cenário 1: Ana → Reservas → a reserva → Cancelar reserva (a confirmação mostra os resultados 102,50 € / sem reembolso). O Bruno reserva a mesma jornada ("Vaga de revenda"). A Ana vê "Reembolso: 102,50 €". Em Marta → Financeiro → Extrato por reserva: a reserva da Ana mostra entidade 0,00 € e plataforma 2,50 €; a do Bruno mostra 95,00 € e 10,00 €.
-5. **Cancelar sem revenda.** Carla → a sua reserva de 24/11 (Ribeira Fictícia) → Cancelar. ⚙ Demo: escolha essa jornada → Ir para a data da jornada. Resultado: "Não revendida", sem reembolso, entidade 95,00 €, plataforma 10,00 €.
-6. **A entidade cancela.** Marta → Jornadas → Lista → 28/11 (Lebre, esgotada, 6 reservas) → Cancelar. A confirmação anuncia uma penalização de 2,50 € por reserva (15,00 € no total). Depois: 6 reembolsos de 105,00 € e "Cancelada pela entidade". Financeiro → "Penalizações por jornadas canceladas" mostra 6 × 2,50 € = 15,00 €.
+5. **Cancelar sem revenda.** Carla → a sua reserva de 29/11 (Ribeira Fictícia) → Cancelar. ⚙ Demo: escolha essa jornada → Ir para a data da jornada. Resultado: "Não revendida", sem reembolso, entidade 95,00 €, plataforma 10,00 €.
+6. **A entidade cancela.** Marta → Jornadas → Lista → 01/12 (Lebre, feriado, esgotada, 6 reservas) → Cancelar. A confirmação anuncia uma penalização de 2,50 € por reserva (15,00 € no total). Depois: 6 reembolsos de 105,00 € e "Cancelada pela entidade". Financeiro → "Penalizações por jornadas canceladas" mostra 6 × 2,50 € = 15,00 €.
 7. **Terreno sem rede.** Marta → Terreno (jornada de hoje) → 📷 Ler QR → Ana. Ana → ⚙ Demo `Sem rede` → Jornada → Registar resultado → 2 perdizes → Usar localização atual → Guardar ("Guardado no telemóvel…"). ⚙ Demo `Online` → "Sincronizado". Marta → Terreno → Validar.
-8. **Zero abates vs sem resposta.** Marta → Terreno (jornada de 02/11) ou Relatórios. "Zero abates" (Carla) e "Sem resposta" (Diogo) aparecem em linhas e contagens separadas.
+8. **Zero abates vs sem resposta.** Marta → Terreno (jornada de 05/11) ou Relatórios. "Zero abates" (Carla) e "Sem resposta" (Diogo) aparecem em linhas e contagens separadas.
 9. **Adesão.** Sofia → Jornadas: aparece a faixa e "Publicar" está desativado. Administração → Entidades e zonas → Aprovar *Associação Caça Serra Exemplo* e Validar *ZCM da Serra Exemplo*. Sofia → Jornadas → Publicar o rascunho. Ana → Pesquisar, *Javali* / *Trás-os-Montes*: a jornada aparece.
 
 ## Mapa do código

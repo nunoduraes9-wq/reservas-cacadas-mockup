@@ -6,6 +6,7 @@ import { PENALTY_BP, priceBreakdown } from './pricing';
 import { rng, runLottery } from './lottery';
 import { correctDeclaration, validateDeclaration, validateDeclarationInput, cleanEntries, DECLARATION_DEADLINE_HOURS } from './harvest';
 import { at, fmtDate, HOUR, ymd } from './time';
+import { calendarProblems, defaultCalendar, isValidDayMonth, speciesLabel } from './species';
 import type {
   AppState, Application, AuditEntry, Booking, Criterion, Doc, HarvestEntry, Jornada, LatLng, LedgerEntry,
   LedgerType, PaymentMethod, PriorityGroup, Zone, Complaint, ManagingEntity,
@@ -568,7 +569,14 @@ export function correctDecl(s: AppState, actor: string, declId: string, after: H
 
 // ───────────────────────── entity: zones and jornadas ─────────────────────────
 
-export function saveZone(s: AppState, actor: string, z: Zone) {
+export function saveZone(s: AppState, actor: string, input: Zone) {
+  // One calendar entry per species of the zone, no orphans.
+  const z: Zone = { ...input, calendar: input.species.map((sp) => input.calendar?.find((c) => c.species === sp) ?? defaultCalendar(sp)) };
+  for (const c of z.calendar) {
+    const name = speciesLabel(c.species);
+    if (!isValidDayMonth(c.from) || !isValidDayMonth(c.to)) fail(`${name}: indique o início e o fim do período no formato dd/mm.`);
+    if (c.days.length === 0 && !c.holidays) fail(`${name}: escolha pelo menos um dia de caça.`);
+  }
   const i = s.zones.findIndex((x) => x.id === z.id);
   if (i < 0) {
     const nz = { ...z, id: nextId(s, 'zn'), validationStatus: 'pendente' as const };
@@ -597,6 +605,11 @@ export function saveJornada(s: AppState, actor: string, j: Jornada, publish: boo
   if (publish) {
     const c = entityCanPublish(s, z);
     if (!c.ok) fail(c.reason!);
+  }
+  const willBePublished = publish || s.jornadas.find((x) => x.id === j.id)?.status === 'publicada';
+  if (willBePublished) {
+    const problems = calendarProblems(z.calendar, j.species, j.date);
+    if (problems.length) fail(`Esta data não cumpre o calendário de caça da zona. ${problems.join(' ')}`);
   }
   const i = s.jornadas.findIndex((x) => x.id === j.id);
   if (i < 0) {

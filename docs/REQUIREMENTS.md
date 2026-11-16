@@ -91,7 +91,7 @@ Os nomes dos campos são sugestões e ficam em inglês no código. As etiquetas 
 - **HunterProfile** `{userId, nif, licenceNumber, licenceValidUntil, insuranceValidUntil, municipalityOfResidence, associationMemberOf: entityId[]}`
 - **Document** `{id, ownerUserId, type: 'carta_caçador'|'licença'|'seguro'|'outro', fileName, validUntil, uploadedAt}`: um carregamento simulado que guarda só o nome do ficheiro.
 - **ManagingEntity** `{id, name, type: 'municipal'|'turística', nif, contact, verificationStatus: 'pendente'|'verificada'|'rejeitada', iban (fictício)}`
-- **Zone** `{id, entityId, name, officialCode (ex.: "ZCM 1234"), type: 'municipal'|'turística', region, municipality, perimeter (GeoJSON), meetingPoint {lat,lng,description}, species[], modalities[], photos[], rules, access, includedServices[], validationStatus: 'pendente'|'validada'|'rejeitada'}`
+- **Zone** `{id, entityId, name, processCode (código de processo no ICNF, ex.: "1234-ICNF"), type: 'municipal'|'turística', region, municipality, perimeter (GeoJSON), meetingPoint {lat,lng,description}, species[], calendar[{species, from: "MM-DD", to: "MM-DD", days: 0–6[], holidays}], modalities[], photos[], rules, access, includedServices[], validationStatus: 'pendente'|'validada'|'rejeitada'}`
 - **Jornada** `{id, zoneId, season ("2026/2027"), species[], modality, date, startTime, endTime, slots, admissionCriteria: Criterion[], admissionMode: 'imediata'|'sorteio', applicationDeadline?, lotteryAt?, basePrice, cancellationPolicyText, limits (ex.: "máx. 2 javalis por caçador"), status}`
 - **Application** (só em jornadas com sorteio) `{id, jornadaId, hunterId, priorityGroup, status: 'submetida'|'selecionada'|'não selecionada'|'expirada', drawPosition?}`
 - **Booking** (reserva) `{id, code (ex.: "JR-7K3Q9"), jornadaId, hunterId, basePrice, hunterFee, totalPaid, status, paymentMethod, holdExpiresAt, createdAt, cancelledAt?, cancelledBy?, resaleOfBookingId?}`
@@ -177,6 +177,12 @@ Com P = 100 €, o mockup tem de mostrar exatamente: 105,00 € / 2,50 € · 0 
 - **Os dados declarados e os validados ficam separados.** As correções da entidade guardam os valores originais e um motivo obrigatório.
 - **[PRESSUPOSTO]** Prazo de declaração: 48 h depois do fim da jornada. Depois disso, uma reserva com presença registada e sem declaração conta como "Sem resposta".
 
+### 5.5a Calendário de caça [PRESSUPOSTO — valores a confirmar com o ICNF]
+- Cada zona define, para cada espécie, o **período do ano** (início e fim; pode atravessar o ano novo) e os **dias de caça** (dias da semana e, à parte, feriados nacionais obrigatórios).
+- Ao acrescentar uma espécie, a zona recebe valores indicativos do calendário venatório: caça menor às quintas, domingos e feriados; caça maior todos os dias. A entidade pode alterá-los.
+- **Uma jornada só pode ser publicada** (ou, se já publicada, alterada) numa data que esteja dentro do período e num dia de caça de **todas** as suas espécies. O rascunho pode ser guardado. A mensagem diz que espécie falha e porquê.
+- O caçador vê o período e os dias de cada espécie na página da zona e pode procurar qualquer espécie cinegética nos filtros.
+
 ### 5.6 Regras de confiança (fonte p.12)
 - A entidade tem de ser **validada** pelo administrador, e cada zona **validada**, antes de se poder publicar qualquer jornada. Até lá, aparece uma faixa "Pendente de validação" e a publicação fica desativada.
 - Documentos e localizações exatas só são visíveis para os perfis indicados na §3.
@@ -220,7 +226,7 @@ Navegação lateral: **Painel · Zonas · Jornadas · Inscritos · Terreno · Re
 | ID | Ecrã | Tem de conter |
 |---|---|---|
 | E-01 | Painel | Jornadas de hoje e dos próximos 7 dias, vagas ocupadas/total, pagamentos pendentes, declarações por validar, alertas (retenções a expirar, zona não validada) |
-| E-02 | Zonas | Lista de zonas com o estado de validação. Editor da zona: identificação, código oficial, tipo, mapa com o perímetro (desenhar ou carregar GeoJSON; no mockup basta editar o polígono de exemplo), ponto de encontro, espécies, modalidades, fotografias, regras, acessos, serviços |
+| E-02 | Zonas | Lista de zonas com o estado de validação. Editor da zona: identificação, código de processo, tipo, mapa com o perímetro (desenhar ou carregar GeoJSON; no mockup basta editar o polígono de exemplo), ponto de encontro, espécies (barra de pesquisa sobre o catálogo de espécies cinegéticas) com o calendário de cada uma (período do ano e dias de caça), modalidades, fotografias, regras, acessos, serviços |
 | E-03 | Jornadas | **Vista de calendário** (mês) e vista de lista. Formulário "Nova jornada": época, espécies, modalidade, data e horário, vagas, preço base (com o cálculo em tempo real: o caçador paga X, a entidade recebe Y), modo e critérios de admissão, prazo de candidatura / data do sorteio, texto de cancelamento, limites. Ações: publicar, editar, cancelar (com uma confirmação que mostra a penalização: "Será cobrada uma penalização de 2,50 € por reserva"). |
 | E-04 | Inscritos | Por jornada: inscritos e candidatos, estado da reserva, estado do pagamento, documentos (consultar, com validade), grupo de prioridade. Nos sorteios: botão "Realizar sorteio", resultados com a posição no sorteio e, depois, a lista de suplentes. |
 | E-05 | Terreno (presenças e abates) | Registo de presença escrevendo o código ou pela simulação "Ler QR". Lista de presenças (presente / ausente / ainda não). Tabela de declarações: caçador, espécies e quantidades, zero abates, local, hora da sincronização. Ações "Validar" e "Corrigir" (motivo obrigatório). As declarações em falta aparecem claramente como "Sem resposta", diferente de "Zero abates". |
@@ -285,7 +291,7 @@ Regras: mostrar separadamente os valores declarados e os validados; contar **zer
 - **Utilizadores:** 1 administrador; 3 utilizadores de entidades (2 entidades validadas, 1 pendente); 6 caçadores, incluindo um com o seguro expirado, dois residentes no concelho da zona municipal e um sócio da entidade turística.
 - **Entidades:** "Câmara Municipal de Vale Fictício" (municipal, validada) · "Herdade do Monte Inventado, Lda." (turística, validada) · "Associação Caça Serra Exemplo" (municipal, **pendente**).
 - **Zonas (5):** distribuídas pelo Alentejo, Beira Interior, Trás-os-Montes e Ribatejo, com polígonos simples perto de coordenadas reais. Uma zona ainda por validar.
-- **Espécies:** perdiz-vermelha, coelho-bravo, lebre, javali, veado, tordo, pombo-torcaz, galinhola.
+- **Espécies:** catálogo de espécies cinegéticas em `src/domain/species.ts`. Nas jornadas de exemplo: perdiz-vermelha, coelho-bravo, lebre, javali, veado, tordo-comum, tordo-zornal, pombo-torcaz, galinhola. Todas as jornadas de exemplo cumprem o calendário da sua zona.
 - **Modalidades:** caça de salto, batida, montaria, espera, aproximação.
 - **Jornadas (≥ 15):** época 2026/2027, distribuídas pelas 8 semanas seguintes ao "agora" simulado. Incluir: preços base entre 40 € e 450 €; pelo menos 2 sorteios (um com mais candidatos do que vagas); 1 completamente esgotada; 1 **hoje** (para a demonstração no terreno); 2 no passado com declarações variadas (validadas, corrigidas, zero abates, sem resposta), para os relatórios terem dados.
 - **Reservas:** em todos os estados da §4.2, incluindo uma transferência pendente e uma reserva cancelada pelo caçador que já foi revendida.

@@ -8,6 +8,7 @@ import { addDays, at, fmtDate, fmtDateTime, ymd } from '../domain/time';
 import { DEFAULT_LIMITS, MODALITIES, SEASON } from '../domain/seed';
 import { Button, Card, Chip, Field, Input, JornadaChip, Modal, Select, Table, Tabs, Textarea, cx } from '../ui/ui';
 import { speciesLabel } from '../ui/helpers';
+import { calendarProblems, defaultCalendar, fmtDays, fmtPeriod } from '../domain/species';
 import { H1, useScope } from './EntityApp';
 import type { Criterion, Jornada } from '../domain/types';
 
@@ -127,6 +128,7 @@ export function JornadaForm() {
   const price = parseEur(priceText);
   const pb = isNaN(price) ? null : priceBreakdown(price);
   const can = E.entityCanPublish(s, zone);
+  const calProblems = calendarProblems(zone.calendar, j.species, j.date);
   const upd = <K extends keyof Jornada>(k: K, v: Jornada[K]) => setJ({ ...j, [k]: v });
   const hasCrit = (t: Criterion['type']) => j.admissionCriteria.some((c) => c.type === t);
   const toggleCrit = (t: Criterion['type']) => upd('admissionCriteria', hasCrit(t) ? j.admissionCriteria.filter((c) => c.type !== t) : [...j.admissionCriteria, t === 'residente_município' ? { type: t, municipality: zone.municipality } : { type: t }]);
@@ -153,9 +155,14 @@ export function JornadaForm() {
             <div className="md:col-span-2">
               <div className="text-sm font-medium mb-1">Espécies</div>
               <div className="flex flex-wrap gap-3">{zone.species.map((sp) => <label key={sp} className="text-sm flex gap-1"><input type="checkbox" checked={j.species.includes(sp)} onChange={() => toggleSpecies(sp)} />{speciesLabel(sp)}</label>)}</div>
+              {j.species.length > 0 && (
+                <ul className="mt-2 text-xs text-stone-600 space-y-0.5" aria-label="Calendário de caça das espécies escolhidas">
+                  {j.species.map((sp) => { const c = zone.calendar?.find((x) => x.species === sp) ?? defaultCalendar(sp); return <li key={sp}>{speciesLabel(sp)}: {fmtPeriod(c)} · {fmtDays(c)}</li>; })}
+                </ul>
+              )}
             </div>
             <Field label="Modalidade"><Select value={j.modality} onChange={(e) => upd('modality', e.target.value)}>{MODALITIES.map((m) => <option key={m}>{m}</option>)}</Select></Field>
-            <Field label="Data"><Input type="date" value={j.date} onChange={(e) => upd('date', e.target.value)} /></Field>
+            <Field label="Data" error={calProblems.length ? calProblems.join(' ') : undefined}><Input type="date" value={j.date} onChange={(e) => upd('date', e.target.value)} /></Field>
             <Field label="Início"><Input type="time" value={j.startTime} onChange={(e) => upd('startTime', e.target.value)} /></Field>
             <Field label="Fim"><Input type="time" value={j.endTime} onChange={(e) => upd('endTime', e.target.value)} /></Field>
             <Field label="Vagas"><Input type="number" min={1} value={j.slots} onChange={(e) => upd('slots', Number(e.target.value))} /></Field>
@@ -190,9 +197,10 @@ export function JornadaForm() {
           <Card>
             {!can.ok && <p className="text-sm text-amber-900 bg-amber-50 rounded p-2 mb-2" role="alert">Pendente de validação: {can.reason}</p>}
             <div className="flex flex-col gap-2">
-              <Button disabled={!can.ok || isNaN(price)} onClick={() => save(true)}>Publicar</Button>
+              {calProblems.length > 0 && <p className="text-sm text-amber-900 bg-amber-50 rounded p-2" role="alert">A data escolhida não cumpre o calendário de caça da zona. {existing?.status === 'publicada' ? 'Escolha outra data para guardar.' : 'Pode guardar como rascunho, mas não publicar.'}</p>}
+              <Button disabled={!can.ok || isNaN(price) || calProblems.length > 0} onClick={() => save(true)}>Publicar</Button>
               {(!existing || existing.status === 'rascunho') && <Button variant="secondary" disabled={isNaN(price)} onClick={() => save(false)}>Guardar rascunho</Button>}
-              {existing && existing.status === 'publicada' && <Button variant="secondary" onClick={() => save(false)}>Guardar alterações</Button>}
+              {existing && existing.status === 'publicada' && <Button variant="secondary" disabled={calProblems.length > 0} onClick={() => save(false)}>Guardar alterações</Button>}
               <Link to="/e/jornadas"><Button variant="ghost" className="w-full">Voltar</Button></Link>
             </div>
           </Card>

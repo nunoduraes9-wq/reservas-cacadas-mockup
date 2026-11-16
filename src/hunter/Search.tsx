@@ -5,7 +5,8 @@ import { useS } from '../store/store';
 import * as E from '../domain/engine';
 import { priceBreakdown } from '../domain/pricing';
 import { eur, parseEur } from '../domain/money';
-import { MODALITIES, REGIONS, SPECIES } from '../domain/seed';
+import { MODALITIES, REGIONS } from '../domain/seed';
+import { SpeciesSearch } from '../ui/SpeciesSearch';
 import { Button, Chip, Empty, Field, Input, Meter, Select, cap, cx } from '../ui/ui';
 import { DateTile } from '../ui/Topo';
 import { MapView } from '../ui/MapView';
@@ -31,8 +32,13 @@ export function Search() {
 
   const min = f.min ? parseEur(f.min) : NaN;
   const max = f.max ? parseEur(f.max) : NaN;
-  const results = s.jornadas
-    .filter((j) => E.isListed(s, j))
+  const listed = s.jornadas.filter((j) => E.isListed(s, j));
+  // Quick chips: the species that have jornadas now, most offered first. Any other species is one search away.
+  const counts = new Map<string, number>();
+  for (const j of listed) for (const sp of j.species) counts.set(sp, (counts.get(sp) ?? 0) + 1);
+  const quick = [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || speciesLabel(a).localeCompare(speciesLabel(b), 'pt'));
+  if (f.species && !quick.includes(f.species)) quick.unshift(f.species);
+  const results = listed
     .filter((j) => {
       const z = E.getZone(s, j.zoneId);
       const total = priceBreakdown(j.basePrice).hunterTotal;
@@ -58,7 +64,7 @@ export function Search() {
       </PageHead>
       <div className="px-4 space-y-3">
         <div className="-mx-4 px-4 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Espécie">
-          {['', ...SPECIES].map((x) => (
+          {['', ...quick].map((x) => (
             <button key={x || 'todas'} onClick={() => upd('species', x)} aria-pressed={f.species === x}
               className={cx('h-9 px-3.5 rounded-full text-sm whitespace-nowrap border transition-colors duration-150', f.species === x ? 'bg-mato-800 border-mato-800 text-stone-50' : 'bg-white border-stone-900/10 text-stone-700 hover:border-stone-900/25')}>
               {x ? speciesLabel(x) : 'Todas as espécies'}
@@ -86,21 +92,24 @@ export function Search() {
         )}
         {showFilters && (
           <div className="grid grid-cols-2 gap-3 bg-white rounded-xl border border-stone-900/[0.08] p-4">
+            <div className="col-span-2">
+              <div className="text-sm font-medium text-stone-800 mb-1">Espécie</div>
+              <SpeciesSearch onPick={(sp) => upd('species', sp)} label="Procurar espécie" placeholder={f.species ? `${speciesLabel(f.species)} · procurar outra` : 'Perdiz, tordo, pato, javali…'} />
+            </div>
             <Field label="Região"><Select value={f.region} onChange={(e) => upd('region', e.target.value)}><option value="">Todas</option>{REGIONS.map((x) => <option key={x}>{x}</option>)}</Select></Field>
             <Field label="Modalidade"><Select value={f.modality} onChange={(e) => upd('modality', e.target.value)}><option value="">Todas</option>{MODALITIES.map((x) => <option key={x}>{x}</option>)}</Select></Field>
             <Field label="De"><Input type="date" value={f.from} onChange={(e) => upd('from', e.target.value)} /></Field>
             <Field label="Até"><Input type="date" value={f.to} onChange={(e) => upd('to', e.target.value)} /></Field>
             <Field label="Preço mín. €"><Input inputMode="decimal" value={f.min} onChange={(e) => upd('min', e.target.value)} placeholder="0" /></Field>
             <Field label="Preço máx. €"><Input inputMode="decimal" value={f.max} onChange={(e) => upd('max', e.target.value)} placeholder="500" /></Field>
-            <Field label="Espécie"><Select value={f.species} onChange={(e) => upd('species', e.target.value)}><option value="">Todas</option>{SPECIES.map((x) => <option key={x} value={x}>{speciesLabel(x)}</option>)}</Select></Field>
-            <div className="flex items-end">{active && <Button variant="ghost" className="w-full" onClick={clear}><X aria-hidden size={16} strokeWidth={1.5} />Limpar filtros</Button>}</div>
+            {active && <div className="col-span-2"><Button variant="ghost" className="w-full" onClick={clear}><X aria-hidden size={16} strokeWidth={1.5} />Limpar filtros</Button></div>}
           </div>
         )}
       </div>
 
       {results.length === 0 ? (
         <Empty>
-          <p>Sem jornadas para estes filtros</p>
+          <p>{f.species && !counts.has(f.species) ? `Ainda não há jornadas de ${speciesLabel(f.species).toLowerCase()} publicadas` : 'Sem jornadas para estes filtros'}</p>
           <Button small variant="secondary" className="mt-2" onClick={clear}>Limpar filtros</Button>
         </Empty>
       ) : view === 'mapa' ? (

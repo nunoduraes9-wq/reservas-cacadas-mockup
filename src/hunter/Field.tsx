@@ -105,7 +105,7 @@ function FieldBooking({ b }: { b: Booking }) {
       </Card>
       <div className="rounded-xl overflow-hidden border border-stone-900/[0.08]"><MapView height={200} onPick={open ? (lat, lng) => setLoc({ lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5, source: 'mapa' }) : undefined}
         shapes={{
-          polygons: [{ points: z.perimeter, label: z.officialCode }],
+          polygons: [{ points: z.perimeter, label: `Processo ${z.processCode}` }],
           markers: [
             { at: [z.meetingPoint.lat, z.meetingPoint.lng], label: 'Ponto de encontro' },
             { at: [me0.lat, me0.lng], label: 'A sua posição (simulada)', color: '#2563eb' },

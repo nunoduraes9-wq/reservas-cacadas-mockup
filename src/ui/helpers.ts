@@ -39,9 +39,7 @@ export function entityNameOfZone(s: AppState, zoneId: string): string {
   return getEntity(s, getZone(s, zoneId).entityId).name;
 }
 
-export function speciesLabel(sp: string): string {
-  return sp.charAt(0).toUpperCase() + sp.slice(1);
-}
+export { speciesLabel } from '../domain/species';
 
 export function downloadText(fileName: string, text: string, mime = 'text/csv;charset=utf-8') {
   const blob = new Blob([text], { type: mime });

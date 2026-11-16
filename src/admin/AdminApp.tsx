@@ -8,6 +8,7 @@ import { BOOKING_STATUS_LABEL } from '../domain/engine';
 import { BarChart3, Building2, CreditCard, LayoutDashboard, MessageSquare, Percent, ScrollText } from 'lucide-react';
 import { BookingChip, Button, Card, Chip, Field, Input, Modal, Select, SideNav, Stat, Table, Textarea, Wordmark, cx, cap } from '../ui/ui';
 import { MapView } from '../ui/MapView';
+import { defaultCalendar, fmtDays, fmtPeriod, speciesLabel } from '../domain/species';
 import { StatsPanel } from '../ui/Stats';
 import { AuditTable } from '../ui/AuditTable';
 import { LEDGER_LABEL } from '../entity/FinanceReports';
@@ -115,8 +116,8 @@ function EntitiesZones() {
         ])} />
       </Card>
       <Card title="Fila de validação de zonas">
-        <Table head={['Zona', 'Código', 'Entidade', 'Região', 'Estado', 'Ações']} rows={s.zones.map((z) => [
-          z.name, z.officialCode, E.getEntity(s, z.entityId).name, `${z.municipality}, ${z.region}`,
+        <Table head={['Zona', 'Código de processo', 'Entidade', 'Região', 'Estado', 'Ações']} rows={s.zones.map((z) => [
+          z.name, z.processCode, E.getEntity(s, z.entityId).name, `${z.municipality}, ${z.region}`,
           <Chip key="s" tone={z.validationStatus === 'validada' ? 'green' : z.validationStatus === 'rejeitada' ? 'red' : 'amber'}>{cap(z.validationStatus)}</Chip>,
           <div key="a" className="flex gap-1 flex-wrap">
             <Button small variant="secondary" onClick={() => setZonePreview(z.id)}>Ver perímetro</Button>
@@ -125,10 +126,11 @@ function EntitiesZones() {
           </div>,
         ])} />
       </Card>
-      <Modal open={!!zp} title={zp ? `${zp.name} (${zp.officialCode})` : ''} onClose={() => setZonePreview(null)} footer={<Button onClick={() => setZonePreview(null)}>Fechar</Button>}>
+      <Modal open={!!zp} title={zp ? `${zp.name} (processo ${zp.processCode})` : ''} onClose={() => setZonePreview(null)} footer={<Button onClick={() => setZonePreview(null)}>Fechar</Button>}>
         {zp && <>
           <MapView height={260} shapes={{ polygons: [{ points: zp.perimeter }], markers: [{ at: [zp.meetingPoint.lat, zp.meetingPoint.lng], label: 'Ponto de encontro' }] }} />
           <p className="text-xs">{zp.perimeter.length} vértices · ponto de encontro: {zp.meetingPoint.description}</p>
+          <Table head={['Espécie', 'Período', 'Dias de caça']} rows={zp.species.map((sp) => { const c = zp.calendar?.find((x) => x.species === sp) ?? defaultCalendar(sp); return [speciesLabel(sp), fmtPeriod(c), fmtDays(c)]; })} />
         </>}
       </Modal>
       <Modal open={!!reject} title={reject?.kind === 'suspender' ? 'Suspender entidade' : 'Rejeitar'} onClose={() => setReject(null)} footer={<>

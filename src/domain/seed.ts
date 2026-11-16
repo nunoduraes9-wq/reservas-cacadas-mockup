@@ -4,19 +4,19 @@
 import * as E from './engine';
 import { euros } from './money';
 import { addDays, at } from './time';
+import { defaultCalendar } from './species';
 import type { AppState, Criterion, Jornada, SpeciesLimit, User, Zone, HunterProfile, ManagingEntity } from './types';
 
-export const SEED_TODAY = '2026-11-16';
+export const SEED_TODAY = '2026-11-19'; // a Thursday: a hunting day in the municipal zones
 export const SEED_NOW = at(SEED_TODAY, '07:30');
 export const SEASON = '2026/2027';
 
-export const SPECIES = ['perdiz-vermelha', 'coelho-bravo', 'lebre', 'javali', 'veado', 'tordo', 'pombo-torcaz', 'galinhola'];
 export const MODALITIES = ['caça de salto', 'batida', 'montaria', 'espera', 'aproximação'];
 export const REGIONS = ['Alentejo', 'Beira Interior', 'Trás-os-Montes', 'Ribatejo'];
 
 export const DEFAULT_LIMITS: SpeciesLimit[] = [
   { species: 'perdiz-vermelha', max: 4 }, { species: 'coelho-bravo', max: 3 }, { species: 'lebre', max: 1 },
-  { species: 'javali', max: 2 }, { species: 'veado', max: 1 }, { species: 'tordo', max: 20 },
+  { species: 'javali', max: 2 }, { species: 'veado', max: 1 }, { species: 'tordo-comum', max: 20 }, { species: 'tordo-zornal', max: 20 },
   { species: 'pombo-torcaz', max: 15 }, { species: 'galinhola', max: 2 },
 ];
 
@@ -47,10 +47,15 @@ function ring(lat: number, lng: number, dLat: number, dLng: number): [number, nu
   ];
 }
 
-const zone = (z: Omit<Zone, 'photos' | 'perimeter' | 'meetingPoint'> & { c: [number, number]; mp: string }): Zone => {
+const zone = (z: Omit<Zone, 'photos' | 'perimeter' | 'meetingPoint' | 'calendar'> & { c: [number, number]; mp: string }): Zone => {
   const { c, mp, ...rest } = z;
   return {
     ...rest,
+    // Municipal zones keep the indicative days (quintas, domingos e feriados); tourist zones hunt every day.
+    calendar: z.species.map((sp) => {
+      const cal = defaultCalendar(sp);
+      return z.type === 'turística' ? { ...cal, days: [0, 1, 2, 3, 4, 5, 6], holidays: false } : cal;
+    }),
     perimeter: ring(c[0], c[1], 0.035, 0.05),
     meetingPoint: { lat: c[0] + 0.004, lng: c[1] - 0.006, description: mp },
     photos: ['Paisagem geral', 'Ponto de encontro', 'Montado'],
@@ -97,23 +102,23 @@ export function buildSeed(): AppState {
   s.entities = entities;
 
   s.zones = [
-    zone({ id: 'z-vale', entityId: 'ent-vale', name: 'ZCM de Vale Fictício', officialCode: 'ZCM 9101', type: 'municipal', region: 'Alentejo', municipality: 'Vale Fictício',
-      c: [38.5, -7.95], mp: 'Largo do cruzeiro, junto ao depósito da água', species: ['perdiz-vermelha', 'coelho-bravo', 'lebre', 'tordo', 'pombo-torcaz'],
+    zone({ id: 'z-vale', entityId: 'ent-vale', name: 'ZCM de Vale Fictício', processCode: '9101-ICNF', type: 'municipal', region: 'Alentejo', municipality: 'Vale Fictício',
+      c: [38.5, -7.95], mp: 'Largo do cruzeiro, junto ao depósito da água', species: ['perdiz-vermelha', 'coelho-bravo', 'lebre', 'tordo-comum', 'tordo-zornal', 'pombo-torcaz'],
       modalities: ['caça de salto', 'espera'], rules: 'Cães obrigatoriamente identificados. Proibido caçar a menos de 250 m das habitações.', access: 'Estrada municipal a partir da aldeia; último troço em terra batida.',
       includedServices: ['Guia da zona', 'Seguro de grupo da jornada'], validationStatus: 'validada' }),
-    zone({ id: 'z-ribeira', entityId: 'ent-vale', name: 'ZCM da Ribeira Fictícia', officialCode: 'ZCM 9102', type: 'municipal', region: 'Ribatejo', municipality: 'Vale Fictício',
-      c: [39.18, -8.55], mp: 'Parque de merendas da ribeira', species: ['coelho-bravo', 'perdiz-vermelha', 'pombo-torcaz', 'tordo'],
+    zone({ id: 'z-ribeira', entityId: 'ent-vale', name: 'ZCM da Ribeira Fictícia', processCode: '9102-ICNF', type: 'municipal', region: 'Ribatejo', municipality: 'Vale Fictício',
+      c: [39.18, -8.55], mp: 'Parque de merendas da ribeira', species: ['coelho-bravo', 'perdiz-vermelha', 'pombo-torcaz', 'tordo-comum', 'tordo-zornal'],
       modalities: ['caça de salto', 'espera'], rules: 'Respeitar as culturas agrícolas assinaladas.', access: 'Acesso pela estrada nacional, seguir placas "ZCM".',
       includedServices: ['Guia da zona'], validationStatus: 'validada' }),
-    zone({ id: 'z-monte', entityId: 'ent-herdade', name: 'ZCT Herdade do Monte Inventado', officialCode: 'ZCT 9201', type: 'turística', region: 'Alentejo', municipality: 'Monte Inventado',
+    zone({ id: 'z-monte', entityId: 'ent-herdade', name: 'ZCT Herdade do Monte Inventado', processCode: '9201-ICNF', type: 'turística', region: 'Alentejo', municipality: 'Monte Inventado',
       c: [37.85, -7.75], mp: 'Monte principal da herdade (casa de apoio)', species: ['perdiz-vermelha', 'lebre', 'javali', 'veado'],
       modalities: ['caça de salto', 'batida', 'espera', 'aproximação'], rules: 'Colete refletor obrigatório em batidas. Instruções do guia são vinculativas.', access: 'Portão principal com código entregue após confirmação.',
       includedServices: ['Guia', 'Almoço no campo', 'Transporte dentro da herdade', 'Preparação de troféus'], validationStatus: 'validada' }),
-    zone({ id: 'z-serrainv', entityId: 'ent-herdade', name: 'ZCT Serra Inventada', officialCode: 'ZCT 9202', type: 'turística', region: 'Beira Interior', municipality: 'Serra Inventada',
+    zone({ id: 'z-serrainv', entityId: 'ent-herdade', name: 'ZCT Serra Inventada', processCode: '9202-ICNF', type: 'turística', region: 'Beira Interior', municipality: 'Serra Inventada',
       c: [39.95, -7.35], mp: 'Casa florestal da serra', species: ['javali', 'veado', 'galinhola'],
       modalities: ['montaria', 'espera', 'aproximação', 'caça de salto'], rules: 'Armas apenas carregadas nas portas. Comunicação por rádio fornecido.', access: 'Caminho florestal; recomenda-se viatura 4x4.',
       includedServices: ['Guia', 'Matilha', 'Almoço de montaria', 'Rádio'], validationStatus: 'validada' }),
-    zone({ id: 'z-serra', entityId: 'ent-serra', name: 'ZCM da Serra Exemplo', officialCode: 'ZCM 9301', type: 'municipal', region: 'Trás-os-Montes', municipality: 'Serra Exemplo',
+    zone({ id: 'z-serra', entityId: 'ent-serra', name: 'ZCM da Serra Exemplo', processCode: '9301-ICNF', type: 'municipal', region: 'Trás-os-Montes', municipality: 'Serra Exemplo',
       c: [41.75, -6.8], mp: 'Sede da associação, na praça', species: ['javali', 'galinhola', 'perdiz-vermelha', 'coelho-bravo'],
       modalities: ['montaria', 'caça de salto'], rules: 'Regulamento interno da associação.', access: 'Pela estrada regional, seguir até à aldeia.',
       includedServices: ['Guia da zona'], validationStatus: 'pendente' }),
@@ -130,11 +135,11 @@ export function buildSeed(): AppState {
   });
   s.jornadas = [
     J('j01', 'z-ribeira', 0, ['perdiz-vermelha', 'coelho-bravo'], 'caça de salto', 8, 60, { startTime: '08:00', endTime: '14:00' }),
-    J('j02', 'z-vale', 5, ['perdiz-vermelha'], 'caça de salto', 10, 100),
-    J('j03', 'z-ribeira', 8, ['coelho-bravo'], 'caça de salto', 6, 100),
+    J('j02', 'z-vale', 7, ['perdiz-vermelha'], 'caça de salto', 10, 100),
+    J('j03', 'z-ribeira', 10, ['coelho-bravo'], 'caça de salto', 6, 100),
     J('j04', 'z-vale', 12, ['lebre'], 'caça de salto', 6, 100),
     J('j05', 'z-monte', 3, ['perdiz-vermelha', 'lebre'], 'caça de salto', 8, 120),
-    J('j06', 'z-vale', 6, ['perdiz-vermelha'], 'caça de salto', 8, 80, {
+    J('j06', 'z-vale', 3, ['perdiz-vermelha'], 'caça de salto', 8, 80, {
       admissionMode: 'sorteio', admissionCriteria: [...STD_CRITERIA, { type: 'residente_município', municipality: 'Vale Fictício' }],
       applicationDeadline: at(d(-1), '23:59'), lotteryAt: at(d(0), '07:00') }),
     J('j07', 'z-monte', 20, ['veado'], 'aproximação', 4, 450, {
@@ -143,15 +148,15 @@ export function buildSeed(): AppState {
     J('j08', 'z-serrainv', 9, ['javali', 'veado'], 'montaria', 20, 250),
     J('j09', 'z-serrainv', 15, ['galinhola'], 'caça de salto', 4, 90),
     J('j10', 'z-monte', 18, ['perdiz-vermelha'], 'batida', 12, 300),
-    J('j11', 'z-ribeira', 25, ['pombo-torcaz'], 'espera', 10, 40, { startTime: '15:00', endTime: '19:00' }),
-    J('j12', 'z-vale', 30, ['coelho-bravo'], 'caça de salto', 8, 50),
+    J('j11', 'z-ribeira', 24, ['pombo-torcaz'], 'espera', 10, 40, { startTime: '15:00', endTime: '19:00' }),
+    J('j12', 'z-vale', 28, ['coelho-bravo'], 'caça de salto', 8, 50),
     J('j13', 'z-serrainv', 35, ['veado'], 'aproximação', 2, 400, { startTime: '06:30', endTime: '11:00' }),
-    J('j14', 'z-ribeira', 42, ['tordo'], 'espera', 10, 45, { startTime: '14:00', endTime: '18:00' }),
+    J('j14', 'z-ribeira', 42, ['tordo-comum', 'tordo-zornal'], 'espera', 10, 45, { startTime: '14:00', endTime: '18:00' }),
     J('j15', 'z-monte', 50, ['javali'], 'espera', 6, 150, { startTime: '18:00', endTime: '23:00' }),
     J('j16', 'z-vale', -14, ['perdiz-vermelha', 'coelho-bravo'], 'caça de salto', 6, 100),
     J('j17', 'z-monte', -7, ['perdiz-vermelha', 'lebre'], 'caça de salto', 5, 120),
     J('j18', 'z-serra', 21, ['javali'], 'montaria', 15, 200, { status: 'rascunho' }),
-    J('j19', 'z-ribeira', 4, ['coelho-bravo'], 'caça de salto', 6, 80),
+    J('j19', 'z-ribeira', 3, ['coelho-bravo'], 'caça de salto', 6, 80),
   ];
 
   // ── timeline helpers

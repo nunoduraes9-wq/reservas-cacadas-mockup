@@ -209,7 +209,7 @@ export function ConfirmedPage() {
           </div>
         </div>
         <Card title="Jornada">
-          <div className="text-sm">{z.name} ({z.officialCode})</div>
+          <div className="text-sm">{z.name} (processo {z.processCode})</div>
           <div className="text-xs text-stone-500">{fmtDate(j.date)} · {j.startTime}–{j.endTime} · {j.species.map(speciesLabel).join(', ')} · {j.modality}</div>
           <div className="text-sm mt-1">Pago: <strong>{eur(b.totalPaid)}</strong> ({b.paymentMethod === 'mbway' ? 'MB WAY' : 'Transferência'})</div>
         </Card>

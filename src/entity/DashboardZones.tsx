@@ -1,11 +1,14 @@
 import { useState } from 'react';
+import { X } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAct } from '../store/store';
 import * as E from '../domain/engine';
 import { eur } from '../domain/money';
 import { DAY, fmtDate, fmtDateTime, HOUR, ymd } from '../domain/time';
-import { MODALITIES, REGIONS, SPECIES } from '../domain/seed';
-import { Button, Card, Chip, Field, Figure, Input, JornadaChip, Select, Stat, Table, Textarea, cap } from '../ui/ui';
+import { MODALITIES, REGIONS } from '../domain/seed';
+import { WEEKDAYS, defaultCalendar, getSpecies, isValidDayMonth, type SpeciesCalendar } from '../domain/species';
+import { SpeciesSearch } from '../ui/SpeciesSearch';
+import { Button, Card, Chip, Field, Figure, Input, JornadaChip, Select, Stat, Table, Textarea, cap, cx } from '../ui/ui';
 import { MapView } from '../ui/MapView';
 import { speciesLabel } from '../ui/helpers';
 import { H1, useScope } from './EntityApp';
@@ -112,8 +115,8 @@ export function ZonesPage() {
     <div>
       <H1 actions={<Link to="/e/zonas/nova"><Button>Nova zona</Button></Link>}>Zonas</H1>
       <Card>
-        <Table head={['Zona', 'Código', 'Tipo', 'Região', 'Espécies', 'Validação', '']} rows={allZones.map((z) => [
-          z.name, z.officialCode, z.type, z.region, z.species.map(speciesLabel).join(', '),
+        <Table head={['Zona', 'Código de processo', 'Tipo', 'Região', 'Espécies', 'Validação', '']} rows={allZones.map((z) => [
+          z.name, z.processCode, z.type, z.region, z.species.map(speciesLabel).join(', '),
           <Chip key="v" tone={z.validationStatus === 'validada' ? 'green' : z.validationStatus === 'rejeitada' ? 'red' : 'amber'}>{cap(z.validationStatus)}</Chip>,
           <Link key="e" to={`/e/zonas/${z.id}`} className="text-mato-700 underline text-sm">Editar</Link>,
         ])} />
@@ -130,16 +133,16 @@ export function ZoneEditor() {
   const nav = useNavigate();
   const existing = allZones.find((z) => z.id === id);
   const blank: Zone = {
-    id: 'nova', entityId: entity.id, name: '', officialCode: '', type: entity.type, region: 'Alentejo', municipality: '',
+    id: 'nova', entityId: entity.id, name: '', processCode: '', type: entity.type, region: 'Alentejo', municipality: '',
     perimeter: [[38.6, -8.0], [38.62, -7.95], [38.58, -7.93], [38.57, -7.99]], meetingPoint: { lat: 38.6, lng: -7.96, description: '' },
-    species: [], modalities: [], photos: ['Paisagem geral'], rules: '', access: '', includedServices: [], validationStatus: 'pendente',
+    species: [], calendar: [], modalities: [], photos: ['Paisagem geral'], rules: '', access: '', includedServices: [], validationStatus: 'pendente',
   };
   const [z, setZ] = useState<Zone>(existing ?? blank);
   const [geo, setGeo] = useState(JSON.stringify(z.perimeter));
   const [geoErr, setGeoErr] = useState('');
   if (id !== 'nova' && !existing) return <p>Zona não encontrada.</p>;
   const upd = <K extends keyof Zone>(k: K, v: Zone[K]) => setZ({ ...z, [k]: v });
-  const toggle = (k: 'species' | 'modalities', v: string) => upd(k, z[k].includes(v) ? z[k].filter((x) => x !== v) : [...z[k], v]);
+  const toggle = (k: 'modalities', v: string) => upd(k, z[k].includes(v) ? z[k].filter((x) => x !== v) : [...z[k], v]);
   const applyGeo = (text: string) => {
     setGeo(text);
     try {
@@ -162,15 +165,13 @@ export function ZoneEditor() {
         <Card title="Identificação">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Nome"><Input value={z.name} onChange={(e) => upd('name', e.target.value)} /></Field>
-            <Field label="Código oficial"><Input value={z.officialCode} onChange={(e) => upd('officialCode', e.target.value)} placeholder="ZCM 1234" /></Field>
+            <Field label="Código de processo"><Input value={z.processCode} onChange={(e) => upd('processCode', e.target.value)} placeholder="1234-ICNF" /></Field>
             <Field label="Tipo"><Select value={z.type} onChange={(e) => upd('type', e.target.value as Zone['type'])}><option value="municipal">municipal</option><option value="turística">turística</option></Select></Field>
             <Field label="Região"><Select value={z.region} onChange={(e) => upd('region', e.target.value)}>{REGIONS.map((r) => <option key={r}>{r}</option>)}</Select></Field>
             <Field label="Município"><Input value={z.municipality} onChange={(e) => upd('municipality', e.target.value)} /></Field>
           </div>
           <div className="mt-3">
-            <div className="text-sm font-medium mb-1">Espécies</div>
-            <div className="flex flex-wrap gap-2">{SPECIES.map((sp) => <label key={sp} className="text-sm flex gap-1"><input type="checkbox" checked={z.species.includes(sp)} onChange={() => toggle('species', sp)} />{speciesLabel(sp)}</label>)}</div>
-            <div className="text-sm font-medium mb-1 mt-3">Modalidades</div>
+            <div className="text-sm font-medium mb-1">Modalidades</div>
             <div className="flex flex-wrap gap-2">{MODALITIES.map((m) => <label key={m} className="text-sm flex gap-1"><input type="checkbox" checked={z.modalities.includes(m)} onChange={() => toggle('modalities', m)} />{m}</label>)}</div>
           </div>
           <div className="grid gap-3 mt-3">
@@ -196,6 +197,7 @@ export function ZoneEditor() {
           </Field>
         </Card>
       </div>
+      <SpeciesCalendarEditor z={z} onChange={(species, calendar) => setZ({ ...z, species, calendar })} />
       <div className="flex gap-2">
         <Button disabled={!!geoErr || !z.name.trim()} onClick={() => {
           let nid = '';
@@ -204,5 +206,71 @@ export function ZoneEditor() {
         <Link to="/e/zonas"><Button variant="secondary">Voltar</Button></Link>
       </div>
     </div>
+  );
+}
+
+/** Species of the zone, each with its period of the year and its hunting days. */
+function SpeciesCalendarEditor({ z, onChange }: { z: Zone; onChange: (species: string[], calendar: SpeciesCalendar[]) => void }) {
+  const cal = (sp: string) => z.calendar?.find((c) => c.species === sp) ?? defaultCalendar(sp);
+  const set = (sp: string, patch: Partial<SpeciesCalendar>) => onChange(z.species, z.species.map((x) => (x === sp ? { ...cal(x), ...patch } : cal(x))));
+  const add = (sp: string) => onChange([...z.species, sp], [...z.species.map(cal), defaultCalendar(sp)]);
+  const remove = (sp: string) => { const rest = z.species.filter((x) => x !== sp); onChange(rest, rest.map(cal)); };
+  const toggleDay = (c: SpeciesCalendar, d: number) => set(c.species, { days: c.days.includes(d) ? c.days.filter((x) => x !== d) : [...c.days, d] });
+  const dayBtn = (on: boolean) => cx('h-8 min-w-[2.5rem] px-2 rounded-md text-[13px] border transition-colors duration-150',
+    on ? 'bg-mato-700 border-mato-700 text-white' : 'bg-white border-stone-900/15 text-stone-600 hover:border-stone-900/30');
+  return (
+    <Card title="Espécies e calendário de caça">
+      <p className="text-sm text-stone-600 mb-3 max-w-2xl">Para cada espécie, o período do ano e os dias da semana em que se caça nesta zona. Uma jornada só pode ser publicada numa data que cumpra estes valores para todas as suas espécies.</p>
+      <SpeciesSearch onPick={add} exclude={z.species} className="max-w-md" label="Acrescentar espécie" placeholder="Acrescentar espécie: perdiz, tordo, javali…" />
+      {z.species.length === 0 ? <p className="text-sm text-stone-500 mt-4">Ainda sem espécies. Procure acima e escolha da lista.</p> : (
+        <div className="mt-4 border-y border-stone-900/[0.08] divide-y divide-stone-900/[0.06]">
+          {z.species.map((sp) => {
+            const c = cal(sp);
+            const name = getSpecies(sp)?.label ?? sp;
+            return (
+              <div key={sp} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+                <div className="w-44">
+                  <div className="font-medium text-stone-900">{name}</div>
+                  <div className="text-xs text-stone-500">{getSpecies(sp)?.group}</div>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-stone-600">
+                  <DayMonthInput label={`Início do período de ${name}`} value={c.from} onChange={(v) => set(sp, { from: v })} />
+                  <span>a</span>
+                  <DayMonthInput label={`Fim do período de ${name}`} value={c.to} onChange={(v) => set(sp, { to: v })} />
+                </div>
+                <div className="flex flex-wrap items-center gap-1" role="group" aria-label={`Dias de caça de ${name}`}>
+                  {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+                    <button key={d} type="button" aria-pressed={c.days.includes(d)} onClick={() => toggleDay(c, d)} className={dayBtn(c.days.includes(d))}>{cap(WEEKDAYS[d])}</button>
+                  ))}
+                  <button type="button" aria-pressed={c.holidays} onClick={() => set(sp, { holidays: !c.holidays })} className={cx(dayBtn(c.holidays), 'ml-1')}>Feriados</button>
+                </div>
+                <button type="button" aria-label={`Remover ${name}`} onClick={() => remove(sp)} className="ml-auto h-8 w-8 rounded-md flex items-center justify-center text-stone-400 hover:text-stone-800 hover:bg-stone-100 transition-colors duration-150">
+                  <X aria-hidden size={16} strokeWidth={1.5} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <p className="text-xs text-stone-500 mt-3 max-w-2xl">Os valores propostos ao acrescentar uma espécie são indicativos, tirados do calendário venatório (Portaria n.º 67/2024). Confirme-os no calendário em vigor e no plano de gestão da zona.</p>
+    </Card>
+  );
+}
+
+/** Day and month typed as dd/mm; stored as MM-DD. */
+function DayMonthInput({ value, onChange, label }: { value: string; onChange: (md: string) => void; label: string }) {
+  const [text, setText] = useState(`${value.slice(3)}/${value.slice(0, 2)}`);
+  const [bad, setBad] = useState(false);
+  const parse = (v: string) => {
+    const m = /^(\d{1,2})\/(\d{1,2})$/.exec(v.trim());
+    const md = m ? `${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+    return isValidDayMonth(md) ? md : null;
+  };
+  return (
+    <input aria-label={label} aria-invalid={bad} value={text} inputMode="numeric" placeholder="dd/mm"
+      onChange={(e) => { setText(e.target.value); const md = parse(e.target.value); if (md) { setBad(false); onChange(md); } }}
+      onBlur={() => setBad(!parse(text))}
+      className={cx('w-[4.5rem] h-9 rounded-lg border bg-white text-center font-mono text-sm tabular-nums text-stone-900 focus:outline-none focus:ring-2 focus:ring-mato-600/40',
+        bad ? 'border-red-600' : 'border-stone-900/15 focus:border-mato-600')} />
   );
 }

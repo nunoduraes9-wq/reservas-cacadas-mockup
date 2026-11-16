@@ -8,6 +8,7 @@ import { HunterRoutes } from './hunter/HunterApp';
 import { EntityRoutes } from './entity/EntityApp';
 import { AdminRoutes } from './admin/AdminApp';
 import type { Role } from './domain/types';
+import { SEED_TODAY } from './domain/seed';
 
 function Login() {
   const s = useS();
@@ -20,7 +21,7 @@ function Login() {
   const hunterNote = (id: string) => {
     const p = profileOf(s, id)!;
     const notes: string[] = [];
-    if (p.insuranceValidUntil < '2026-11-16') notes.push('seguro expirado');
+    if (p.insuranceValidUntil < SEED_TODAY) notes.push('seguro expirado');
     if (p.municipalityOfResidence === 'Vale Fictício') notes.push('residente em Vale Fictício');
     if (p.associationMemberOf.length) notes.push('sócio da Herdade');
     return notes;
