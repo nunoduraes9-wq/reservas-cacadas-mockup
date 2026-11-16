@@ -5,10 +5,9 @@ import { useS } from '../store/store';
 import * as E from '../domain/engine';
 import { priceBreakdown } from '../domain/pricing';
 import { eur, parseEur } from '../domain/money';
-import { weekday } from '../domain/time';
 import { MODALITIES, REGIONS, SPECIES } from '../domain/seed';
-import { Button, Chip, Empty, Field, Figure, Input, Meter, Select, cx } from '../ui/ui';
-import { Topo } from '../ui/Topo';
+import { Button, Chip, Empty, Field, Input, Meter, Select, cap, cx } from '../ui/ui';
+import { DateTile } from '../ui/Topo';
 import { MapView } from '../ui/MapView';
 import { approxArea, speciesLabel } from '../ui/helpers';
 import { PageHead } from './HunterApp';
@@ -42,6 +41,15 @@ export function Search() {
     })
     .sort((a, b) => E.jornadaStart(a) - E.jornadaStart(b));
   const active = Object.values(f).some(Boolean);
+  // Filters set in the collapsed panel stay visible as removable tags, so nothing hides jornadas silently.
+  const extra = ([
+    ['region', f.region],
+    ['modality', f.modality && cap(f.modality)],
+    ['from', f.from && `Desde ${f.from.split('-').reverse().join('/')}`],
+    ['to', f.to && `Até ${f.to.split('-').reverse().join('/')}`],
+    ['min', f.min && `Mín. ${f.min} €`],
+    ['max', f.max && `Máx. ${f.max} €`],
+  ] as [keyof typeof EMPTY, string][]).filter(([, v]) => v);
 
   return (
     <div>
@@ -67,6 +75,15 @@ export function Search() {
             ))}
           </div>
         </div>
+        {!showFilters && extra.length > 0 && (
+          <div className="flex flex-wrap gap-2" aria-label="Filtros ativos">
+            {extra.map(([k, label]) => (
+              <button key={k} onClick={() => upd(k, '')} className="inline-flex items-center gap-1.5 h-8 pl-3 pr-2 rounded-full bg-latao-100 text-sm text-latao-700 hover:bg-latao-200 transition-colors duration-150" aria-label={`Remover filtro ${label}`}>
+                {label}<X aria-hidden size={14} strokeWidth={1.5} />
+              </button>
+            ))}
+          </div>
+        )}
         {showFilters && (
           <div className="grid grid-cols-2 gap-3 bg-white rounded-xl border border-stone-900/[0.08] p-4">
             <Field label="Região"><Select value={f.region} onChange={(e) => upd('region', e.target.value)}><option value="">Todas</option>{REGIONS.map((x) => <option key={x}>{x}</option>)}</Select></Field>
@@ -97,53 +114,37 @@ export function Search() {
           {results.map((j) => <ResultCard key={j.id} id={j.id} compact />)}
         </div>
       ) : (
-        <ul className="p-4 space-y-4">{results.map((j) => <li key={j.id}><ResultCard id={j.id} /></li>)}</ul>
+        <ul className="p-4 space-y-3">{results.map((j) => <li key={j.id}><ResultCard id={j.id} /></li>)}</ul>
       )}
     </div>
   );
 }
 
-const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-
-function ResultCard({ id, compact }: { id: string; compact?: boolean }) {
+function ResultCard({ id }: { id: string; compact?: boolean }) {
   const s = useS();
   const j = E.getJornada(s, id);
   const z = E.getZone(s, j.zoneId);
   const free = E.freeSlots(s, j);
   const resale = E.resaleSlots(s, j);
   const total = priceBreakdown(j.basePrice).hunterTotal;
-  const [y, m, d] = j.date.split('-').map(Number);
   return (
-    <Link to={`/c/jornada/${j.id}`} className="group block bg-white rounded-2xl border border-stone-900/[0.08] overflow-hidden shadow-[0_1px_2px_rgba(31,27,22,0.04)] hover:border-stone-900/20 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-mato-600">
-      {!compact && (
-        <div className="relative h-24">
-          <Topo seed={z.id} />
-          <div className="absolute inset-x-0 bottom-0 px-4 pb-2.5 pt-6 bg-gradient-to-t from-mato-900/70 to-transparent flex items-end justify-between">
-            <span className="text-xs text-stone-100">{z.region} · zona {z.type}</span>
-            <span className="text-xs text-latao-200">{j.admissionMode === 'sorteio' ? 'Sorteio' : 'Reserva imediata'}</span>
-          </div>
-        </div>
-      )}
-      <div className="p-4 flex gap-4">
-        <div className="w-12 flex-none text-center border-r border-stone-900/[0.08] pr-4" aria-label={`${d}/${m}/${y}`}>
-          <div className="text-[11px] text-stone-500 leading-none">{weekday(j.date).slice(0, 3)}</div>
-          <Figure className="block text-[30px] leading-none text-stone-900 mt-1">{d}</Figure>
-          <div className="text-[11px] text-stone-500 leading-none mt-1">{MONTHS[m - 1]}</div>
-        </div>
-        <div className="flex-1 min-w-0">
+    <Link to={`/c/jornada/${j.id}`} className="flex gap-4 bg-white rounded-2xl border border-stone-900/[0.08] p-3 pr-4 shadow-[0_1px_2px_rgba(31,27,22,0.04)] hover:border-stone-900/20 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-mato-600">
+      <DateTile seed={z.id} date={j.date} />
+      <div className="flex-1 min-w-0 py-0.5">
+        <div className="flex items-start justify-between gap-3">
           <div className="font-medium text-stone-900 leading-snug">{z.name}</div>
-          <div className="text-sm text-stone-600 mt-0.5">{j.species.map(speciesLabel).join(', ')} · {j.modality}</div>
-          <div className="text-xs text-stone-500 mt-0.5">Início às <span className="font-mono">{j.startTime}</span></div>
-          <div className="mt-3 flex items-center gap-2">
-            <Meter value={j.slots - free} max={j.slots} className="flex-1" />
-            <span className="text-xs text-stone-600 whitespace-nowrap">{free} de {j.slots} vagas</span>
+          <div className="text-right flex-none">
+            <div className="font-medium text-stone-900 tabular-nums whitespace-nowrap">{eur(total)}</div>
+            <div className="text-[11px] text-stone-500 whitespace-nowrap">total c/ taxa</div>
           </div>
-          {resale > 0 && <div className="mt-2"><Chip tone="amber">Vaga de revenda</Chip></div>}
         </div>
-        <div className="text-right flex-none">
-          <Figure className="block text-[22px] leading-none text-stone-900 whitespace-nowrap">{eur(total)}</Figure>
-          <div className="text-[11px] text-stone-500 mt-1 whitespace-nowrap">total c/ taxa</div>
+        <div className="text-sm text-stone-600 mt-0.5">{j.species.map(speciesLabel).join(', ')} · {j.modality}</div>
+        <div className="text-xs text-stone-500 mt-1">{z.region} · <span className="font-mono">{j.startTime}</span> · {j.admissionMode === 'sorteio' ? 'sorteio' : 'reserva imediata'}</div>
+        <div className="mt-2.5 flex items-center gap-2">
+          <Meter value={j.slots - free} max={j.slots} className="flex-1" />
+          <span className="text-xs text-stone-600 whitespace-nowrap">{free} de {j.slots} vagas</span>
         </div>
+        {resale > 0 && <div className="mt-2"><Chip tone="amber">Vaga de revenda</Chip></div>}
       </div>
     </Link>
   );

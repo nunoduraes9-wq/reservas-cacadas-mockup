@@ -61,10 +61,10 @@ export function JornadasPage() {
           <div className="grid grid-cols-7 text-xs text-stone-500 mb-1">{['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map((d) => <div key={d} className="px-1">{d}</div>)}</div>
           <div className="grid grid-cols-7 gap-1">
             {cells.map((d, i) => (
-              <div key={i} className={cx('min-h-[84px] rounded border p-1 text-xs', !d ? 'bg-stone-50 border-transparent' : d === ymd(s.now) ? 'border-mato-500 bg-mato-50' : 'border-stone-900/[0.08]')}>
-                {d && <div className="font-mono text-stone-500">{Number(d.slice(8))}</div>}
+              <div key={i} className={cx('min-h-[96px] rounded-lg border p-1.5 text-xs', !d ? 'bg-transparent border-transparent' : d === ymd(s.now) ? 'border-mato-700 ring-1 ring-mato-700 bg-white' : 'border-stone-900/[0.08] bg-white')}>
+                {d && <div className={cx('font-serif text-[15px] leading-none mb-1', d === ymd(s.now) ? 'text-mato-800' : 'text-stone-500')}>{Number(d.slice(8))}</div>}
                 {d && jornadas.filter((j) => j.date === d).map((j) => (
-                  <Link key={j.id} to={`/e/inscritos?j=${j.id}`} className={cx('block truncate rounded px-1 mt-0.5', j.status === 'cancelada' ? 'bg-red-100 line-through' : j.status === 'rascunho' ? 'bg-stone-200' : 'bg-mato-100')}
+                  <Link key={j.id} to={`/e/inscritos?j=${j.id}`} className={cx('block truncate rounded-md pl-1.5 pr-1 py-0.5 mt-1 border-l-2 transition-colors duration-150', j.status === 'cancelada' ? 'border-red-600 bg-stone-50 text-stone-400 line-through' : j.status === 'rascunho' ? 'border-stone-300 bg-stone-50 text-stone-500' : 'border-mato-700 bg-mato-50 text-stone-800 hover:bg-mato-100')}
                     title={`${E.getZone(s, j.zoneId).name} — ${j.species.join(', ')}`}>
                     {j.startTime} {speciesLabel(j.species[0])} {E.occupied(s, j.id)}/{j.slots}
                   </Link>

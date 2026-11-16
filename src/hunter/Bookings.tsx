@@ -7,8 +7,9 @@ import { eur } from '../domain/money';
 import { settle } from '../domain/pricing';
 import { declarationState } from '../domain/harvest';
 import { fmtDate, fmtDateTime } from '../domain/time';
-import { BookingChip, Button, Card, Chip, DeclChip, Empty, Field, Input, Modal, Tabs, Textarea, cx } from '../ui/ui';
+import { BookingChip, Button, Card, Chip, DeclChip, Empty, Field, Input, Modal, Tabs, Textarea, cap, cx } from '../ui/ui';
 import { speciesLabel } from '../ui/helpers';
+import { DateTile } from '../ui/Topo';
 import { PageHead } from './HunterApp';
 import type { Booking } from '../domain/types';
 
@@ -36,7 +37,7 @@ export function MyBookings() {
           { id: 'historico', label: 'Histórico' },
         ]} />
       </div>
-      <div className="p-4 space-y-2">
+      <div className="p-4 space-y-3">
         {tab === 'proximas' && (upcoming.length ? upcoming.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem reservas próximas.</Empty>)}
         {tab === 'pendentes' && (pending.length ? pending.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem pagamentos pendentes.</Empty>)}
         {tab === 'historico' && (history.length ? history.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem histórico.</Empty>)}
@@ -45,19 +46,22 @@ export function MyBookings() {
           const z = E.getZone(s, j.zoneId);
           const offered = a.offeredBookingId ? E.getBooking(s, a.offeredBookingId) : undefined;
           return (
-            <div key={a.id} className="bg-white rounded-xl border border-stone-900/[0.08] p-3">
-              <div className="flex justify-between gap-2">
-                <Link to={`/c/jornada/${j.id}`} className="font-medium text-sm">{z.name} · {fmtDate(j.date)}</Link>
-                <Chip tone={a.status === 'selecionada' ? 'green' : a.status === 'não selecionada' ? 'amber' : a.status === 'expirada' ? 'gray' : 'blue'}>{a.status}</Chip>
+            <div key={a.id} className="flex gap-4 bg-white rounded-2xl border border-stone-900/[0.08] p-3 pr-4">
+              <DateTile seed={z.id} date={j.date} small />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <Link to={`/c/jornada/${j.id}`} className="font-medium text-stone-900 leading-snug">{z.name}</Link>
+                  <Chip tone={a.status === 'selecionada' ? 'green' : a.status === 'não selecionada' ? 'amber' : a.status === 'expirada' ? 'gray' : 'blue'}>{cap(a.status)}</Chip>
+                </div>
+                <div className="text-xs text-stone-500 mt-1">
+                  Grupo {a.priorityGroup} · sorteio {j.lotteryAt ? fmtDateTime(j.lotteryAt) : '—'}
+                  {a.drawPosition && ` · posição ${a.drawPosition}`}{a.reservePosition && ` · suplente n.º ${a.reservePosition}`}
+                </div>
+                {offered?.status === 'pendente_pagamento' && (
+                  <Link to={`/c/reserva/${offered.id}/pagamento`}><Button small className="mt-3">Pagar até {fmtDateTime(offered.holdExpiresAt)}</Button></Link>
+                )}
+                {offered && offered.status !== 'pendente_pagamento' && <Link className="text-xs text-mato-700 hover:text-mato-800 block mt-2" to={`/c/reserva/${offered.id}`}>Ver reserva <span className="font-mono">{offered.code}</span></Link>}
               </div>
-              <div className="text-xs text-stone-500 mt-1">
-                Grupo: {a.priorityGroup} · Sorteio: {j.lotteryAt ? fmtDateTime(j.lotteryAt) : '—'}
-                {a.drawPosition && ` · posição ${a.drawPosition}`}{a.reservePosition && ` · suplente n.º ${a.reservePosition}`}
-              </div>
-              {offered?.status === 'pendente_pagamento' && (
-                <Link to={`/c/reserva/${offered.id}/pagamento`}><Button small className="mt-2">Pagar até {fmtDateTime(offered.holdExpiresAt)}</Button></Link>
-              )}
-              {offered && offered.status !== 'pendente_pagamento' && <Link className="text-xs text-mato-700 underline block mt-1" to={`/c/reserva/${offered.id}`}>Ver reserva {offered.code}</Link>}
             </div>
           );
         }) : <Empty>Sem candidaturas a sorteios.</Empty>)}
@@ -71,15 +75,19 @@ function BookingRow({ b }: { b: Booking }) {
   const j = E.getJornada(s, b.jornadaId);
   const z = E.getZone(s, j.zoneId);
   return (
-    <Link to={b.status === 'pendente_pagamento' ? `/c/reserva/${b.id}/pagamento` : `/c/reserva/${b.id}`} className="block bg-white rounded-xl border border-stone-900/[0.08] p-3 hover:border-stone-900/20 transition-colors duration-150">
-      <div className="flex justify-between gap-2">
-        <div>
-          <div className="font-medium text-sm">{z.name}</div>
-          <div className="text-xs text-stone-500">{fmtDate(j.date)} · {j.species.map(speciesLabel).join(', ')} · <span className="font-mono">{b.code}</span></div>
+    <Link to={b.status === 'pendente_pagamento' ? `/c/reserva/${b.id}/pagamento` : `/c/reserva/${b.id}`} className="flex gap-4 bg-white rounded-2xl border border-stone-900/[0.08] p-3 pr-4 shadow-[0_1px_2px_rgba(31,27,22,0.04)] hover:border-stone-900/20 transition-colors duration-150">
+      <DateTile seed={z.id} date={j.date} small />
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-2">
+          <div className="font-medium text-stone-900 leading-snug">{z.name}</div>
+          <div className="font-medium tabular-nums whitespace-nowrap">{eur(b.totalPaid)}</div>
         </div>
-        <div className="text-sm font-medium">{eur(b.totalPaid)}</div>
+        <div className="text-sm text-stone-600 mt-0.5">{j.species.map(speciesLabel).join(', ')} · <span className="font-mono text-xs">{j.startTime}</span></div>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <BookingChip b={b} />
+          <span className="font-mono text-xs text-stone-500">{b.code}</span>
+        </div>
       </div>
-      <div className="mt-1"><BookingChip b={b} /></div>
     </Link>
   );
 }
@@ -122,31 +130,45 @@ export function BookingDetail() {
 
   return (
     <div>
-      <PageHead title={`Reserva ${b.code}`} back="/c/reservas" />
-      <div className="px-4 space-y-3 pb-6">
+      <PageHead title={z.name} back="/c/reservas">
+        <div className="text-sm text-stone-500 mt-1">Reserva <span className="font-mono">{b.code}</span></div>
+      </PageHead>
+      <div className="px-4 space-y-4 pb-6">
         <BookingChip b={b} />
-        <Card>
-          <Link to={`/c/jornada/${j.id}`} className="text-sm font-medium text-mato-800 underline">{z.name}</Link>
-          <div className="text-xs text-stone-500">{fmtDate(j.date)} · {j.startTime}–{j.endTime} · {j.species.map(speciesLabel).join(', ')}</div>
-        </Card>
+        <Link to={`/c/jornada/${j.id}`} className="flex gap-4 items-center bg-white rounded-2xl border border-stone-900/[0.08] p-3 pr-4 hover:border-stone-900/20 transition-colors duration-150">
+          <DateTile seed={z.id} date={j.date} small />
+          <div className="min-w-0">
+            <div className="font-medium text-stone-900">{j.species.map(speciesLabel).join(', ')}</div>
+            <div className="text-sm text-stone-600">{cap(j.modality)} · <span className="font-mono text-xs">{j.startTime}–{j.endTime}</span></div>
+            <div className="text-xs text-mato-700 mt-1">Ver jornada</div>
+          </div>
+        </Link>
         {confirmedLike && (
-          <div className="text-center bg-white rounded-xl border border-stone-900/[0.08] p-3">
-            <QRCodeSVG value={b.code} size={120} className="inline-block" />
-            <div className="font-mono font-medium mt-1">{b.code}</div>
+          <div className="flex items-center gap-4 bg-white rounded-2xl border border-stone-900/[0.08] p-4">
+            <QRCodeSVG value={b.code} size={96} fgColor="#1f1b16" />
+            <div>
+              <div className="text-xs text-stone-500">Código da reserva</div>
+              <div className="font-mono text-xl tracking-[0.06em] text-stone-900">{b.code}</div>
+              <div className="text-xs text-stone-500 mt-1">Mostre no ponto de encontro</div>
+            </div>
           </div>
         )}
         <Card title="Estado">
-          <ol className="space-y-2">
+          <ol className="relative">
             {steps.map((st, i) => (
-              <li key={i} className="flex gap-2 text-sm">
-                <span className={cx('mt-1 h-3 w-3 rounded-full flex-none', st.done ? 'bg-mato-600' : 'bg-stone-300')} />
-                <span className={st.done ? '' : 'text-stone-400'}>{st.label}{st.at ? ` · ${fmtDateTime(st.at)}` : ''}{st.extra ? ` (${st.extra})` : ''}</span>
+              <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
+                {i < steps.length - 1 && <span aria-hidden className={cx('absolute left-[5px] top-4 bottom-0 w-px', st.done && steps[i + 1].done ? 'bg-mato-600' : 'bg-stone-900/10')} />}
+                <span aria-hidden className={cx('relative mt-1.5 h-[11px] w-[11px] rounded-full flex-none border-2', st.done ? 'bg-mato-700 border-mato-700' : 'bg-white border-stone-300')} />
+                <div className="text-sm">
+                  <div className={st.done ? 'text-stone-900' : 'text-stone-400'}>{st.label}</div>
+                  {(st.at || st.extra) && <div className="text-xs text-stone-500 font-mono">{st.at ? fmtDateTime(st.at) : ''}{st.extra ? ` · ${st.extra}` : ''}</div>}
+                </div>
               </li>
             ))}
           </ol>
           {(att || decl) && <div className="mt-2 text-sm">Declaração: <DeclChip st={dState} /></div>}
           {decl?.correction && (
-            <div className="mt-2 text-xs bg-terra-50 rounded p-2">
+            <div className="mt-3 text-xs bg-stone-50 border border-stone-900/[0.08] rounded-lg p-3">
               Declarado: {decl.correction.before.map((e) => `${e.quantity} ${e.species}`).join(', ') || '0'} → validado: {decl.correction.after.map((e) => `${e.quantity} ${e.species}`).join(', ') || '0'}<br />Motivo: {decl.correction.reason}
             </div>
           )}
@@ -154,7 +176,7 @@ export function BookingDetail() {
         <Card title="Pagamento">
           {pays.length === 0 && <p className="text-sm text-stone-500">Ainda sem pagamento.</p>}
           {pays.map((p) => (
-            <div key={p.id} className="text-sm flex justify-between border-b border-stone-900/[0.05] py-1">
+            <div key={p.id} className="text-sm flex justify-between gap-2 border-b border-stone-900/[0.05] last:border-0 py-2">
               <span>{p.method === 'mbway' ? 'MB WAY' : 'Transferência'} · <span className="font-mono text-xs">{p.reference}</span></span>
               <span>{eur(p.amount)} · {p.status}</span>
             </div>

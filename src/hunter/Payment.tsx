@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
-import { CalendarPlus, Loader2 } from 'lucide-react';
+import { CalendarPlus, Clock, Loader2 } from 'lucide-react';
+import { DateTile } from '../ui/Topo';
 import { useAct, useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { priceBreakdown } from '../domain/pricing';
@@ -52,14 +53,19 @@ export function NewPaymentPage() {
     <div>
       <PageHead title="Pagamento" back={`/c/jornada/${j.id}/admissao`} />
       <div className="px-4 space-y-3 pb-6">
-        <Card title="Resumo">
-          <div className="text-sm">{z.name}</div>
-          <div className="text-xs text-stone-500">{fmtDate(j.date)} · {j.startTime}–{j.endTime} · {j.species.map(speciesLabel).join(', ')}</div>
-          {resale && <div className="text-xs text-amber-800 mt-1">Vaga de revenda</div>}
-          <table className="w-full text-sm mt-2"><tbody>
-            <tr><td>Preço base</td><td className="text-right">{eur(pb.base)}</td></tr>
-            <tr><td>Plataforma (5%)</td><td className="text-right">{eur(pb.hunterFee)}</td></tr>
-            <tr className="font-medium"><td>Total</td><td className="text-right">{eur(pb.hunterTotal)}</td></tr>
+        <Card>
+          <div className="flex gap-4 items-center">
+            <DateTile seed={z.id} date={j.date} small />
+            <div className="min-w-0">
+              <div className="font-medium text-stone-900">{z.name}</div>
+              <div className="text-sm text-stone-600">{j.species.map(speciesLabel).join(', ')} · <span className="font-mono text-xs">{j.startTime}–{j.endTime}</span></div>
+              {resale && <div className="text-xs text-amber-800 mt-1">Vaga de revenda</div>}
+            </div>
+          </div>
+          <table className="w-full text-sm mt-4"><tbody>
+            <tr><td className="py-0.5 text-stone-600">Preço base</td><td className="text-right">{eur(pb.base)}</td></tr>
+            <tr><td className="py-0.5 text-stone-600">Plataforma (5%)</td><td className="text-right">{eur(pb.hunterFee)}</td></tr>
+            <tr className="border-t border-stone-900/[0.08]"><td className="pt-3 font-medium">Total</td><td className="text-right pt-3 font-serif text-[24px] tabular-nums">{eur(pb.hunterTotal)}</td></tr>
           </tbody></table>
         </Card>
         <MethodPicker value={method} onChange={setMethod} transferOk={opts.transferência} />
@@ -114,10 +120,17 @@ export function BookingPaymentPage() {
       <PageHead title="Pagamento" back={`/c/reserva/${b.id}`} />
       <div className="px-4 space-y-3 pb-6">
         <Card>
-          <div className="text-sm font-medium">{z.name} · {fmtDate(j.date)}</div>
-          <div className="flex justify-between text-sm mt-1"><span>Total</span><strong>{eur(b.totalPaid)}</strong></div>
-          <div className={cx('mt-2 rounded-lg px-3 py-2 text-sm', left < 5 * 60_000 ? 'bg-red-50 text-red-800' : 'bg-amber-50 text-amber-900')}>
-            Vaga reservada até <strong>{fmtDateTime(b.holdExpiresAt)}</strong> — faltam <strong className="font-mono">{fmtCountdown(left)}</strong>
+          <div className="flex gap-4 items-center">
+            <DateTile seed={z.id} date={j.date} small />
+            <div className="flex-1 min-w-0">
+              <div className="font-medium text-stone-900">{z.name} · {fmtDate(j.date)}</div>
+              <div className="text-sm text-stone-600">Total</div>
+            </div>
+            <div className="font-serif text-[24px] tabular-nums text-stone-900">{eur(b.totalPaid)}</div>
+          </div>
+          <div className={cx('mt-4 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm', left < 5 * 60_000 ? 'bg-red-50 text-red-800' : 'bg-latao-100 text-latao-700')}>
+            <Clock aria-hidden size={16} strokeWidth={1.5} className="flex-none" />
+            <span>Vaga reservada até <strong className="font-medium">{fmtDateTime(b.holdExpiresAt)}</strong> — faltam <strong className="font-mono font-medium">{fmtCountdown(left)}</strong></span>
           </div>
         </Card>
         {pay?.status === 'pendente' && pay.method === 'mbway' && (

@@ -159,7 +159,7 @@ export function Toast() {
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: { id: T; label: ReactNode }[] }) {
   return (
-    <div role="tablist" className="flex gap-4 border-b border-stone-900/[0.08] overflow-x-auto">
+    <div role="tablist" className="flex gap-4 border-b border-stone-900/[0.08] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
           className={cx('py-2 text-sm whitespace-nowrap border-b-2 -mb-px transition-colors duration-150', value === t.id ? 'border-mato-700 text-stone-900 font-medium' : 'border-transparent text-stone-500 hover:text-stone-800')}>

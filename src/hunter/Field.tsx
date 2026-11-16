@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
-import { LocateFixed } from 'lucide-react';
+import { CloudOff, CloudUpload, LocateFixed, Minus, Plus, Wifi, WifiOff } from 'lucide-react';
+import { DateTile } from '../ui/Topo';
 import { useAct, useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { limitWarnings } from '../domain/harvest';
@@ -31,9 +32,10 @@ export function FieldDay() {
   return (
     <div>
       <PageHead title="Jornada no terreno">
-        <div className="flex gap-1 mt-1">
-          {s.online ? <Chip tone="green">Online</Chip> : <Chip tone="red">Sem rede — modo offline</Chip>}
-          {queue.length > 0 && <Chip tone="amber">{queue.length} declaração(ões) por enviar</Chip>}
+        <div className={cx('mt-3 flex items-center gap-2 rounded-lg px-3 py-2 text-sm', s.online ? 'bg-white border border-stone-900/[0.08] text-stone-700' : 'bg-red-700 text-white')}>
+          {s.online ? <Wifi aria-hidden size={16} strokeWidth={1.5} className="text-mato-700" /> : <WifiOff aria-hidden size={16} strokeWidth={1.5} />}
+          <span>{s.online ? 'Online' : 'Sem rede — modo offline'}</span>
+          {queue.length > 0 && <span className={cx('ml-auto text-xs', s.online ? 'text-amber-700' : 'text-red-100')}>{queue.length} por enviar</span>}
         </div>
       </PageHead>
       <div className="px-4 space-y-3 pb-6">
@@ -42,7 +44,7 @@ export function FieldDay() {
             <ul className="space-y-1">
               {candidates.map((b) => {
                 const j = E.getJornada(s, b.jornadaId);
-                return <li key={b.id}><Link className="text-sm text-mato-800 underline" to={`/c/terreno/${b.id}`}>{E.getZone(s, j.zoneId).name} · {fmtDate(j.date)} · {b.code}</Link></li>;
+                return <li key={b.id}><Link className="flex items-center gap-3 rounded-lg p-1 hover:bg-stone-50" to={`/c/terreno/${b.id}`}><DateTile seed={j.zoneId} date={j.date} small /><span className="text-sm"><span className="block font-medium text-stone-900">{E.getZone(s, j.zoneId).name}</span><span className="font-mono text-xs text-stone-500">{b.code}</span></span></Link></li>;
               })}
             </ul>
           </Card>
@@ -55,7 +57,7 @@ export function FieldDay() {
         <Card title="Fila de sincronização">
           {queue.length === 0 ? <p className="text-sm text-stone-500">Nada por enviar.</p> : (
             <ul className="text-sm space-y-1">
-              {queue.map((d) => <li key={d.id}>{E.getBooking(s, d.bookingId).code}: {declStatusText(d)} <span className="text-xs text-stone-500">({fmtDateTime(d.declaredAt)})</span></li>)}
+              {queue.map((d) => <li key={d.id} className="flex items-start gap-2"><CloudOff aria-hidden size={16} strokeWidth={1.5} className="mt-0.5 text-amber-700 flex-none" /><span><span className="font-mono text-xs">{E.getBooking(s, d.bookingId).code}</span> · {declStatusText(d)} <span className="text-xs text-stone-500">({fmtDateTime(d.declaredAt)})</span></span></li>)}
             </ul>
           )}
           <p className="text-xs text-stone-500 mt-2">As declarações guardadas sem rede são enviadas automaticamente quando a ligação voltar.</p>
@@ -85,22 +87,23 @@ function FieldBooking({ b }: { b: Booking }) {
   return (
     <>
       <Card>
-        <div className="flex justify-between gap-2">
-          <div>
-            <div className="font-medium text-sm">{z.name}</div>
-            <div className="text-xs text-stone-500">{fmtDate(j.date)} · {j.startTime}–{j.endTime}</div>
+        <div className="flex gap-4 items-center">
+          <DateTile seed={z.id} date={j.date} small />
+          <div className="flex-1 min-w-0">
+            <div className="font-medium text-stone-900">{z.name}</div>
+            <div className="text-sm text-stone-600"><span className="font-mono text-xs">{j.startTime}–{j.endTime}</span> · {fmtDate(j.date)}</div>
+            <div className="mt-1.5"><BookingChip b={b} /></div>
           </div>
-          <BookingChip b={b} />
         </div>
         {b.status === 'confirmada' && (
-          <div className="text-center mt-3">
-            <QRCodeSVG value={b.code} size={140} className="inline-block" />
+          <div className="text-center mt-4 pt-4 border-t border-dashed border-stone-900/15">
+            <QRCodeSVG value={b.code} size={148} fgColor="#1f1b16" className="inline-block" />
             <div className="font-mono text-lg tracking-wide text-stone-900">{b.code}</div>
             <div className="text-xs text-stone-500">Mostre o QR à entidade para registar a presença.</div>
           </div>
         )}
       </Card>
-      <MapView height={200} onPick={open ? (lat, lng) => setLoc({ lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5, source: 'mapa' }) : undefined}
+      <div className="rounded-xl overflow-hidden border border-stone-900/[0.08]"><MapView height={200} onPick={open ? (lat, lng) => setLoc({ lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5, source: 'mapa' }) : undefined}
         shapes={{
           polygons: [{ points: z.perimeter, label: z.officialCode }],
           markers: [
@@ -108,11 +111,11 @@ function FieldBooking({ b }: { b: Booking }) {
             { at: [me0.lat, me0.lng], label: 'A sua posição (simulada)', color: '#2563eb' },
             ...(loc ? [{ at: [loc.lat, loc.lng] as [number, number], label: 'Local do abate', color: '#7f5a33' }] : []),
           ],
-        }} />
+        }} /></div>
 
       {decl ? (
         <Card title="Resultado declarado">
-          <p className={cx('text-sm font-medium', decl.syncStatus === 'local' ? 'text-amber-800' : 'text-mato-800')}>{declStatusText(decl)}</p>
+          <p className={cx('flex items-center gap-2 text-sm font-medium', decl.syncStatus === 'local' ? 'text-amber-800' : 'text-mato-800')}>{decl.syncStatus === 'local' ? <CloudOff aria-hidden size={16} strokeWidth={1.5} /> : <CloudUpload aria-hidden size={16} strokeWidth={1.5} />}{declStatusText(decl)}</p>
           <p className="text-xs text-stone-500 mt-1">Local: {decl.location.lat.toFixed(4)}, {decl.location.lng.toFixed(4)} ({decl.location.source === 'gps' ? 'GPS' : 'mapa'}) · {fmtDateTime(decl.declaredAt)}</p>
           <p className="text-xs text-stone-500">Estado: {decl.validationStatus}</p>
         </Card>
@@ -123,17 +126,17 @@ function FieldBooking({ b }: { b: Booking }) {
       ) : (
         <Card title="Registar resultado">
           <div className="space-y-3">
-            <label className="flex items-center gap-2 text-sm font-medium bg-sky-50 border border-sky-200 rounded-lg p-2">
-              <input type="checkbox" checked={zero} onChange={(e) => { setZero(e.target.checked); if (e.target.checked) setQty({}); }} />
+            <label className="flex items-center gap-3 text-sm rounded-lg border border-stone-900/10 p-3 cursor-pointer has-[:checked]:border-mato-700 has-[:checked]:ring-1 has-[:checked]:ring-mato-700">
+              <input type="checkbox" className="h-5 w-5 accent-mato-700" checked={zero} onChange={(e) => { setZero(e.target.checked); if (e.target.checked) setQty({}); }} />
               Zero abates (declaro que não abati nenhum exemplar)
             </label>
             {!zero && j.species.map((sp) => (
-              <div key={sp} className="flex items-center justify-between">
-                <span className="text-sm">{speciesLabel(sp)}</span>
-                <div className="flex items-center gap-2">
-                  <Button small variant="secondary" aria-label={`Menos ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: Math.max(0, (qty[sp] ?? 0) - 1) })}>−</Button>
-                  <span className="w-6 text-center font-mono">{qty[sp] ?? 0}</span>
-                  <Button small variant="secondary" aria-label={`Mais ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: (qty[sp] ?? 0) + 1 })}>+</Button>
+              <div key={sp} className="flex items-center justify-between py-1">
+                <span className="text-[15px] text-stone-900">{speciesLabel(sp)}</span>
+                <div className="flex items-center gap-3">
+                  <button type="button" aria-label={`Menos ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: Math.max(0, (qty[sp] ?? 0) - 1) })} className="h-11 w-11 rounded-full border border-stone-900/15 bg-white flex items-center justify-center text-stone-700 hover:bg-stone-100 active:scale-[0.97] transition-[background-color,transform] duration-150"><Minus aria-hidden size={18} strokeWidth={1.5} /></button>
+                  <span className="w-8 text-center font-serif text-[26px] tabular-nums text-stone-900" aria-live="polite">{qty[sp] ?? 0}</span>
+                  <button type="button" aria-label={`Mais ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: (qty[sp] ?? 0) + 1 })} className="h-11 w-11 rounded-full bg-mato-700 flex items-center justify-center text-white hover:bg-mato-800 active:scale-[0.97] transition-[background-color,transform] duration-150"><Plus aria-hidden size={18} strokeWidth={1.5} /></button>
                 </div>
               </div>
             ))}

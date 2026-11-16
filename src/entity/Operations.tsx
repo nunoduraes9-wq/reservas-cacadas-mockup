@@ -155,9 +155,9 @@ export function FieldOps() {
           <Button variant="secondary" className="w-full mt-2" onClick={() => setQrOpen(true)}><ScanLine aria-hidden size={16} strokeWidth={1.5} />Ler QR</Button>
           {!isToday && <p className="text-xs text-amber-800 mt-2">Só é possível registar presenças no dia da jornada ({fmtDate(j.date)}).</p>}
           <div className="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
-            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="text-xl font-medium tabular-nums">{counts.presente}</div>presentes</div>
-            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="text-xl font-medium tabular-nums">{counts.porRegistar}</div>por registar</div>
-            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="text-xl font-medium tabular-nums">{counts.ausente}</div>ausentes</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-serif text-[28px] leading-none tabular-nums mb-1">{counts.presente}</div>presentes</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-serif text-[28px] leading-none tabular-nums mb-1">{counts.porRegistar}</div>por registar</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-serif text-[28px] leading-none tabular-nums mb-1">{counts.ausente}</div>ausentes</div>
           </div>
         </Card>
         <Card title="Presenças" className="lg:col-span-2">

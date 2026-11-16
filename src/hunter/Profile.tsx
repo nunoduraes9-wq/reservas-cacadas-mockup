@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileText } from 'lucide-react';
+import { FileText, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useAct, useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { fmtDate, ymd } from '../domain/time';
@@ -27,16 +27,26 @@ export function Profile() {
   const row = (label: string, date: string) => {
     const expired = date < today;
     return (
-      <div className="flex justify-between text-sm py-1">
-        <span>{label}</span>
-        <span className={cx(expired ? 'text-red-700 font-medium' : 'text-stone-700')}>{expired ? `Expirado em ${fmtDate(date)}` : `Válido até ${fmtDate(date)}`}</span>
+      <div className="flex items-center gap-3 py-2.5 border-b border-stone-900/[0.05] last:border-0">
+        {expired ? <ShieldAlert aria-hidden size={20} strokeWidth={1.5} className="text-red-700 flex-none" /> : <ShieldCheck aria-hidden size={20} strokeWidth={1.5} className="text-mato-700 flex-none" />}
+        <div className="flex-1 text-sm text-stone-900">{label}</div>
+        <span className={cx('text-sm', expired ? 'text-red-700 font-medium' : 'text-stone-600')}>{expired ? `Expirado em ${fmtDate(date)}` : `Válido até ${fmtDate(date)}`}</span>
       </div>
     );
   };
   return (
     <div>
       <PageHead title="Perfil e documentos" />
-      <div className="px-4 space-y-3 pb-6">
+      <div className="px-4 space-y-4 pb-6">
+        <div className="flex items-center gap-4 bg-white rounded-2xl border border-stone-900/[0.08] p-4">
+          <div className="h-14 w-14 rounded-full bg-mato-800 text-stone-50 flex items-center justify-center font-serif text-[22px] ring-2 ring-latao-300/60 ring-offset-2 ring-offset-white" aria-hidden>
+            {me.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
+          </div>
+          <div className="min-w-0">
+            <div className="font-serif text-[20px] leading-tight text-stone-900">{me.name}</div>
+            <div className="text-sm text-stone-500">Licença n.º <span className="font-mono">{p.licenceNumber}</span></div>
+          </div>
+        </div>
         <Card title="Dados pessoais">
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
             <dt className="text-stone-500">Nome</dt><dd>{me.name}</dd>
@@ -48,7 +58,6 @@ export function Profile() {
           </dl>
         </Card>
         <Card title="Licença e seguro">
-          <div className="text-xs text-stone-500">Licença n.º {p.licenceNumber}</div>
           {row('Licença de caça', p.licenceValidUntil)}
           {row('Seguro de responsabilidade civil', p.insuranceValidUntil)}
         </Card>

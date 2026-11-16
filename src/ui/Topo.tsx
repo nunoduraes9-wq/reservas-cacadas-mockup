@@ -66,6 +66,25 @@ function terrain(seed: string, w: number, h: number): Hill[] {
   return out;
 }
 
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const WEEK = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+
+/** A small terrain tile carrying the date of a jornada: the hunter app's recurring signature. */
+export function DateTile({ seed, date, small }: { seed: string; date: string; small?: boolean }) {
+  const [y, m, d] = date.split('-').map(Number);
+  const wd = WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return (
+    <div className={cx('relative flex-none rounded-xl overflow-hidden', small ? 'w-14 h-16' : 'w-[72px] h-[88px]')} aria-label={`${d}/${m}/${y}`}>
+      <Topo seed={seed} />
+      <div className="absolute inset-0 bg-mato-900/30 flex flex-col items-center justify-center text-stone-50">
+        <span className="text-[11px] leading-none text-mato-100">{wd}</span>
+        <span className={cx('font-serif tabular-nums leading-none mt-1', small ? 'text-[24px]' : 'text-[30px]')}>{d}</span>
+        <span className="text-[11px] leading-none text-latao-200 mt-1">{MONTHS[m - 1]}</span>
+      </div>
+    </div>
+  );
+}
+
 export function Topo({ seed, tone = 'dark', className, marker = false }: { seed: string; tone?: 'dark' | 'light'; className?: string; marker?: boolean }) {
   const W = 400, H = 220;
   const hills = useMemo(() => terrain(seed, W, H), [seed]);
