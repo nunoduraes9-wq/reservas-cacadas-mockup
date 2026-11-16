@@ -4,6 +4,7 @@ Mockup clicável e descartável de uma plataforma de reservas para zonas de caç
 
 - Especificação: [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
 - Decisões tomadas durante a construção: [`docs/DECISIONS.md`](docs/DECISIONS.md)
+- Guião de teste com caçadores e gestores: [`docs/GUIAO_TESTE.md`](docs/GUIAO_TESTE.md)
 
 ## Como correr
 
@@ -24,7 +25,7 @@ Depois abra http://localhost:5173.
 | `npm test` | Testes Vitest do domínio (`src/domain/*.test.ts`) |
 | `npm run build` | Verificação de tipos e build de produção |
 
-O estado fica guardado em `localStorage` (chave `jornada-mockup-v1`). Use **⚙ Demo → Repor dados de demonstração** para recomeçar a partir dos dados de exemplo.
+O estado fica guardado em `localStorage` (chave `jornada-mockup-v3`; os filtros da pesquisa ficam em `sessionStorage`, por utilizador). Use **⚙ Demo → Repor dados de demonstração** para recomeçar a partir dos dados de exemplo.
 
 ## Utilizadores de demonstração
 

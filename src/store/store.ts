@@ -4,8 +4,10 @@ import { buildSeed } from '../domain/seed';
 import { advanceTo, hasDueEvents } from '../domain/engine';
 import type { AppState } from '../domain/types';
 
-// v2: zones gained a hunting calendar and the seed moved to a Thursday; older saved data is discarded.
+// v3: zones' hunting calendars follow the FENCAÇA calendar (v2: zones gained a calendar). Older saved data is discarded.
 const STORAGE_KEY = 'jornada-mockup-v3';
+/** Prefix of the hunter's saved search filters (sessionStorage, one key per user). */
+export const FILTERS_KEY_PREFIX = 'jornada-filtros';
 
 interface Store {
   s: AppState;
@@ -47,6 +49,10 @@ export const useStore = create<Store>()(
         const keepUser = get().s.currentUserId;
         const s = buildSeed();
         s.currentUserId = keepUser;
+        // Saved search filters belong to the demo session too: the next tester starts clean.
+        try {
+          for (const k of Object.keys(sessionStorage)) if (k.startsWith(FILTERS_KEY_PREFIX)) sessionStorage.removeItem(k);
+        } catch { /* storage unavailable */ }
         set({ s, toast: { text: 'Dados de demonstração repostos.', kind: 'ok' } });
       },
       notify: (text, kind = 'ok') => set({ toast: { text, kind } }),

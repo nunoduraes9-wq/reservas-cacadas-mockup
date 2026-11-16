@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SlidersHorizontal, X } from 'lucide-react';
-import { useS } from '../store/store';
+import { FILTERS_KEY_PREFIX, useS } from '../store/store';
 import * as E from '../domain/engine';
 import { priceBreakdown } from '../domain/pricing';
 import { eur, parseEur } from '../domain/money';
@@ -14,11 +14,18 @@ import { approxArea, speciesLabel } from '../ui/helpers';
 import { SpeciesGlyphs } from '../ui/SpeciesArt';
 import { PageHead } from './HunterApp';
 
-const KEY = 'jornada-filtros';
 const EMPTY = { species: '', region: '', from: '', to: '', modality: '', min: '', max: '' };
 
+/** Remounted per user, so each demo user starts from their own saved filters. */
 export function Search() {
+  const userId = useS().currentUserId;
+  return <SearchView key={userId ?? ''} />;
+}
+
+function SearchView() {
   const s = useS();
+  // Saved per user, so switching user in the demo menu starts with that user's own filters.
+  const KEY = `${FILTERS_KEY_PREFIX}:${s.currentUserId}`;
   const [f, setF] = useState<typeof EMPTY>(() => {
     try { return { ...EMPTY, ...JSON.parse(sessionStorage.getItem(KEY) ?? '{}') }; } catch { return EMPTY; }
   });
