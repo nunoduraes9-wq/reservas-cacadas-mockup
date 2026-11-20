@@ -5,7 +5,7 @@ import * as E from '../domain/engine';
 import { priceBreakdown } from '../domain/pricing';
 import { eur } from '../domain/money';
 import { fmtDate, fmtDateTime, weekday } from '../domain/time';
-import { Button, Card, Chip, Figure, JornadaChip, Meter, Tag, cap } from '../ui/ui';
+import { Button, Card, Chip, Figure, JornadaChip, Meter, OfflineHint, Tag, cap } from '../ui/ui';
 import { Topo } from '../ui/Topo';
 import { MapView } from '../ui/MapView';
 import { approxArea, speciesLabel } from '../ui/helpers';
@@ -22,7 +22,7 @@ export function ZoneMap({ zone, height = 200, extraMarker }: { zone: Zone; heigh
   if (exact) {
     return (
       <div>
-        <MapView height={height} shapes={{
+        <MapView height={height} icnf shapes={{
           polygons: [{ points: zone.perimeter, label: `Perímetro · processo ${zone.processCode}` }],
           markers: [{ at: [zone.meetingPoint.lat, zone.meetingPoint.lng], label: `Ponto de encontro: ${zone.meetingPoint.description}` }, ...(extraMarker ? [extraMarker] : [])],
         }} />
@@ -33,7 +33,7 @@ export function ZoneMap({ zone, height = 200, extraMarker }: { zone: Zone; heigh
   const a = approxArea(zone);
   return (
     <div>
-      <MapView height={height} shapes={{ circles: [{ center: a.center, radiusM: a.radiusM, label: 'Área aproximada' }] }} />
+      <MapView height={height} icnf shapes={{ circles: [{ center: a.center, radiusM: a.radiusM, label: 'Área aproximada' }] }} />
       <p className="text-xs text-stone-500 mt-1">Área aproximada ({zone.municipality}, {zone.region}). O perímetro exato e o ponto de encontro são mostrados só depois da reserva confirmada.</p>
     </div>
   );
@@ -42,6 +42,7 @@ export function ZoneMap({ zone, height = 200, extraMarker }: { zone: Zone; heigh
 export function ZonePage() {
   const { id } = useParams();
   const s = useS();
+  const me = useMe()!;
   const z = s.zones.find((x) => x.id === id);
   if (!z) return <PageHead title="Zona não encontrada" back="/c/pesquisa" />;
   const e = E.getEntity(s, z.entityId);
@@ -100,7 +101,7 @@ export function ZonePage() {
               <li key={j.id}>
                 <Link to={`/c/jornada/${j.id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:bg-mato-50">
                   <span className="flex items-center gap-2 min-w-0"><SpeciesGlyphs species={j.species} /><span>{fmtDate(j.date)} · {j.species.map(speciesLabel).join(', ')} · {j.modality}</span></span>
-                  <span className="font-medium">{eur(priceBreakdown(j.basePrice).hunterTotal)}</span>
+                  <span className="font-medium">{eur(priceBreakdown(E.jornadaPriceFor(s, me.id, j)).hunterTotal)}</span>
                 </Link>
               </li>
             ))}
@@ -120,8 +121,13 @@ export function JornadaPage() {
     return <PageHead title="Jornada indisponível" back="/c/pesquisa" />;
   const z = E.getZone(s, j.zoneId);
   const e = E.getEntity(s, z.entityId);
-  const pb = priceBreakdown(j.basePrice);
+  const myPrice = E.jornadaPriceFor(s, me.id, j);
+  const pb = priceBreakdown(myPrice);
   const adm = E.admissionCheck(s, me.id, j);
+  const groupPrices = [
+    ...(j.groupPrices?.residente !== undefined ? [`residentes em ${z.municipality}: ${eur(j.groupPrices.residente)}`] : []),
+    ...(j.groupPrices?.sócio !== undefined ? [`sócios: ${eur(j.groupPrices.sócio)}`] : []),
+  ];
   const st = E.jornadaStatus(s, j);
   const mine = E.activeBookingFor(s, me.id, j.id);
   const app = s.applications.find((a) => a.jornadaId === j.id && a.hunterId === me.id);
@@ -178,11 +184,20 @@ export function JornadaPage() {
         <Card title="Preço">
           <table className="w-full text-sm">
             <tbody>
-              <tr><td>Preço base</td><td className="text-right">{eur(pb.base)}</td></tr>
+              <tr><td>Jornada{myPrice < j.basePrice ? ' (o seu preço)' : ''}</td><td className="text-right">{eur(pb.base)}</td></tr>
               <tr><td>Plataforma (5%)</td><td className="text-right">{eur(pb.hunterFee)}</td></tr>
               <tr className="border-t border-stone-900/[0.08]"><td className="pt-3 font-medium">Total a pagar</td><td className="text-right pt-3"><Figure className="text-[24px] text-stone-900">{eur(pb.hunterTotal)}</Figure></td></tr>
             </tbody>
           </table>
+          {groupPrices.length > 0 && <p className="text-xs text-stone-500 mt-2">Preço definido pela entidade: público geral {eur(j.basePrice)}; {groupPrices.join('; ')}.</p>}
+          {(j.extras?.length ?? 0) > 0 && (
+            <div className="mt-3 pt-3 border-t border-stone-900/[0.06]">
+              <div className="text-xs text-stone-500 mb-1">Extras opcionais, escolhidos ao reservar</div>
+              <ul className="text-sm space-y-0.5">
+                {j.extras!.map((x) => <li key={x.id} className="flex justify-between gap-3"><span>{x.label}</span><span className="tabular-nums text-stone-700">+ {eur(x.price)}</span></li>)}
+              </ul>
+            </div>
+          )}
         </Card>
         <Card title="Critérios de admissão">
           <ul className="space-y-1 text-sm">
@@ -203,6 +218,8 @@ export function JornadaPage() {
             <Link to={`/c/reserva/${mine.id}`}><Button className="w-full">Ver a minha reserva ({mine.code})</Button></Link>
           ) : app && app.status !== 'expirada' ? (
             <Link to="/c/reservas?tab=candidaturas"><Button variant="secondary" className="w-full">Candidatura {app.status}{app.reservePosition ? ` · suplente n.º ${app.reservePosition}` : ''}</Button></Link>
+          ) : canBook && !adm.ok ? (
+            <Link to={`/c/perfil?doc=${adm.rows.find((r) => r.hard && !r.ok)?.docType ?? 'seguro'}`}><Button variant="secondary" className="w-full">Atualize a licença ou o seguro para reservar</Button></Link>
           ) : canBook ? (
             <Link to={`/c/jornada/${j.id}/admissao`}><Button className="w-full">{j.admissionMode === 'sorteio' ? 'Candidatar-me ao sorteio' : 'Reservar'}</Button></Link>
           ) : (
@@ -260,12 +277,13 @@ export function AdmissionPage() {
           </Card>
         )}
         {!adm.ok && <p className="text-sm text-red-800 font-medium" role="alert">Reserva bloqueada: atualize os documentos em falta ou expirados.</p>}
+        {!s.online && <OfflineHint what={lottery ? 'A candidatura' : 'A reserva'} />}
         {lottery ? (
-          <Button className="w-full" disabled={!adm.ok} onClick={() => {
+          <Button className="w-full" disabled={!adm.ok || !s.online} onClick={() => {
             if (act((d) => { E.applyToLottery(d, me.id, me.id, j.id); }, 'Candidatura submetida.')) nav('/c/reservas?tab=candidaturas');
           }}>Submeter candidatura</Button>
         ) : (
-          <Button className="w-full" disabled={!adm.ok} onClick={() => nav(`/c/jornada/${j.id}/pagamento`)}>Continuar para pagamento</Button>
+          <Button className="w-full" disabled={!adm.ok || !s.online} onClick={() => nav(`/c/jornada/${j.id}/pagamento`)}>Continuar</Button>
         )}
         <p className="text-xs text-stone-500">{cap(j.cancellationPolicyText)}</p>
       </div>

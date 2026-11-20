@@ -64,15 +64,15 @@ export function SpeciesGlyphs({ species, size = 16, className, max = 4 }: { spec
 }
 
 /**
- * The animals of a zone standing in a row along the bottom of a dark hero, over the contour map.
- * The first one is drawn larger: it is the species the zone or jornada is mostly about.
+ * The animals of a zone standing in a row over the contour map of a dark hero.
+ * All the same size: a bigger first animal made it look as if there was more of that species.
  */
-export function SpeciesFrieze({ species, className, max = 5 }: { species: string[]; className?: string; max?: number }) {
+export function SpeciesFrieze({ species, className, max = 5, size = 56 }: { species: string[]; className?: string; max?: number; size?: number }) {
   const shown = distinctArt(species).slice(0, max);
   return (
     <div aria-hidden className={cx('flex items-end gap-3 text-latao-200', className)}>
       {shown.map((sp, i) => (
-        <SpeciesIcon key={sp} species={sp} size={i === 0 ? 96 : 52} className={i === 0 ? 'opacity-95' : 'opacity-70'} />
+        <SpeciesIcon key={sp} species={sp} size={size} className={i === 0 ? 'opacity-90' : 'opacity-80'} />
       ))}
     </div>
   );

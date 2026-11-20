@@ -6,7 +6,7 @@ import { applyBp, eur, parseEur } from '../domain/money';
 import { PENALTY_BP, priceBreakdown } from '../domain/pricing';
 import { addDays, at, fmtDate, fmtDateTime, ymd } from '../domain/time';
 import { DEFAULT_LIMITS, MODALITIES, SEASON } from '../domain/seed';
-import { Button, Card, Chip, Field, Input, JornadaChip, Modal, Select, Table, Tabs, Textarea, cx } from '../ui/ui';
+import { Button, Card, Chip, Field, Input, JornadaChip, Modal, OfflineHint, Select, Table, Tabs, Textarea, cx } from '../ui/ui';
 import { speciesLabel } from '../ui/helpers';
 import { calendarProblems, defaultCalendar, fmtDays, fmtPeriod } from '../domain/species';
 import { H1, useScope } from './EntityApp';
@@ -123,10 +123,22 @@ export function JornadaForm() {
     limitsText: '', limits: [], status: 'rascunho',
   });
   const [priceText, setPriceText] = useState(((existing?.basePrice ?? 10000) / 100).toFixed(2).replace('.', ','));
+  const centsText = (v?: number) => (v === undefined ? '' : (v / 100).toFixed(2).replace('.', ','));
+  const [resText, setResText] = useState(centsText(existing?.groupPrices?.residente));
+  const [socText, setSocText] = useState(centsText(existing?.groupPrices?.sócio));
+  const [extras, setExtras] = useState<{ id: string; label: string; priceText: string }[]>(
+    (existing?.extras ?? []).map((x) => ({ id: x.id, label: x.label, priceText: centsText(x.price) })));
   if (!firstZone) return <p>Crie primeiro uma zona.</p>;
   const zone = allZones.find((z) => z.id === j.zoneId) ?? firstZone;
   const price = parseEur(priceText);
   const pb = isNaN(price) ? null : priceBreakdown(price);
+  const optPrice = (txt: string) => (txt.trim() ? parseEur(txt) : undefined);
+  const resPrice = optPrice(resText);
+  const socPrice = optPrice(socText);
+  const extrasParsed = extras.map((x) => ({ id: x.id, label: x.label, price: parseEur(x.priceText) }));
+  const pricesInvalid = isNaN(price) || Number.isNaN(resPrice) || Number.isNaN(socPrice) || extrasParsed.some((x) => isNaN(x.price));
+  const addExtra = (label = '') => setExtras([...extras, { id: `x-${Date.now().toString(36)}-${extras.length}`, label, priceText: '' }]);
+  const SUGGESTED_EXTRAS = ['Almoço no local', 'Cão de caça (aluguer)', 'Guia só para o caçador', 'Cartuchos', 'Transporte no terreno'];
   const can = E.entityCanPublish(s, zone);
   const calProblems = calendarProblems(zone.calendar, j.species, j.date, j.modality);
   const upd = <K extends keyof Jornada>(k: K, v: Jornada[K]) => setJ({ ...j, [k]: v });
@@ -139,7 +151,8 @@ export function JornadaForm() {
   };
   const save = (publish: boolean) => {
     let nid = '';
-    const data = { ...j, basePrice: price };
+    const groupPrices = { ...(resPrice !== undefined ? { residente: resPrice } : {}), ...(socPrice !== undefined ? { sócio: socPrice } : {}) };
+    const data: Jornada = { ...j, basePrice: price, groupPrices: Object.keys(groupPrices).length ? groupPrices : undefined, extras: extrasParsed.length ? extrasParsed : undefined };
     if (act((d) => { nid = E.saveJornada(d, me.id, data, publish).id; }, publish ? 'Jornada publicada.' : 'Jornada guardada.')) nav('/e/jornadas');
     void nid;
   };
@@ -166,11 +179,12 @@ export function JornadaForm() {
             <Field label="Início"><Input type="time" value={j.startTime} onChange={(e) => upd('startTime', e.target.value)} /></Field>
             <Field label="Fim"><Input type="time" value={j.endTime} onChange={(e) => upd('endTime', e.target.value)} /></Field>
             <Field label="Vagas"><Input type="number" min={1} value={j.slots} onChange={(e) => upd('slots', Number(e.target.value))} /></Field>
-            <Field label="Preço base (€)" error={isNaN(price) ? 'Valor inválido' : undefined}><Input inputMode="decimal" value={priceText} onChange={(e) => setPriceText(e.target.value)} /></Field>
+            <Field label="Preço por caçador (€)" hint="Público geral. Preços para residentes e sócios e extras mais abaixo." error={isNaN(price) ? 'Valor inválido' : undefined}><Input inputMode="decimal" value={priceText} onChange={(e) => setPriceText(e.target.value)} /></Field>
             <Field label="Modo de admissão"><Select value={j.admissionMode} onChange={(e) => upd('admissionMode', e.target.value as Jornada['admissionMode'])}><option value="imediata">Reserva imediata</option><option value="sorteio">Sorteio</option></Select></Field>
             <div>
               <div className="text-sm font-medium mb-1">Critérios de admissão</div>
-              {([['licença_válida', 'Licença válida'], ['seguro_válido', 'Seguro válido'], ['residente_município', `Residentes em ${zone.municipality} (prioritário)`], ['sócio_entidade', 'Sócios da entidade (prioritário)']] as const).map(([t, l]) => (
+              <label className="text-sm flex gap-1 text-stone-500"><input type="checkbox" checked disabled />Licença e seguro válidos (sempre obrigatórios)</label>
+              {([['residente_município', `Residentes em ${zone.municipality} (prioritário)`], ['sócio_entidade', 'Sócios da entidade (prioritário)']] as const).map(([t, l]) => (
                 <label key={t} className="text-sm flex gap-1"><input type="checkbox" checked={hasCrit(t)} onChange={() => toggleCrit(t)} />{l}</label>
               ))}
             </div>
@@ -180,6 +194,31 @@ export function JornadaForm() {
             </>}
             <Field label="Condições de cancelamento"><Textarea rows={3} value={j.cancellationPolicyText} onChange={(e) => upd('cancellationPolicyText', e.target.value)} /></Field>
             <Field label="Limites"><Textarea rows={3} value={j.limitsText} onChange={(e) => upd('limitsText', e.target.value)} /></Field>
+          </div>
+          <div className="mt-6 pt-5 border-t border-stone-900/[0.08]">
+            <h2 className="text-[15px] font-medium text-stone-900">Preços próprios e extras</h2>
+            <p className="text-xs text-stone-500 mt-0.5 mb-3">Deixe em branco para cobrar o mesmo a todos. Quem tem direito a mais de um preço paga o mais baixo.</p>
+            <div className="grid md:grid-cols-2 gap-3">
+              <Field label={`Residentes em ${zone.municipality} (€)`} error={Number.isNaN(resPrice) ? 'Valor inválido' : undefined}><Input inputMode="decimal" value={resText} onChange={(e) => setResText(e.target.value)} placeholder="Igual ao geral" /></Field>
+              <Field label="Sócios da entidade (€)" error={Number.isNaN(socPrice) ? 'Valor inválido' : undefined}><Input inputMode="decimal" value={socText} onChange={(e) => setSocText(e.target.value)} placeholder="Igual ao geral" /></Field>
+            </div>
+            <div className="text-sm font-medium mt-4 mb-1">Extras opcionais (por pessoa)</div>
+            <p className="text-xs text-stone-500 mb-2">O caçador escolhe-os ao reservar e paga-os com a jornada. Não há alojamento.</p>
+            <ul className="space-y-2">
+              {extras.map((x, i) => (
+                <li key={x.id} className="flex gap-2 items-start">
+                  <Input aria-label="Nome do extra" value={x.label} onChange={(e) => setExtras(extras.map((y, k) => (k === i ? { ...y, label: e.target.value } : y)))} placeholder="Ex.: almoço no local" />
+                  <Input aria-label="Preço do extra em euros" inputMode="decimal" className="!w-28" value={x.priceText} onChange={(e) => setExtras(extras.map((y, k) => (k === i ? { ...y, priceText: e.target.value } : y)))} placeholder="€" />
+                  <Button small variant="ghost" onClick={() => setExtras(extras.filter((_, k) => k !== i))} aria-label={`Remover ${x.label || 'extra'}`}>Remover</Button>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {SUGGESTED_EXTRAS.filter((l) => !extras.some((x) => x.label === l)).map((l) => (
+                <button key={l} type="button" onClick={() => addExtra(l)} className="h-8 px-3 rounded-full border border-stone-900/10 bg-white text-sm text-stone-700 hover:border-stone-900/25">+ {l}</button>
+              ))}
+              <button type="button" onClick={() => addExtra()} className="h-8 px-3 rounded-full border border-dashed border-stone-900/20 text-sm text-stone-600 hover:border-stone-900/40">+ Outro</button>
+            </div>
           </div>
         </Card>
         <div className="space-y-4">
@@ -191,6 +230,8 @@ export function JornadaForm() {
                 <tr><td>A entidade recebe</td><td className="text-right font-medium">{eur(pb.entityNet)}</td></tr>
                 <tr className="text-stone-500"><td>Plataforma (5% + 5%)</td><td className="text-right">{eur(pb.platformGross)}</td></tr>
                 <tr className="text-stone-500"><td>Por {j.slots} vagas, a entidade recebe</td><td className="text-right">{eur(pb.entityNet * (j.slots || 0))}</td></tr>
+                {resPrice !== undefined && !Number.isNaN(resPrice) && <tr className="text-stone-500"><td>Residente paga</td><td className="text-right">{eur(priceBreakdown(resPrice).hunterTotal)}</td></tr>}
+                {socPrice !== undefined && !Number.isNaN(socPrice) && <tr className="text-stone-500"><td>Sócio paga</td><td className="text-right">{eur(priceBreakdown(socPrice).hunterTotal)}</td></tr>}
               </tbody></table>
             ) : <p className="text-sm text-stone-500">Indique o preço base.</p>}
           </Card>
@@ -198,9 +239,10 @@ export function JornadaForm() {
             {!can.ok && <p className="text-sm text-amber-900 bg-amber-50 rounded p-2 mb-2" role="alert">Pendente de validação: {can.reason}</p>}
             <div className="flex flex-col gap-2">
               {calProblems.length > 0 && <p className="text-sm text-amber-900 bg-amber-50 rounded p-2" role="alert">A data escolhida não cumpre o calendário de caça da zona. {existing?.status === 'publicada' ? 'Escolha outra data para guardar.' : 'Pode guardar como rascunho, mas não publicar.'}</p>}
-              <Button disabled={!can.ok || isNaN(price) || calProblems.length > 0} onClick={() => save(true)}>Publicar</Button>
-              {(!existing || existing.status === 'rascunho') && <Button variant="secondary" disabled={isNaN(price)} onClick={() => save(false)}>Guardar rascunho</Button>}
-              {existing && existing.status === 'publicada' && <Button variant="secondary" disabled={calProblems.length > 0} onClick={() => save(false)}>Guardar alterações</Button>}
+              {!s.online && <OfflineHint what="Guardar e publicar" />}
+              <Button disabled={!can.ok || pricesInvalid || calProblems.length > 0 || !s.online} onClick={() => save(true)}>Publicar</Button>
+              {(!existing || existing.status === 'rascunho') && <Button variant="secondary" disabled={pricesInvalid || !s.online} onClick={() => save(false)}>Guardar rascunho</Button>}
+              {existing && existing.status === 'publicada' && <Button variant="secondary" disabled={calProblems.length > 0 || pricesInvalid || !s.online} onClick={() => save(false)}>Guardar alterações</Button>}
               <Link to="/e/jornadas"><Button variant="ghost" className="w-full">Voltar</Button></Link>
             </div>
           </Card>

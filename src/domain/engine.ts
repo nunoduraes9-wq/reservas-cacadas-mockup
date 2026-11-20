@@ -5,10 +5,10 @@ import { applyBp } from './money';
 import { PENALTY_BP, priceBreakdown } from './pricing';
 import { rng, runLottery } from './lottery';
 import { correctDeclaration, validateDeclaration, validateDeclarationInput, cleanEntries, DECLARATION_DEADLINE_HOURS } from './harvest';
-import { at, fmtDate, HOUR, ymd } from './time';
+import { addDays, at, fmtDate, HOUR, ymd } from './time';
 import { calendarProblems, defaultCalendar, isValidDayMonth, speciesLabel } from './species';
 import type {
-  AppState, Application, AuditEntry, Booking, Criterion, Doc, HarvestEntry, Jornada, LatLng, LedgerEntry,
+  AppState, Application, AuditEntry, Booking, Criterion, Doc, Extra, HarvestEntry, Jornada, LatLng, LedgerEntry,
   LedgerType, PaymentMethod, PriorityGroup, Zone, Complaint, ManagingEntity,
 } from './types';
 
@@ -45,6 +45,11 @@ function ledger(s: AppState, bookingId: string, type: LedgerType, amount: number
 
 function fail(msg: string): never {
   throw new Error(msg);
+}
+
+/** Ações que falam com o servidor. Sem rede só a declaração de abates fica guardada para enviar depois. */
+function requireOnline(s: AppState) {
+  if (!s.online) fail('Sem rede. Esta ação precisa de internet: tente outra vez quando tiver rede.');
 }
 
 // ───────────────────────── selectors ─────────────────────────
@@ -137,10 +142,14 @@ export interface AdmissionRow {
   docType?: Doc['type'];
 }
 
+/** Licença e seguro são sempre obrigatórios, mesmo que a jornada não os peça nos critérios. */
+const ALWAYS: Criterion[] = [{ type: 'licença_válida' }, { type: 'seguro_válido' }];
+
 export function admissionCheck(s: AppState, hunterId: string, j: Jornada): { rows: AdmissionRow[]; ok: boolean; group: PriorityGroup } {
   const p = profileOf(s, hunterId);
   const z = zoneOfJornada(s, j);
-  const rows: AdmissionRow[] = j.admissionCriteria.map((c) => {
+  const criteria = [...ALWAYS, ...j.admissionCriteria.filter((c) => !ALWAYS.some((a) => a.type === c.type))];
+  const rows: AdmissionRow[] = criteria.map((c) => {
     switch (c.type) {
       case 'licença_válida': {
         const ok = !!p && p.licenceValidUntil >= j.date;
@@ -166,6 +175,62 @@ export function admissionCheck(s: AppState, hunterId: string, j: Jornada): { row
     }
   });
   return { rows, ok: rows.every((r) => !r.hard || r.ok), group: priorityGroupFor(s, hunterId, j) };
+}
+
+// ───────────────────────── prices ─────────────────────────
+
+/** Preço da jornada para este caçador: o mais baixo a que tem direito (residente, sócio ou geral). */
+export function jornadaPriceFor(s: AppState, hunterId: string, j: Jornada): number {
+  const p = profileOf(s, hunterId);
+  const z = zoneOfJornada(s, j);
+  const prices = [j.basePrice];
+  if (p && j.groupPrices?.residente !== undefined && p.municipalityOfResidence === z.municipality) prices.push(j.groupPrices.residente);
+  if (p && j.groupPrices?.sócio !== undefined && p.associationMemberOf.includes(z.entityId)) prices.push(j.groupPrices.sócio);
+  return Math.min(...prices);
+}
+
+export function lowestPrice(j: Jornada): number {
+  return Math.min(j.basePrice, ...Object.values(j.groupPrices ?? {}).filter((v): v is number => v !== undefined));
+}
+
+function pickExtras(j: Jornada, ids: string[] = []): Extra[] {
+  return ids.map((id) => j.extras?.find((x) => x.id === id) ?? fail('Esse extra já não está disponível nesta jornada.'));
+}
+
+// ───────────────────────── friends ─────────────────────────
+
+export const normPhone = (tel: string) => tel.replace(/\D/g, '').replace(/^(00)?351(?=9\d{8}$)/, '');
+export const friendsOf = (s: AppState, userId: string) => (profileOf(s, userId)?.friends ?? []).filter((id) => getUser(s, id));
+
+/**
+ * Compara os números dos contactos do telemóvel com os dos caçadores registados e junta os que
+ * encontrar aos amigos. Os contactos que não usam a app não são guardados.
+ */
+export function syncContacts(s: AppState, actor: string, userId: string, contacts: { name: string; tel: string }[]) {
+  requireOnline(s);
+  const p = profileOf(s, userId) ?? fail('Perfil não encontrado.');
+  const friends = new Set(p.friends ?? []);
+  const added: string[] = [];
+  const already: string[] = [];
+  let notOnApp = 0;
+  const own = normPhone(getUser(s, userId)?.phone ?? '');
+  for (const c of contacts) {
+    const tel = normPhone(c.tel);
+    if (tel === own) continue; // o próprio número
+    const u = s.users.find((x) => x.role === 'hunter' && x.id !== userId && normPhone(x.phone) === tel);
+    if (!u) notOnApp += 1;
+    else if (friends.has(u.id)) already.push(u.id);
+    else { friends.add(u.id); added.push(u.id); }
+  }
+  p.friends = [...friends];
+  audit(s, actor, 'amigos.sincronizados', 'perfil', userId, undefined, { added: added.length, contacts: contacts.length });
+  return { added, already, notOnApp };
+}
+
+export function removeFriend(s: AppState, actor: string, userId: string, friendId: string) {
+  const p = profileOf(s, userId) ?? fail('Perfil não encontrado.');
+  p.friends = (p.friends ?? []).filter((x) => x !== friendId);
+  audit(s, actor, 'amigos.removido', 'perfil', userId, undefined, { friendId });
 }
 
 export function activeBookingFor(s: AppState, hunterId: string, jornadaId: string): Booking | undefined {
@@ -203,8 +268,12 @@ export function paymentOptions(s: AppState, j: Jornada) {
 }
 
 /** Immediate booking: creates a booking in pendente_pagamento with a payment request and a slot hold. */
-export function createBooking(s: AppState, actor: string, hunterId: string, jornadaId: string, method: PaymentMethod, phone?: string): Booking {
+export function createBooking(s: AppState, actor: string, hunterId: string, jornadaId: string, method: PaymentMethod, phone?: string,
+  opts: { extras?: string[]; groupId?: string } = {}): Booking {
+  requireOnline(s);
   const j = getJornada(s, jornadaId);
+  const forFriend = actor !== hunterId && getUser(s, actor)?.role === 'hunter';
+  if (forFriend && !friendsOf(s, actor).includes(hunterId)) fail('Só pode reservar para caçadores que estão nos seus amigos.');
   if (!isPubliclyVisible(s, j)) fail('Esta jornada não está disponível para reserva.');
   if (j.admissionMode !== 'imediata') fail('Esta jornada funciona por sorteio: candidate-se.');
   if (activeBookingFor(s, hunterId, jornadaId)) fail('Já tem uma reserva ativa nesta jornada.');
@@ -214,11 +283,15 @@ export function createBooking(s: AppState, actor: string, hunterId: string, jorn
   if (method === 'mbway' && !/^9\d{8}$/.test((phone ?? '').replace(/\s/g, ''))) fail('Indique um número de telemóvel válido (9 dígitos, começa por 9).');
   const hold = holdDeadline(method, s.now, jornadaStart(j));
   if (hold === null) fail(method === 'transferência' ? 'A transferência bancária já não está disponível para esta jornada (menos de 24 h para o início).' : 'A jornada já começou.');
-  const pb = priceBreakdown(j.basePrice);
+  const jornadaPrice = jornadaPriceFor(s, hunterId, j);
+  const extras = pickExtras(j, opts.extras);
+  const base = jornadaPrice + extras.reduce((n, x) => n + x.price, 0);
+  const pb = priceBreakdown(base);
   const b: Booking = {
     id: nextId(s, 'bk'), code: newBookingCode(s), jornadaId, hunterId,
-    basePrice: j.basePrice, hunterFee: pb.hunterFee, totalPaid: pb.hunterTotal,
-    status: 'pendente_pagamento', paymentMethod: method, holdExpiresAt: hold, createdAt: s.now,
+    basePrice: base, hunterFee: pb.hunterFee, totalPaid: pb.hunterTotal,
+    status: 'pendente_pagamento', paymentMethod: method, holdExpiresAt: hold, createdAt: s.now, jornadaPrice,
+    ...(extras.length ? { extras } : {}), ...(forFriend ? { bookedBy: actor } : {}), ...(opts.groupId ? { groupId: opts.groupId } : {}),
   };
   s.bookings.push(b);
   const p = newPayment(s, b, method, phone);
@@ -227,9 +300,37 @@ export function createBooking(s: AppState, actor: string, hunterId: string, jorn
   return b;
 }
 
+/**
+ * Reserva para várias pessoas de uma vez (o próprio e amigos). Verifica tudo antes de criar a
+ * primeira reserva, para não ficar meio grupo reservado.
+ */
+export function createGroupBooking(s: AppState, actor: string, jornadaId: string, people: { hunterId: string; extras?: string[] }[], method: PaymentMethod, phone?: string): Booking[] {
+  requireOnline(s);
+  const j = getJornada(s, jornadaId);
+  if (!people.length) fail('Escolha pelo menos um caçador.');
+  if (new Set(people.map((x) => x.hunterId)).size !== people.length) fail('O mesmo caçador está repetido.');
+  const free = freeSlots(s, j);
+  if (people.length > free) fail(`Só há ${free} ${free === 1 ? 'vaga livre' : 'vagas livres'} para ${people.length} caçadores.`);
+  for (const x of people) {
+    const name = userName(s, x.hunterId);
+    if (x.hunterId !== actor && !friendsOf(s, actor).includes(x.hunterId)) fail(`${name} não está nos seus amigos.`);
+    if (activeBookingFor(s, x.hunterId, j.id)) fail(`${name} já tem reserva nesta jornada.`);
+    const adm = admissionCheck(s, x.hunterId, j);
+    if (!adm.ok) fail(`${name} não pode ser inscrito: ${adm.rows.filter((r) => r.hard && !r.ok).map((r) => r.detail.toLowerCase()).join('; ')}.`);
+  }
+  const groupId = people.length > 1 ? nextId(s, 'gr') : undefined;
+  return people.map((x) => createBooking(s, actor, x.hunterId, j.id, method, phone, { extras: x.extras, groupId }));
+}
+
+/** Reservas pagas em conjunto com esta (ela própria incluída). */
+export const groupOf = (s: AppState, b: Booking) => (b.groupId ? s.bookings.filter((x) => x.groupId === b.groupId) : [b]);
+
 /** Start (or restart) payment for an existing pending booking, e.g. one offered by a lottery. */
 export function startPayment(s: AppState, actor: string, bookingId: string, method: PaymentMethod, phone?: string) {
+  requireOnline(s);
   const b = getBooking(s, bookingId);
+  const adm = admissionCheck(s, b.hunterId, getJornada(s, b.jornadaId));
+  if (!adm.ok) fail('Antes de pagar, atualize a licença ou o seguro: um deles não é válido na data da jornada.');
   if (b.status !== 'pendente_pagamento') fail('Esta reserva não está a aguardar pagamento.');
   const j = getJornada(s, b.jornadaId);
   if (method === 'mbway' && !/^9\d{8}$/.test((phone ?? '').replace(/\s/g, ''))) fail('Indique um número de telemóvel válido (9 dígitos, começa por 9).');
@@ -287,6 +388,7 @@ function matchResale(s: AppState, nb: Booking) {
 }
 
 export function cancelByHunter(s: AppState, actor: string, bookingId: string) {
+  requireOnline(s);
   const b = getBooking(s, bookingId);
   const j = getJornada(s, b.jornadaId);
   if (b.status === 'pendente_pagamento') {
@@ -310,6 +412,7 @@ export function cancelByHunter(s: AppState, actor: string, bookingId: string) {
 }
 
 export function cancelJornada(s: AppState, actor: string, jornadaId: string, reason = '') {
+  requireOnline(s);
   const j = getJornada(s, jornadaId);
   if (j.status === 'cancelada') fail('A jornada já está cancelada.');
   if (s.now >= jornadaEnd(j)) fail('Não é possível cancelar uma jornada concluída.');
@@ -348,6 +451,7 @@ export function cancelJornada(s: AppState, actor: string, jornadaId: string, rea
 // ───────────────────────── lottery ─────────────────────────
 
 export function applyToLottery(s: AppState, actor: string, hunterId: string, jornadaId: string): Application {
+  requireOnline(s);
   const j = getJornada(s, jornadaId);
   if (j.admissionMode !== 'sorteio') fail('Esta jornada não tem sorteio.');
   if (!isPubliclyVisible(s, j)) fail('Jornada indisponível.');
@@ -362,10 +466,11 @@ export function applyToLottery(s: AppState, actor: string, hunterId: string, jor
 }
 
 function offerBooking(s: AppState, j: Jornada, a: Application): Booking {
-  const pb = priceBreakdown(j.basePrice);
+  const price = jornadaPriceFor(s, a.hunterId, j);
+  const pb = priceBreakdown(price);
   const b: Booking = {
-    id: nextId(s, 'bk'), code: newBookingCode(s), jornadaId: j.id, hunterId: a.hunterId,
-    basePrice: j.basePrice, hunterFee: pb.hunterFee, totalPaid: pb.hunterTotal, status: 'pendente_pagamento',
+    id: nextId(s, 'bk'), code: newBookingCode(s), jornadaId: j.id, hunterId: a.hunterId, jornadaPrice: price,
+    basePrice: price, hunterFee: pb.hunterFee, totalPaid: pb.hunterTotal, status: 'pendente_pagamento',
     holdExpiresAt: lotteryHoldDeadline(s.now, jornadaStart(j)), createdAt: s.now, applicationId: a.id,
   };
   s.bookings.push(b);
@@ -375,6 +480,7 @@ function offerBooking(s: AppState, j: Jornada, a: Application): Booking {
 }
 
 export function runDraw(s: AppState, actor: string, jornadaId: string, seed: number) {
+  requireOnline(s);
   const j = getJornada(s, jornadaId);
   if (j.admissionMode !== 'sorteio') fail('Esta jornada não tem sorteio.');
   if (j.lotteryDrawnAt) fail('O sorteio já foi realizado.');
@@ -570,6 +676,7 @@ export function correctDecl(s: AppState, actor: string, declId: string, after: H
 // ───────────────────────── entity: zones and jornadas ─────────────────────────
 
 export function saveZone(s: AppState, actor: string, input: Zone) {
+  requireOnline(s);
   // One calendar entry per species of the zone, no orphans.
   const z: Zone = { ...input, calendar: input.species.map((sp) => input.calendar?.find((c) => c.species === sp) ?? defaultCalendar(sp)) };
   for (const c of z.calendar) {
@@ -591,9 +698,16 @@ export function saveZone(s: AppState, actor: string, input: Zone) {
 }
 
 export function saveJornada(s: AppState, actor: string, j: Jornada, publish: boolean): Jornada {
+  requireOnline(s);
   const z = getZone(s, j.zoneId);
   if (j.slots < 1) fail('Indique pelo menos 1 vaga.');
   if (!(j.basePrice > 0)) fail('Indique um preço base válido.');
+  for (const [g, v] of Object.entries(j.groupPrices ?? {})) if (v !== undefined && !(v > 0)) fail(`Indique um preço válido para ${g === 'residente' ? 'residentes' : 'sócios'}.`);
+  for (const x of j.extras ?? []) {
+    if (!x.label.trim()) fail('Dê um nome a cada extra.');
+    if (!(x.price >= 0)) fail(`Indique o preço de "${x.label}".`);
+  }
+  if (new Set((j.extras ?? []).map((x) => x.label.trim().toLowerCase())).size !== (j.extras ?? []).length) fail('Há dois extras com o mesmo nome.');
   if (!j.species.length) fail('Escolha pelo menos uma espécie.');
   if (j.startTime >= j.endTime) fail('A hora de fim tem de ser posterior à hora de início.');
   if (at(j.date, j.startTime) <= s.now) fail('A data/hora de início tem de ser futura.');
@@ -670,10 +784,11 @@ export function markRefundProcessed(s: AppState, actor: string, ledgerId: string
 }
 
 export function addComplaint(s: AppState, actor: string, c: Omit<Complaint, 'id' | 'status' | 'createdAt'>) {
+  requireOnline(s);
   if (!c.subject.trim() || !c.text.trim()) fail('Indique o assunto e a descrição.');
   const n: Complaint = { ...c, id: nextId(s, 'rc'), status: 'aberta', createdAt: s.now };
   s.complaints.push(n);
-  audit(s, actor, 'reclamação.aberta', 'reclamação', n.id, undefined, { subject: n.subject, bookingId: n.bookingId });
+  audit(s, actor, n.kind === 'sugestão' ? 'sugestão.enviada' : 'reclamação.aberta', 'reclamação', n.id, undefined, { subject: n.subject, bookingId: n.bookingId });
   return n;
 }
 
@@ -686,15 +801,63 @@ export function updateComplaint(s: AppState, actor: string, id: string, status: 
   audit(s, actor, 'reclamação.estado', 'reclamação', id, { status: before }, { status }, note);
 }
 
-export function uploadDocument(s: AppState, actor: string, ownerUserId: string, type: Doc['type'], fileName: string, validUntil: string) {
+const DOC_NAME: Record<Doc['type'], string> = { carta_caçador: 'uma carta de caçador', licença: 'uma licença de caça', seguro: 'um seguro', outro: 'outro documento' };
+const FILE_OK = /\.(pdf|jpe?g|png|heic)$/i;
+
+/** O que a leitura automática tira do documento. */
+export interface DocReading {
+  type: Doc['type'];
+  number: string;
+  holderName: string;
+  validUntil: string;
+}
+
+/**
+ * Leitura automática do documento (no produto real: OCR do PDF ou da fotografia). No mockup os
+ * valores saem do nome do ficheiro, para se poder testar cada caso:
+ * "expirado" no nome dá um documento caducado, "outra_pessoa" dá outro titular, e "seguro",
+ * "apolice", "licenca" ou "carta" no nome definem o tipo de documento.
+ */
+export function readDocument(s: AppState, ownerUserId: string, chosenType: Doc['type'], fileName: string): DocReading {
+  if (!FILE_OK.test(fileName.trim())) fail('Não foi possível ler este ficheiro. Use um PDF ou uma fotografia (JPG ou PNG).');
+  const f = fileName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const type: Doc['type'] = /seguro|apolice/.test(f) ? 'seguro' : /licen/.test(f) ? 'licença' : /carta/.test(f) ? 'carta_caçador' : chosenType;
+  const today = ymd(s.now);
+  const validUntil = /expirad|caducad|antig/.test(f) ? addDays(today, -3)
+    : type === 'carta_caçador' ? `${Number(today.slice(0, 4)) + 10}-12-31`
+    : addDays(`${Number(today.slice(0, 4)) + 1}${today.slice(4)}`, -1);
+  let h = 0;
+  for (const ch of ownerUserId + type) h = (h * 31 + ch.charCodeAt(0)) % 900000;
+  const prefix = { carta_caçador: 'CC', licença: 'LC', seguro: 'AP', outro: 'DOC' }[type];
+  return {
+    type, validUntil, number: `${prefix}-${100000 + h}`,
+    holderName: /outra|outro_nome|alheio/.test(f) ? 'Titular Diferente Exemplo' : userName(s, ownerUserId),
+  };
+}
+
+/** Verificação automática: o documento tem de ser do tipo pedido, do titular da conta e estar válido hoje. */
+export function verifyReading(s: AppState, ownerUserId: string, chosenType: Doc['type'], r: DocReading): string | undefined {
+  if (r.type !== chosenType) return `O ficheiro parece ser ${DOC_NAME[r.type]}, não ${DOC_NAME[chosenType]}.`;
+  if (r.holderName !== userName(s, ownerUserId)) return 'O nome no documento não é o do titular desta conta.';
+  if (r.validUntil < ymd(s.now)) return `O documento já expirou em ${fmtDate(r.validUntil)}.`;
+  return undefined;
+}
+
+/** Carrega um documento: lê-o, verifica-o e, se estiver bom, atualiza a validade da licença ou do seguro. */
+export function uploadDocument(s: AppState, actor: string, ownerUserId: string, type: Doc['type'], fileName: string) {
+  requireOnline(s);
   if (!fileName.trim()) fail('Escolha um ficheiro.');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(validUntil)) fail('Indique a data de validade.');
-  const d: Doc = { id: nextId(s, 'dcm'), ownerUserId, type, fileName: fileName.trim(), validUntil, uploadedAt: s.now };
+  const r = readDocument(s, ownerUserId, type, fileName);
+  const problem = verifyReading(s, ownerUserId, type, r);
+  const d: Doc = {
+    id: nextId(s, 'dcm'), ownerUserId, type, fileName: fileName.trim(), validUntil: r.validUntil, uploadedAt: s.now,
+    number: r.number, holderName: r.holderName, status: problem ? 'rejeitado' : 'verificado', ...(problem ? { rejectReason: problem } : {}),
+  };
   s.documents.push(d);
   const p = profileOf(s, ownerUserId);
-  if (p && type === 'seguro') p.insuranceValidUntil = validUntil;
-  if (p && type === 'licença') p.licenceValidUntil = validUntil;
-  audit(s, actor, 'documento.carregado', 'documento', d.id, undefined, { type, fileName: d.fileName, validUntil });
+  if (p && !problem && type === 'seguro') p.insuranceValidUntil = r.validUntil;
+  if (p && !problem && type === 'licença') { p.licenceValidUntil = r.validUntil; p.licenceNumber = r.number; }
+  audit(s, actor, problem ? 'documento.rejeitado' : 'documento.verificado', 'documento', d.id, undefined, { type, fileName: d.fileName, validUntil: r.validUntil }, problem);
   return d;
 }
 

@@ -7,7 +7,7 @@ import { eur } from '../domain/money';
 import { settle } from '../domain/pricing';
 import { declarationState } from '../domain/harvest';
 import { fmtDate, fmtDateTime } from '../domain/time';
-import { BookingChip, Button, Card, Chip, DeclChip, Empty, Field, Input, Modal, Tabs, Textarea, cap, cx } from '../ui/ui';
+import { BookingChip, Button, Card, Chip, DeclChip, Empty, Field, Input, Modal, OfflineHint, Tabs, Textarea, cap, cx } from '../ui/ui';
 import { speciesLabel } from '../ui/helpers';
 import { SpeciesGlyphs } from '../ui/SpeciesArt';
 import { DateTile } from '../ui/Topo';
@@ -21,7 +21,7 @@ export function MyBookings() {
   const me = useMe()!;
   const [params, setParams] = useSearchParams();
   const tab = (params.get('tab') as Tab) || 'proximas';
-  const mine = s.bookings.filter((b) => b.hunterId === me.id).sort((a, b) => E.jornadaStart(E.getJornada(s, a.jornadaId)) - E.jornadaStart(E.getJornada(s, b.jornadaId)));
+  const mine = s.bookings.filter((b) => b.hunterId === me.id || b.bookedBy === me.id).sort((a, b) => E.jornadaStart(E.getJornada(s, a.jornadaId)) - E.jornadaStart(E.getJornada(s, b.jornadaId)));
   const upcoming = mine.filter((b) => ['confirmada', 'presente', 'declarada'].includes(b.status) && E.jornadaEnd(E.getJornada(s, b.jornadaId)) + 48 * 3600_000 > s.now);
   const pending = mine.filter((b) => b.status === 'pendente_pagamento');
   const history = mine.filter((b) => !upcoming.includes(b) && !pending.includes(b)).reverse();
@@ -73,6 +73,7 @@ export function MyBookings() {
 
 function BookingRow({ b }: { b: Booking }) {
   const s = useS();
+  const me = useMe()!;
   const j = E.getJornada(s, b.jornadaId);
   const z = E.getZone(s, j.zoneId);
   return (
@@ -88,6 +89,8 @@ function BookingRow({ b }: { b: Booking }) {
           <BookingChip b={b} />
           <span className="font-mono text-xs text-stone-500">{b.code}</span>
         </div>
+        {b.hunterId !== me.id && <div className="text-xs text-stone-500 mt-1.5">Para {E.userName(s, b.hunterId)}</div>}
+        {b.bookedBy && b.hunterId === me.id && <div className="text-xs text-stone-500 mt-1.5">Reservada por {E.userName(s, b.bookedBy)}</div>}
       </div>
     </Link>
   );
@@ -102,7 +105,7 @@ export function BookingDetail() {
   const [complaintOpen, setComplaintOpen] = useState(false);
   const [subject, setSubject] = useState('');
   const [text, setText] = useState('');
-  const b = s.bookings.find((x) => x.id === id && x.hunterId === me.id);
+  const b = s.bookings.find((x) => x.id === id && (x.hunterId === me.id || x.bookedBy === me.id));
   if (!b) return <PageHead title="Reserva não encontrada" back="/c/reservas" />;
   const j = E.getJornada(s, b.jornadaId);
   const z = E.getZone(s, j.zoneId);
@@ -132,7 +135,7 @@ export function BookingDetail() {
   return (
     <div>
       <PageHead title={z.name} back="/c/reservas">
-        <div className="text-sm text-stone-500 mt-1">Reserva <span className="font-mono">{b.code}</span></div>
+        <div className="text-sm text-stone-500 mt-1">Reserva <span className="font-mono">{b.code}</span>{b.hunterId !== me.id ? ` · para ${E.userName(s, b.hunterId)}` : b.bookedBy ? ` · reservada por ${E.userName(s, b.bookedBy)}` : ''}</div>
       </PageHead>
       <div className="px-4 space-y-4 pb-6">
         <BookingChip b={b} />
@@ -182,6 +185,7 @@ export function BookingDetail() {
               <span>{eur(p.amount)} · {p.status}</span>
             </div>
           ))}
+          {b.extras?.length ? <p className="text-xs text-stone-600 mt-2">Inclui jornada ({eur(b.jornadaPrice ?? b.basePrice)}) e {b.extras.map((x) => `${x.label.toLowerCase()} (${eur(x.price)})`).join(', ')}.</p> : null}
           {totals.refunds > 0 && <p className="text-sm mt-2 text-mato-800 font-medium">Reembolso: {eur(totals.refunds)}</p>}
           {b.resaleStatus === 'aguarda_revenda' && <p className="text-xs mt-2 text-amber-800">A sua vaga está em revenda. Se for revendida até ao início da jornada, recebe {eur(resold.hunterRefund)}; caso contrário, não há reembolso.</p>}
           {b.resaleStatus === 'não_revendida' && <p className="text-xs mt-2 text-stone-600">A vaga não foi revendida até ao início da jornada: sem reembolso.</p>}
@@ -189,8 +193,9 @@ export function BookingDetail() {
         <div className="space-y-2">
           {b.status === 'pendente_pagamento' && <Link to={`/c/reserva/${b.id}/pagamento`}><Button className="w-full">Pagar agora</Button></Link>}
           {canDecl && <Link to={`/c/terreno/${b.id}`}><Button className="w-full">Registar resultado</Button></Link>}
-          {canCancel && <Button variant="danger" className="w-full" onClick={() => setCancelOpen(true)}>Cancelar reserva</Button>}
-          <Button variant="secondary" className="w-full" onClick={() => setComplaintOpen(true)}>Abrir reclamação</Button>
+          {!s.online && (canCancel || b.status === 'pendente_pagamento') && <OfflineHint what="Cancelar ou pagar" />}
+          {canCancel && <Button variant="danger" className="w-full" disabled={!s.online} onClick={() => setCancelOpen(true)}>Cancelar reserva</Button>}
+          <Button variant="secondary" className="w-full" disabled={!s.online} onClick={() => setComplaintOpen(true)}>Abrir reclamação</Button>
         </div>
       </div>
 
@@ -206,7 +211,7 @@ export function BookingDetail() {
       <Modal open={complaintOpen} title="Abrir reclamação" onClose={() => setComplaintOpen(false)} footer={<>
         <Button variant="secondary" onClick={() => setComplaintOpen(false)}>Cancelar</Button>
         <Button onClick={() => {
-          if (act((d) => { E.addComplaint(d, me.id, { bookingId: b.id, fromUserId: me.id, subject, text }); }, 'Reclamação enviada à administração.')) { setComplaintOpen(false); setSubject(''); setText(''); }
+          if (act((d) => { E.addComplaint(d, me.id, { kind: 'reclamação', bookingId: b.id, fromUserId: me.id, subject, text }); }, 'Reclamação enviada à administração.')) { setComplaintOpen(false); setSubject(''); setText(''); }
         }}>Enviar</Button>
       </>}>
         <Field label="Assunto"><Input value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>

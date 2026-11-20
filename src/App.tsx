@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Banner, Toast, Chip, Mark } from './ui/ui';
 import { Topo } from './ui/Topo';
-import { ClockRunner, DemoMenu, homeFor } from './ui/DemoMenu';
+import { ClockRunner, DemoMenu, NetworkWatcher, homeFor } from './ui/DemoMenu';
 import { useAct, useS } from './store/store';
 import { profileOf } from './domain/engine';
 import { HunterRoutes } from './hunter/HunterApp';
@@ -85,6 +85,7 @@ export default function App() {
     <>
       <Banner />
       <ClockRunner />
+      <NetworkWatcher />
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/c/*" element={<RequireRole role="hunter"><HunterRoutes /></RequireRole>} />

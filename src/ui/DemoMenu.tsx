@@ -22,6 +22,20 @@ export function ClockRunner() {
   return null;
 }
 
+/** Follows the device's real connection too: losing the network on the phone switches the app to "Sem rede". */
+export function NetworkWatcher() {
+  const act = useAct();
+  useEffect(() => {
+    const on = () => act((d) => E.setOnline(d, true), 'Voltou a ter rede.');
+    const off = () => act((d) => E.setOnline(d, false));
+    if (!navigator.onLine) off();
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, [act]);
+  return null;
+}
+
 let listeners: ((v: boolean) => void)[] = [];
 export function useClockRunning(): [boolean, (v: boolean) => void] {
   const [v, setV] = useState(clockState.running);

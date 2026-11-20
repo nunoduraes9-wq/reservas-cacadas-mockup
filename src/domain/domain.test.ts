@@ -421,3 +421,92 @@ describe('calendário de caça por zona e espécie', () => {
     expect(calendarProblems(lebre, ['lebre'], '2027-03-07', 'cetraria')[0]).toMatch(/fora do período/);
   });
 });
+
+describe('documentos lidos e verificados automaticamente', () => {
+  it('lê a validade do próprio documento e atualiza o seguro', () => {
+    const s = fresh();
+    const d = E.uploadDocument(s, 'u-eduardo', 'u-eduardo', 'seguro', 'apolice_2027.pdf');
+    expect(d.status).toBe('verificado');
+    expect(d.validUntil).toBe('2027-11-18');
+    expect(E.profileOf(s, 'u-eduardo')!.insuranceValidUntil).toBe('2027-11-18');
+    const j = s.jornadas.find((x) => x.id === 'j02')!;
+    expect(E.admissionCheck(s, 'u-eduardo', j).ok).toBe(true);
+  });
+  it('rejeita documentos caducados, de outra pessoa, do tipo errado ou ilegíveis', () => {
+    const s = fresh();
+    expect(E.uploadDocument(s, 'u-eduardo', 'u-eduardo', 'seguro', 'seguro_expirado.pdf').rejectReason).toMatch(/expirou/);
+    expect(E.uploadDocument(s, 'u-eduardo', 'u-eduardo', 'seguro', 'seguro_outra_pessoa.jpg').rejectReason).toMatch(/titular/);
+    expect(E.uploadDocument(s, 'u-eduardo', 'u-eduardo', 'seguro', 'licenca.pdf').rejectReason).toMatch(/licença de caça, não um seguro/);
+    expect(() => E.uploadDocument(s, 'u-eduardo', 'u-eduardo', 'seguro', 'seguro.docx')).toThrow(/PDF/);
+    expect(E.profileOf(s, 'u-eduardo')!.insuranceValidUntil).toBe('2026-11-10');
+  });
+  it('licença e seguro contam sempre, mesmo sem estarem nos critérios da jornada', () => {
+    const s = fresh();
+    const j = s.jornadas.find((x) => x.id === 'j02')!;
+    j.admissionCriteria = [];
+    expect(E.admissionCheck(s, 'u-eduardo', j).ok).toBe(false);
+    expect(() => E.createBooking(s, 'u-eduardo', 'u-eduardo', 'j02', 'mbway', '912345678')).toThrow(/critérios/);
+  });
+});
+
+describe('sem rede', () => {
+  it('não deixa reservar, cancelar, publicar nem carregar documentos; a declaração fica guardada', () => {
+    const s = fresh();
+    E.setOnline(s, false);
+    expect(() => E.createBooking(s, 'u-ana', 'u-ana', 'j02', 'mbway', '912345678')).toThrow(/Sem rede/);
+    const conf = s.bookings.find((b) => b.hunterId === 'u-bruno' && b.status === 'confirmada')!;
+    expect(() => E.cancelByHunter(s, 'u-bruno', conf.id)).toThrow(/Sem rede/);
+    expect(() => E.uploadDocument(s, 'u-ana', 'u-ana', 'seguro', 'seguro.pdf')).toThrow(/Sem rede/);
+    expect(() => E.publishJornada(s, 'u-marta', 'j18')).toThrow(/Sem rede/);
+  });
+});
+
+describe('preços definidos pela entidade', () => {
+  it('residentes pagam o preço próprio; os extras somam ao preço base', () => {
+    const s = fresh();
+    const j = s.jornadas.find((x) => x.id === 'j12')!;
+    expect(E.jornadaPriceFor(s, 'u-carla', j)).toBe(euros(30));
+    expect(E.jornadaPriceFor(s, 'u-ana', j)).toBe(euros(50));
+    expect(E.lowestPrice(j)).toBe(euros(30));
+    const b = E.createBooking(s, 'u-carla', 'u-carla', 'j12', 'mbway', '912345678', { extras: ['x-almoco'] });
+    expect(b.jornadaPrice).toBe(euros(30));
+    expect(b.basePrice).toBe(euros(42));
+    expect(eur(b.totalPaid)).toBe('44,10 €');
+  });
+  it('não aceita extras sem nome ou preços de grupo inválidos', () => {
+    const s = fresh();
+    const base = { ...s.jornadas.find((x) => x.id === 'j02')!, id: 'nova', status: 'rascunho' as const };
+    expect(() => E.saveJornada(s, 'u-marta', { ...base, extras: [{ id: 'a', label: ' ', price: 100 }] }, false)).toThrow(/nome/);
+    expect(() => E.saveJornada(s, 'u-marta', { ...base, groupPrices: { residente: 0 } }, false)).toThrow(/residentes/);
+  });
+});
+
+describe('amigos e reservas para várias pessoas', () => {
+  it('encontra amigos pelos números dos contactos, sem guardar os outros', () => {
+    const s = fresh();
+    const r = E.syncContacts(s, 'u-bruno', 'u-bruno', [
+      { name: 'Ana', tel: '+351 912 000 001' }, { name: 'Eu', tel: '912000002' }, { name: 'Eduardo', tel: '912 000 005' }, { name: 'Tio', tel: '936111222' },
+    ]);
+    expect(r.added).toEqual(['u-ana', 'u-eduardo']);
+    expect(r.notOnApp).toBe(1);
+    expect(E.friendsOf(s, 'u-bruno')).toEqual(['u-ana', 'u-eduardo']);
+  });
+  it('reserva o próprio e um amigo de uma vez, cada um com o seu código e os seus extras', () => {
+    const s = fresh();
+    E.syncContacts(s, 'u-bruno', 'u-bruno', [{ name: 'Ana', tel: '912000001' }, { name: 'Eduardo', tel: '912000005' }]);
+    const bs = E.createGroupBooking(s, 'u-bruno', 'j02', [{ hunterId: 'u-bruno' }, { hunterId: 'u-ana', extras: ['x-almoco'] }], 'mbway', '912000002');
+    expect(bs).toHaveLength(2);
+    expect(bs[1].bookedBy).toBe('u-bruno');
+    expect(bs[0].groupId).toBe(bs[1].groupId);
+    expect(eur(bs[1].totalPaid)).toBe('117,60 €');
+    expect(E.groupOf(s, bs[0])).toHaveLength(2);
+  });
+  it('não reserva nada se um dos amigos não tiver os documentos em dia', () => {
+    const s = fresh();
+    E.syncContacts(s, 'u-bruno', 'u-bruno', [{ name: 'Eduardo', tel: '912000005' }]);
+    const before = s.bookings.length;
+    expect(() => E.createGroupBooking(s, 'u-bruno', 'j02', [{ hunterId: 'u-bruno' }, { hunterId: 'u-eduardo' }], 'mbway', '912000002')).toThrow(/Eduardo.*seguro expirado/);
+    expect(s.bookings.length).toBe(before);
+    expect(() => E.createBooking(s, 'u-bruno', 'u-carla', 'j02', 'mbway', '912000002')).toThrow(/amigos/);
+  });
+});

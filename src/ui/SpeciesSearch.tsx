@@ -8,8 +8,8 @@ import { SpeciesIcon } from './SpeciesArt';
  * Search bar over every game species (accent-insensitive; "tordo", "pato" or "caça maior" find their groups).
  * Accessible combobox: arrows move, Enter picks, Escape closes.
  */
-export function SpeciesSearch({ onPick, exclude = [], placeholder = 'Procurar espécie cinegética', label = 'Procurar espécie', className }: {
-  onPick: (id: string) => void; exclude?: string[]; placeholder?: string; label?: string; className?: string;
+export function SpeciesSearch({ onPick, exclude = [], placeholder = 'Procurar espécie cinegética', label = 'Procurar espécie', className, icons = true }: {
+  onPick: (id: string) => void; exclude?: string[]; placeholder?: string; label?: string; className?: string; icons?: boolean;
 }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
@@ -52,7 +52,7 @@ export function SpeciesSearch({ onPick, exclude = [], placeholder = 'Procurar es
             <li key={sp.id} id={`${listId}-${sp.id}`} role="option" aria-selected={i === hi}
               onMouseDown={(e) => { e.preventDefault(); pick(sp.id); }} onMouseEnter={() => setHi(i)}
               className={cx('flex items-center justify-between gap-3 px-3 py-2 cursor-pointer text-[15px]', i === hi ? 'bg-mato-50 text-stone-900' : 'text-stone-800')}>
-              <span className="flex items-center gap-2.5"><SpeciesIcon species={sp.id} size={20} className="text-latao-600" />{sp.label}</span>
+              <span className="flex items-center gap-2.5">{icons && <SpeciesIcon species={sp.id} size={20} className="text-latao-600" />}{sp.label}</span>
               <span className="text-xs text-stone-500 whitespace-nowrap">{sp.group} · {sp.kind}</span>
             </li>
           ))}

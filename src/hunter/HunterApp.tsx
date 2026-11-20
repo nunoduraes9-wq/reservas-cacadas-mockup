@@ -9,6 +9,7 @@ import { NewPaymentPage, BookingPaymentPage, ConfirmedPage } from './Payment';
 import { MyBookings, BookingDetail } from './Bookings';
 import { FieldDay } from './Field';
 import { Profile } from './Profile';
+import { FeedbackPanel } from '../ui/Feedback';
 
 function HunterShell({ children }: { children: ReactNode }) {
   const me = useMe();
@@ -71,6 +72,7 @@ export function HunterRoutes() {
         <Route path="terreno" element={<FieldDay />} />
         <Route path="terreno/:id" element={<FieldDay />} />
         <Route path="perfil" element={<Profile />} />
+        <Route path="ajuda" element={<><PageHead title="Reclamações e sugestões" back="/c/perfil" /><div className="px-4 pb-6"><FeedbackPanel /></div></>} />
         <Route path="*" element={<Navigate to="/c/pesquisa" replace />} />
       </Routes>
     </HunterShell>

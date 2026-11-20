@@ -278,3 +278,13 @@ export function Meter({ value, max, className }: { value: number; max: number; c
 }
 
 export const cap =(s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Shown next to an action that needs the network while the app is offline. */
+export function OfflineHint({ what = 'Esta ação' }: { what?: string }) {
+  return (
+    <p className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+      <span aria-hidden className="h-1.5 w-1.5 flex-none rounded-full bg-amber-600" />
+      Sem rede: {what.charAt(0).toLowerCase() + what.slice(1)} fica disponível quando voltar a ter rede.
+    </p>
+  );
+}

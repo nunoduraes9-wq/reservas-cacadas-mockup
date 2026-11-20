@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { create } from 'zustand';
 import { useMe, useS } from '../store/store';
 import * as E from '../domain/engine';
-import { BarChart3, CalendarDays, Crosshair, History as HistoryIcon, LayoutDashboard, Map as MapIcon, Repeat, Users, Wallet } from 'lucide-react';
+import { BarChart3, CalendarDays, Crosshair, History as HistoryIcon, LayoutDashboard, Map as MapIcon, MessageSquare, Repeat, Users, Wallet } from 'lucide-react';
+import { FeedbackPanel } from '../ui/Feedback';
 import { cx, Select, SideNav, Wordmark } from '../ui/ui';
 import { fmtDateTime } from '../domain/time';
 import { Dashboard, ZonesPage, ZoneEditor } from './DashboardZones';
@@ -30,7 +31,7 @@ export function useScope() {
 
 const NAV = [
   ['painel', 'Painel', LayoutDashboard], ['zonas', 'Zonas', MapIcon], ['jornadas', 'Jornadas', CalendarDays], ['inscritos', 'Inscritos', Users], ['terreno', 'Terreno', Crosshair],
-  ['revenda', 'Revenda', Repeat], ['financeiro', 'Financeiro', Wallet], ['relatorios', 'Relatórios', BarChart3], ['historico', 'Histórico', HistoryIcon],
+  ['revenda', 'Revenda', Repeat], ['financeiro', 'Financeiro', Wallet], ['relatorios', 'Relatórios', BarChart3], ['historico', 'Histórico', HistoryIcon], ['sugestoes', 'Sugestões', MessageSquare],
 ] as const;
 
 function Shell({ children }: { children: ReactNode }) {
@@ -91,6 +92,7 @@ export function EntityRoutes() {
         <Route path="financeiro" element={<Finance />} />
         <Route path="relatorios" element={<Reports />} />
         <Route path="historico" element={<History />} />
+        <Route path="sugestoes" element={<><H1>Reclamações e sugestões</H1><div className="max-w-xl"><FeedbackPanel /></div></>} />
         <Route path="*" element={<Navigate to="/e/painel" replace />} />
       </Routes>
     </Shell>

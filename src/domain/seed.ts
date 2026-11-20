@@ -22,6 +22,19 @@ export const DEFAULT_LIMITS: SpeciesLimit[] = [
 
 export const DEMO_IBAN = 'PT50 0000 0000 0000 0000 0000 0 (fictício)';
 
+/** Contactos de um telemóvel de exemplo, usados quando o browser não deixa ler a agenda (no PC, por exemplo). */
+export const DEMO_CONTACTS = [
+  { name: 'Ana Lopes', tel: '912 000 001' },
+  { name: 'Bruno (caça)', tel: '+351 912 000 002' },
+  { name: 'Carla do Vale', tel: '912000003' },
+  { name: 'Diogo Costa', tel: '912 000 004' },
+  { name: 'Eduardo Rocha', tel: '912 000 005' },
+  { name: 'Tio Zé', tel: '936 111 222' },
+  { name: 'Talho da Vila', tel: '961 000 000' },
+];
+
+const ALMOCO = (id: string, price: number, label = 'Almoço no local') => ({ id, label, price: euros(price) });
+
 const hunters: [string, string, string, string, string[], string?][] = [
   // id, name, municipality, insuranceValidUntil, memberOf, licenceValidUntil
   ['u-ana', 'Ana Lopes Exemplo', 'Lisboa Fictícia', '2027-06-30', []],
@@ -135,21 +148,21 @@ export function buildSeed(): AppState {
   });
   s.jornadas = [
     J('j01', 'z-ribeira', 0, ['perdiz-vermelha', 'coelho-bravo'], 'caça de salto', 8, 60, { startTime: '08:00', endTime: '14:00' }),
-    J('j02', 'z-vale', 7, ['perdiz-vermelha'], 'caça de salto', 10, 100),
+    J('j02', 'z-vale', 7, ['perdiz-vermelha'], 'caça de salto', 10, 100, { extras: [ALMOCO('x-almoco', 12), { id: 'x-cao', label: 'Cão de parar (aluguer)', price: euros(25) }] }),
     J('j03', 'z-ribeira', 10, ['coelho-bravo'], 'caça de salto', 6, 100),
     J('j04', 'z-vale', 12, ['lebre'], 'caça de salto', 6, 100),
-    J('j05', 'z-monte', 3, ['perdiz-vermelha', 'lebre'], 'caça de salto', 8, 120),
+    J('j05', 'z-monte', 3, ['perdiz-vermelha', 'lebre'], 'caça de salto', 8, 120, { extras: [ALMOCO('x-almoco', 20, 'Almoço no campo'), { id: 'x-guia', label: 'Guia só para si', price: euros(35) }] }),
     J('j06', 'z-vale', 3, ['perdiz-vermelha'], 'caça de salto', 8, 80, {
       admissionMode: 'sorteio', admissionCriteria: [...STD_CRITERIA, { type: 'residente_município', municipality: 'Vale Fictício' }],
       applicationDeadline: at(d(-1), '23:59'), lotteryAt: at(d(0), '07:00') }),
     J('j07', 'z-monte', 20, ['veado'], 'aproximação', 4, 450, {
       admissionMode: 'sorteio', admissionCriteria: [...STD_CRITERIA, { type: 'sócio_entidade' }],
       applicationDeadline: at(d(10), '23:59'), lotteryAt: at(d(11), '10:00'), startTime: '06:30', endTime: '12:00' }),
-    J('j08', 'z-serrainv', 9, ['javali', 'veado'], 'montaria', 20, 250),
+    J('j08', 'z-serrainv', 9, ['javali', 'veado'], 'montaria', 20, 250, { extras: [ALMOCO('x-almoco', 25, 'Almoço de montaria')] }),
     J('j09', 'z-serrainv', 15, ['galinhola'], 'caça de salto', 4, 90),
-    J('j10', 'z-monte', 18, ['perdiz-vermelha'], 'batida', 12, 300),
+    J('j10', 'z-monte', 18, ['perdiz-vermelha'], 'batida', 12, 300, { groupPrices: { sócio: euros(250) }, extras: [ALMOCO('x-almoco', 20, 'Almoço no campo')] }),
     J('j11', 'z-ribeira', 24, ['pombo-torcaz'], 'espera', 10, 40, { startTime: '15:00', endTime: '19:00' }),
-    J('j12', 'z-vale', 28, ['coelho-bravo'], 'caça de salto', 8, 50),
+    J('j12', 'z-vale', 28, ['coelho-bravo'], 'caça de salto', 8, 50, { groupPrices: { residente: euros(30) }, extras: [ALMOCO('x-almoco', 12)] }),
     J('j13', 'z-serrainv', 35, ['veado'], 'aproximação', 2, 400, { startTime: '06:30', endTime: '11:00' }),
     J('j14', 'z-ribeira', 42, ['tordo-comum', 'tordo-zornal'], 'espera', 10, 45, { startTime: '14:00', endTime: '18:00' }),
     J('j15', 'z-monte', 50, ['javali'], 'espera', 6, 150, { startTime: '18:00', endTime: '23:00' }),
@@ -244,9 +257,13 @@ export function buildSeed(): AppState {
   for (const a of s.audit) if (a.targetId === bt.id && a.after && (a.after as { code?: string }).code === oldCode) (a.after as { code: string }).code = 'JR-7K3Q9';
   for (const a of s.audit) if (a.after && (a.after as { reference?: string }).reference === `${oldCode}-T`) (a.after as { reference: string }).reference = 'JR-7K3Q9-T';
 
+  s.complaints.push({
+    id: 'rc-2', kind: 'sugestão', fromUserId: 'u-helena', subject: 'Avisar quando abrir uma jornada',
+    text: 'Seria útil receber um aviso quando a minha zona publica jornadas de tordo.', status: 'aberta', createdAt: at(d(-5), '21:10'),
+  });
   // Complaint
   s.complaints.push({
-    id: 'rc-1', bookingId: b16[1].id, fromUserId: 'u-bruno', subject: 'Correção da declaração de abates',
+    id: 'rc-1', kind: 'reclamação', bookingId: b16[1].id, fromUserId: 'u-bruno', subject: 'Correção da declaração de abates',
     text: 'A entidade corrigiu a minha declaração de 3 para 2 perdizes. Gostaria de perceber o critério usado.', status: 'aberta', createdAt: at(d(-12), '18:00'),
   });
 

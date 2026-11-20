@@ -4,8 +4,8 @@ import { buildSeed } from '../domain/seed';
 import { advanceTo, hasDueEvents } from '../domain/engine';
 import type { AppState } from '../domain/types';
 
-// v3: zones' hunting calendars follow the FENCAÇA calendar (v2: zones gained a calendar). Older saved data is discarded.
-const STORAGE_KEY = 'jornada-mockup-v3';
+// v4: extras, prices per group, friends and documents read automatically (v3: FENCAÇA calendar). Older saved data is discarded.
+const STORAGE_KEY = 'jornada-mockup-v4';
 /** Prefix of the hunter's saved search filters (sessionStorage, one key per user). */
 export const FILTERS_KEY_PREFIX = 'jornada-filtros';
 
@@ -64,6 +64,7 @@ export const useStore = create<Store>()(
 export const useS = () => useStore((st) => st.s);
 export const useAct = () => useStore((st) => st.act);
 export const useNow = () => useStore((st) => st.s.now);
+export const useOnline = () => useStore((st) => st.s.online);
 export const useMe = () => {
   const s = useS();
   return s.users.find((u) => u.id === s.currentUserId) ?? null;

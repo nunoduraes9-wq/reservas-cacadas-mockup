@@ -20,6 +20,7 @@ export interface HunterProfile {
   insuranceValidUntil: string; // YYYY-MM-DD
   municipalityOfResidence: string;
   associationMemberOf: string[]; // entityIds
+  friends?: string[]; // userIds de outros caçadores, vindos dos contactos do telemóvel
 }
 
 export type DocumentType = 'carta_caçador' | 'licença' | 'seguro' | 'outro';
@@ -29,8 +30,12 @@ export interface Doc {
   ownerUserId: string;
   type: DocumentType;
   fileName: string;
-  validUntil: string; // YYYY-MM-DD
+  validUntil: string; // YYYY-MM-DD, lida do próprio documento
   uploadedAt: number;
+  status?: 'verificado' | 'rejeitado'; // sem estado = documento antigo, conta como verificado
+  number?: string;
+  holderName?: string;
+  rejectReason?: string;
 }
 
 export type ZoneType = 'municipal' | 'turística';
@@ -86,6 +91,12 @@ export interface SpeciesLimit {
   max: number;
 }
 
+export interface Extra {
+  id: string;
+  label: string;
+  price: number; // cents, por caçador
+}
+
 export type JornadaBaseStatus = 'rascunho' | 'publicada' | 'cancelada';
 
 export interface Jornada {
@@ -104,7 +115,9 @@ export interface Jornada {
   lotteryAt?: number;
   lotteryDrawnAt?: number;
   lotterySeed?: number;
-  basePrice: number; // cents
+  basePrice: number; // cents, preço para o público geral
+  groupPrices?: { residente?: number; sócio?: number }; // preço próprio para residentes / sócios
+  extras?: Extra[];
   cancellationPolicyText: string;
   limitsText: string;
   limits: SpeciesLimit[];
@@ -160,6 +173,10 @@ export interface Booking {
   resaleStatus?: ResaleStatus;
   resoldToBookingId?: string;
   applicationId?: string;
+  jornadaPrice?: number; // preço da jornada sem extras (basePrice = jornadaPrice + extras)
+  extras?: Extra[];
+  bookedBy?: string; // quem fez a reserva, quando foi feita por um amigo
+  groupId?: string; // reservas feitas em conjunto e pagas de uma vez
 }
 
 export interface Payment {
@@ -226,7 +243,8 @@ export interface LedgerEntry {
 
 export interface Complaint {
   id: string;
-  bookingId?: string;
+  kind?: 'reclamação' | 'sugestão';
+  bookingId?: string; // sem reserva = sobre a aplicação
   fromUserId: string;
   subject: string;
   text: string;

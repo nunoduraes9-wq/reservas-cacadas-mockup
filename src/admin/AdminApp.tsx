@@ -8,6 +8,7 @@ import { BOOKING_STATUS_LABEL } from '../domain/engine';
 import { BarChart3, Building2, CreditCard, LayoutDashboard, MessageSquare, Percent, ScrollText } from 'lucide-react';
 import { BookingChip, Button, Card, Chip, Field, Input, Modal, Select, SideNav, Stat, Table, Textarea, Wordmark, cx, cap } from '../ui/ui';
 import { MapView } from '../ui/MapView';
+import { IcnfCheck } from '../ui/IcnfCheck';
 import { defaultCalendar, fmtDays, fmtPeriod, speciesLabel } from '../domain/species';
 import { StatsPanel } from '../ui/Stats';
 import { AuditTable } from '../ui/AuditTable';
@@ -16,7 +17,7 @@ import type { Booking, Complaint, LedgerType } from '../domain/types';
 
 const NAV = [
   ['visao', 'Visão geral', LayoutDashboard], ['entidades', 'Entidades e zonas', Building2], ['pagamentos', 'Pagamentos', CreditCard],
-  ['comissoes', 'Comissões e reembolsos', Percent], ['reclamacoes', 'Reclamações', MessageSquare], ['estatisticas', 'Estatísticas', BarChart3], ['auditoria', 'Auditoria', ScrollText],
+  ['comissoes', 'Comissões e reembolsos', Percent], ['reclamacoes', 'Reclamações e sugestões', MessageSquare], ['estatisticas', 'Estatísticas', BarChart3], ['auditoria', 'Auditoria', ScrollText],
 ] as const;
 
 function Shell({ children }: { children: ReactNode }) {
@@ -128,7 +129,8 @@ function EntitiesZones() {
       </Card>
       <Modal open={!!zp} title={zp ? `${zp.name} (processo ${zp.processCode})` : ''} onClose={() => setZonePreview(null)} footer={<Button onClick={() => setZonePreview(null)}>Fechar</Button>}>
         {zp && <>
-          <MapView height={260} shapes={{ polygons: [{ points: zp.perimeter }], markers: [{ at: [zp.meetingPoint.lat, zp.meetingPoint.lng], label: 'Ponto de encontro' }] }} />
+          <IcnfCheck code={zp.processCode} name={zp.name} />
+          <MapView height={260} icnf="on" shapes={{ polygons: [{ points: zp.perimeter }], markers: [{ at: [zp.meetingPoint.lat, zp.meetingPoint.lng], label: 'Ponto de encontro' }] }} />
           <p className="text-xs">{zp.perimeter.length} vértices · ponto de encontro: {zp.meetingPoint.description}</p>
           <Table head={['Espécie', 'Período', 'Dias de caça']} rows={zp.species.map((sp) => { const c = zp.calendar?.find((x) => x.species === sp) ?? defaultCalendar(sp); return [speciesLabel(sp), fmtPeriod(c), fmtDays(c)]; })} />
         </>}
@@ -226,21 +228,22 @@ function Complaints() {
   const s = useS();
   const me = useMe()!;
   const act = useAct();
-  const [sel, setSel] = useState<string | null>(s.complaints[0]?.id ?? null);
+  const list = s.complaints.slice().sort((a, b) => b.createdAt - a.createdAt);
+  const [sel, setSel] = useState<string | null>(list[0]?.id ?? null);
   const c = s.complaints.find((x) => x.id === sel);
   const [note, setNote] = useState('');
   const b = c?.bookingId ? E.getBooking(s, c.bookingId) : undefined;
-  const set = (st: Complaint['status']) => act((d) => E.updateComplaint(d, me.id, c!.id, st, st === 'resolvida' ? note : note || undefined), 'Reclamação atualizada.');
+  const set = (st: Complaint['status']) => act((d) => E.updateComplaint(d, me.id, c!.id, st, st === 'resolvida' ? note : note || undefined), 'Estado atualizado.');
   return (
     <div className="space-y-4">
-      <H1>Reclamações</H1>
+      <H1>Reclamações e sugestões</H1>
       <div className="grid lg:grid-cols-2 gap-4">
         <Card title="Lista">
-          <Table head={['Data', 'De', 'Assunto', 'Estado', '']} rows={s.complaints.slice().reverse().map((x) => [
-            fmtDate(x.createdAt), E.userName(s, x.fromUserId), x.subject,
+          <Table head={['Data', 'Tipo', 'De', 'Assunto', 'Estado', '']} rows={list.map((x) => [
+            fmtDate(x.createdAt), x.kind === 'sugestão' ? 'Sugestão' : x.bookingId ? 'Reclamação' : 'Reclamação (app)', E.userName(s, x.fromUserId), x.subject,
             <Chip key="s" tone={x.status === 'resolvida' ? 'green' : x.status === 'em análise' ? 'blue' : 'amber'}>{x.status}</Chip>,
             <Button key="b" small variant="secondary" onClick={() => { setSel(x.id); setNote(x.resolutionNote ?? ''); }}>Abrir</Button>,
-          ])} empty="Sem reclamações." />
+          ])} empty="Sem reclamações nem sugestões." />
         </Card>
         {c && (
           <Card title={c.subject}>
@@ -252,7 +255,7 @@ function Complaints() {
                 {(() => { const d = s.declarations.find((x) => x.bookingId === b.id); return d?.correction ? <div className="text-xs mt-1">Correção: {JSON.stringify(d.correction.before)} → {JSON.stringify(d.correction.after)} — {d.correction.reason}</div> : null; })()}
               </div>
             )}
-            <Field label="Nota de resolução"><Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+            <Field label="Resposta (a pessoa vê-a na app)"><Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
             <div className="flex gap-2 mt-2">
               <Button small variant="secondary" onClick={() => set('em análise')}>Em análise</Button>
               <Button small onClick={() => set('resolvida')}>Resolver</Button>
