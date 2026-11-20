@@ -1,0 +1,43 @@
+@startuml reserva-pagamento
+!include _estilo.iuml
+title Reservar para várias pessoas e pagar com MB WAY
+autonumber
+
+actor "Caçador" as C
+participant "App" as APP
+participant "API" as API
+database "PostgreSQL" as DB
+participant "Tarefas" as JOB
+participant "Prestador\nde pagamentos" as PSP
+
+C -> APP : escolhe amigos e extras,\ncarrega em Pagar
+APP -> API : POST /reservas\n{jornada, pessoas, extras, mbway}
+activate API
+API -> DB : BEGIN; SELECT jornada FOR UPDATE
+API -> DB : verifica licença, seguro,\nvagas e reservas repetidas
+alt alguém não pode ir ou faltam vagas
+  API -> DB : ROLLBACK
+  API --> APP : 422 com o motivo\n(nada fica reservado)
+else tudo certo
+  API -> DB : cria reservas "pendente",\nagenda libertação (15 min)
+  API -> DB : COMMIT
+  API -> PSP : pedido MB WAY (total do grupo)
+  API --> APP : 201 "pedido enviado"
+end
+deactivate API
+
+C -> PSP : aprova na app MB WAY
+PSP -> API : webhook "pago" (assinado)
+activate API
+API -> DB : confirma reservas,\nregista movimentos (idempotente)
+API -> JOB : pedir fatura-recibo
+deactivate API
+APP -> API : GET /reservas/{grupo}
+API --> APP : confirmadas + senhas QR
+
+note over JOB
+  Se o webhook não chegar a tempo,
+  a tarefa agendada liberta as vagas
+  e a reserva passa a "expirada".
+end note
+@enduml

@@ -1,0 +1,44 @@
+@startuml implantacao
+!include _estilo.iuml
+title Implantação na AWS (produção, eu-south-2)
+
+node "CloudFront + WAF" as CF
+node "S3: app" as S3WEB
+
+node "VPC" {
+  node "Subredes públicas (2 zonas)" {
+    node "Application Load Balancer" as ALB
+  }
+  node "Subredes privadas (zona A)" {
+    node "ECS Fargate: api #1" as API1
+    node "ECS Fargate: tarefas" as JOB
+    database "RDS principal" as DB1
+  }
+  node "Subredes privadas (zona B)" {
+    node "ECS Fargate: api #2" as API2
+    database "RDS em espera\n(Multi-AZ)" as DB2
+  }
+}
+
+node "S3: documentos (KMS)" as S3DOC
+node "Secrets Manager" as SEC
+node "CloudWatch" as CW
+node "ECR (imagens)" as ECR
+
+CF --> S3WEB
+CF --> ALB
+ALB --> API1
+ALB --> API2
+API1 --> DB1
+API2 --> DB1
+JOB --> DB1
+DB1 ..> DB2 : réplica síncrona
+API1 --> S3DOC
+JOB --> S3DOC
+API1 ..> SEC
+JOB ..> SEC
+API1 ..> CW
+JOB ..> CW
+ECR ..> API1 : imagem
+ECR ..> JOB : imagem
+@enduml

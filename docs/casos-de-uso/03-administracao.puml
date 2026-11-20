@@ -1,0 +1,35 @@
+@startuml administracao
+!include _estilo.iuml
+title Casos de uso da administração da plataforma
+left to right direction
+
+actor "Administração" as A
+actor "ICNF" as ICNF <<externo>>
+actor "Banco" as BANCO <<externo>>
+
+rectangle "Backoffice" {
+  usecase "UC-A01\nVisão geral" as A01
+  usecase "UC-A02\nValidar entidade" as A02
+  usecase "UC-A03\nValidar zona" as A03
+  usecase "UC-A04\nComparar a zona com\no registo do ICNF" as A04
+  usecase "UC-A05\nSuspender entidade" as A05
+  usecase "UC-A06\nConfirmar transferência\nrecebida" as A06
+  usecase "UC-A07\nMarcar reembolso\ncomo pago" as A07
+  usecase "UC-A08\nResponder a reclamações\ne sugestões" as A08
+  usecase "UC-A09\nConsultar estatísticas" as A09
+  usecase "UC-A10\nConsultar auditoria" as A10
+}
+
+A --> A01
+A --> A02
+A --> A03
+A --> A05
+A --> A06
+A --> A07
+A --> A08
+A --> A09
+A --> A10
+A03 ..> A04 : <<include>>
+A04 ..> ICNF
+A06 ..> BANCO : extrato
+@enduml

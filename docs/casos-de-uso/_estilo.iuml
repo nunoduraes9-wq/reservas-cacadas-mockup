@@ -1,0 +1,24 @@
+' Estilo comum a todos os diagramas de casos de uso.
+' Os casos de uso marcados com <<produto>> ainda não existem no mockup: são do produto real.
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam ArrowColor #5b4a32
+skinparam rectangle {
+  BorderColor #37582b
+  FontColor #37582b
+}
+skinparam usecase {
+  BackgroundColor #f7f3ea
+  BorderColor #8a6a3a
+  BackgroundColor<<produto>> #ffffff
+  BorderColor<<produto>> #9e9e9e
+  FontColor<<produto>> #616161
+  StereotypeFontColor #9e9e9e
+}
+skinparam actor {
+  BorderColor #37582b
+  BackgroundColor #ffffff
+}

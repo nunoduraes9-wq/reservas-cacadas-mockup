@@ -1,10 +1,12 @@
 # Jornada: mockup de reservas de caçadas
 
-Mockup clicável e descartável de uma plataforma de reservas para zonas de caça municipais e turísticas em Portugal. Tem três áreas: a **app do caçador** (layout de telemóvel), o **portal da entidade** e o **backoffice de administração**. Tudo corre no navegador, com dados fictícios. Não há backend, e os pagamentos, os mapas e o modo sem rede são simulados.
+Mockup clicável e descartável de uma plataforma de reservas para zonas de caça municipais e turísticas em Portugal. Tem três áreas: a **app do caçador** (layout de telemóvel), o **portal da entidade** e o **backoffice de administração**. Tudo corre no navegador, com dados fictícios. Não há backend: os pagamentos e a leitura de documentos são simulados. O mapa das zonas de caça oficiais vem do serviço público do ICNF.
 
 - Especificação: [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
 - Decisões tomadas durante a construção: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 - Guião de teste com caçadores e gestores: [`docs/GUIAO_TESTE.md`](docs/GUIAO_TESTE.md)
+- Casos de uso (PlantUML): [`docs/casos-de-uso/`](docs/casos-de-uso/)
+- Caderno de arquitetura do produto real (Docker, Terraform, CI/CD, segurança): [`docs/arquitetura/`](docs/arquitetura/)
 
 ## Como correr
 
@@ -24,8 +26,9 @@ Depois abra http://localhost:5173.
 | `npm run dev:phone` | O mesmo, com `--host` explícito |
 | `npm test` | Testes Vitest do domínio (`src/domain/*.test.ts`) |
 | `npm run build` | Verificação de tipos e build de produção |
+| `docker compose up --build` | Constrói a imagem (com os testes) e serve o mockup em http://localhost:8080 |
 
-O estado fica guardado em `localStorage` (chave `jornada-mockup-v3`; os filtros da pesquisa ficam em `sessionStorage`, por utilizador). Use **⚙ Demo → Repor dados de demonstração** para recomeçar a partir dos dados de exemplo.
+O estado fica guardado em `localStorage` (chave `jornada-mockup-v4`; os filtros da pesquisa ficam em `sessionStorage`, por utilizador). Use **⚙ Demo → Repor dados de demonstração** para recomeçar a partir dos dados de exemplo.
 
 ## Utilizadores de demonstração
 
@@ -34,7 +37,7 @@ O ecrã inicial é um login fictício: basta clicar num utilizador. Também pode
 | Perfil | Utilizador | Notas |
 |---|---|---|
 | Caçador | **Ana Lopes Exemplo** | Documentos válidos; tem reserva na jornada de hoje (Ribeira Fictícia) |
-| Caçador | **Bruno Teste Silva** | Documentos válidos |
+| Caçador | **Bruno Teste Silva** | Documentos válidos; sem amigos até sincronizar os contactos |
 | Caçador | **Carla Modelo Santos**, **Diogo Amostra Costa** | Residentes em Vale Fictício (grupo de prioridade no sorteio) |
 | Caçador | **Eduardo Fictício Rocha** | Seguro **expirado** a 10/11/2026 (reserva bloqueada) |
 | Caçador | **Filipa Demo Marques** | Sócia da Herdade do Monte Inventado; transferência pendente `JR-7K3Q9-T` |
@@ -52,7 +55,7 @@ O botão flutuante no canto inferior direito está em todos os ecrãs.
 
 - **Utilizador:** trocar de perfil ou de utilizador.
 - **Relógio simulado:** o "agora" simulado (começa a quinta-feira, 19/11/2026 07:30, e corre em tempo real). Botões: `+15 min`, `+1 h`, `+1 dia`, `+48 h`, pausa/retomar. Escolha uma jornada e use **Ir para a data da jornada (início)** ou **Fim**. Todos os prazos são processados por ordem: retenções de pagamento, confirmação automática do MB WAY, resolução da revenda no início, ausências no fim.
-- **Rede:** `Online` / `Sem rede`. As declarações feitas sem rede ficam na fila do telemóvel e sincronizam quando volta a estar online.
+- **Rede:** `Online` / `Sem rede`. A app também segue a rede real do telemóvel. Sem rede, reservar, pagar, cancelar, carregar documentos e publicar ficam bloqueados (com aviso); as declarações de abates ficam na fila do telemóvel e sincronizam quando volta a haver rede.
 - **Pagamentos:** "Confirmar MB WAY automaticamente após 5 s" ligado/desligado. Qualquer pagamento pendente pode ser confirmado à mão ("Confirmar" para MB WAY, "Recebida" para transferência).
 - **Repor dados de demonstração:** volta aos dados de exemplo.
 
@@ -60,7 +63,7 @@ O botão flutuante no canto inferior direito está em todos os ecrãs.
 
 Comece cada um com **Repor dados de demonstração**.
 
-1. **Reservar e pagar.** Ana → Pesquisar, toque em *Perdiz-vermelha* na fila de espécies, depois Filtros → Região *Alentejo* → ZCM de Vale Fictício 26/11 (105,00 €) → Reservar → Continuar para pagamento → MB WAY → Pagar. Ao fim de cerca de 5 s: código e QR, e aparecem o ponto de encontro e o perímetro exatos.
+1. **Reservar e pagar.** Ana → Pesquisar, toque em *Perdiz-vermelha* na fila de espécies, depois Filtros → Região *Alentejo* → ZCM de Vale Fictício 26/11 (105,00 €) → Reservar → Continuar → MB WAY → Pagar. Ao fim de cerca de 5 s: código e QR, e aparecem o ponto de encontro e o perímetro exatos.
 2. **Transferência expirada.** Bruno → mesma jornada → Transferência bancária → Pagar. ⚙ Demo `+48 h`. A reserva aparece como "Expirada" e as vagas livres voltam de 7 para 8.
 3. **Sorteio.** Marta → Inscritos → jornada de 22/11 (sorteio) → Realizar sorteio. Os 4 residentes saem primeiro, depois outros 4, e os 4 suplentes ficam numerados de 1 a 4. A semente é mostrada e registada. Diogo → Reservas → Candidaturas → Pagar.
 4. **Cancelar com revenda.** Depois do cenário 1: Ana → Reservas → a reserva → Cancelar reserva (a confirmação mostra os resultados 102,50 € / sem reembolso). O Bruno reserva a mesma jornada ("Vaga de revenda"). A Ana vê "Reembolso: 102,50 €". Em Marta → Financeiro → Extrato por reserva: a reserva da Ana mostra entidade 0,00 € e plataforma 2,50 €; a do Bruno mostra 95,00 € e 10,00 €.
@@ -69,6 +72,18 @@ Comece cada um com **Repor dados de demonstração**.
 7. **Terreno sem rede.** Marta → Terreno (jornada de hoje) → 📷 Ler QR → Ana. Ana → ⚙ Demo `Sem rede` → Jornada → Registar resultado → 2 perdizes → Usar localização atual → Guardar ("Guardado no telemóvel…"). ⚙ Demo `Online` → "Sincronizado". Marta → Terreno → Validar.
 8. **Zero abates vs sem resposta.** Marta → Terreno (jornada de 05/11) ou Relatórios. "Zero abates" (Carla) e "Sem resposta" (Diogo) aparecem em linhas e contagens separadas.
 9. **Adesão.** Sofia → Jornadas: aparece a faixa e "Publicar" está desativado. Administração → Entidades e zonas → Aprovar *Associação Caça Serra Exemplo* e Validar *ZCM da Serra Exemplo*. Sofia → Jornadas → Publicar o rascunho. Ana → Pesquisar, *Javali* / *Trás-os-Montes*: a jornada aparece.
+
+## Mais para experimentar
+
+Comece com **Repor dados de demonstração**.
+
+- **Pesquisa com várias coisas ao mesmo tempo.** Toque em *Galinhola* e *Javali* na fila de espécies e, em Filtros, em *Alentejo* e *Beira Interior*. Aparecem as jornadas de qualquer uma das espécies em qualquer uma das regiões.
+- **Reservar para amigos, com almoço.** Bruno → Perfil → Amigos → Sincronizar contactos (no PC usa uma agenda de exemplo; no Android abre a agenda verdadeira). Depois, jornada de 26/11 → Reservar → Continuar → marque a Ana e a Carla e o almoço para quem quiser. Um só pagamento e uma senha para cada um. O Eduardo aparece bloqueado (seguro caducado).
+- **Preço para residentes.** A jornada de coelho-bravo de 17/12 (Vale Fictício) custa 52,50 € ao público e 31,50 € a residentes: compare a Ana com a Carla.
+- **Documentos lidos sozinhos.** Eduardo → a jornada de 26/11 diz "Atualize a licença ou o seguro". Perfil → Carregar documento → Seguro → exemplo *caducado* (rejeitado) e depois *válido* (verificado, com a validade lida do documento). A reserva fica disponível.
+- **Mapa do ICNF.** Em qualquer mapa, ligue "Zonas de caça (ICNF)" e toque numa zona para ver o nome e o número de processo. Marta → Zonas → Nova zona → código de processo `2540` → *Ir buscar os dados ao ICNF*: vem o nome e o perímetro oficial da ZCM de Alenquer.
+- **Preços e extras da entidade.** Marta → Jornadas → Nova jornada → "Preços próprios e extras".
+- **Sugestões.** Caçador → Perfil → Reclamações e sugestões; entidade → Sugestões. A administração responde em Reclamações e sugestões.
 
 ## Mapa do código
 
@@ -86,7 +101,9 @@ src/store/      store Zustand guardado em localStorage
 src/hunter/     H-01…H-10 (moldura de telemóvel)
 src/entity/     E-01…E-09
 src/admin/      A-01…A-07
-src/ui/         componentes partilhados, mapa Leaflet, menu de demonstração, estatísticas, tabela do histórico
+src/ui/         componentes partilhados, mapa Leaflet, camada e consultas do ICNF (icnf.ts), menu de demonstração, sugestões, estatísticas, histórico
+docs/           requisitos, decisões, guião de teste, casos de uso, caderno de arquitetura
+Dockerfile      imagem do mockup (build com testes + nginx); .github/workflows/ci.yml corre a CI
 ```
 
 ## Créditos
@@ -95,4 +112,4 @@ Desenhos dos animais: [game-icons.net](https://game-icons.net) (CC BY 3.0; Lorc,
 
 ## O que não é real (§2.5)
 
-A autenticação, os pagamentos, os reembolsos, a liquidação e a sincronização sem rede são simulados. Os dados não têm histórico real de alterações nem controlo de concorrência. A acessibilidade segue as práticas WCAG 2.2 AA (etiquetas, foco visível, contraste), mas não foi auditada. Os mosaicos do OpenStreetMap carregam da internet: se falharem, as formas continuam a ser desenhadas sobre um fundo simples e aparece um aviso.
+A autenticação, os pagamentos, os reembolsos, a liquidação e a leitura de documentos são simulados. Os dados não têm histórico real de alterações nem controlo de concorrência. A acessibilidade segue as práticas WCAG 2.2 AA (etiquetas, foco visível, contraste), mas não foi auditada. Os mosaicos do OpenStreetMap carregam da internet: se falharem, as formas continuam a ser desenhadas sobre um fundo simples e aparece um aviso.

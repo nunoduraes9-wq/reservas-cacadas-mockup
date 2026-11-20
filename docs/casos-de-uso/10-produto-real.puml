@@ -1,0 +1,71 @@
+@startuml produto-real
+!include _estilo.iuml
+title O que o produto real acrescenta ao mockup
+left to right direction
+
+actor "Caçador" as C
+actor "Entidade gestora" as E
+actor "Administração" as A
+actor "Operações\n(equipa técnica)" as OPS
+actor "Prestador de pagamentos" as PSP <<externo>>
+actor "Autoridade Tributária" as AT <<externo>>
+actor "ICNF" as ICNF <<externo>>
+actor "Serviço de notificações" as NOT <<externo>>
+
+rectangle "Contas e acesso" {
+  usecase "UC-R01\nCriar conta e confirmar\ne-mail e telemóvel" as R01 <<produto>>
+  usecase "UC-R02\nIniciar sessão\n(palavra-passe ou\nChave Móvel Digital)" as R02 <<produto>>
+  usecase "UC-R03\nRecuperar acesso" as R03 <<produto>>
+  usecase "UC-R04\nGerir utilizadores da\nentidade (gestores, guardas)" as R04 <<produto>>
+  usecase "UC-R05\nExportar ou apagar\nos meus dados (RGPD)" as R05 <<produto>>
+}
+
+rectangle "Dinheiro" {
+  usecase "UC-R06\nPagar com MB WAY, referência\nMultibanco ou cartão" as R06 <<produto>>
+  usecase "UC-R07\nEmitir fatura-recibo" as R07 <<produto>>
+  usecase "UC-R08\nDevolver reembolso\npor transferência SEPA" as R08 <<produto>>
+  usecase "UC-R09\nPagar às entidades\n(liquidação periódica)" as R09 <<produto>>
+}
+
+rectangle "Jornadas" {
+  usecase "UC-R10\nRever à mão um documento\nque a leitura automática\nnão conseguiu confirmar" as R10 <<produto>>
+  usecase "UC-R11\nReceber avisos (jornada\nnova, sorteio, pagamento,\nlembrete)" as R11 <<produto>>
+  usecase "UC-R12\nEntrar em lista de espera" as R12 <<produto>>
+  usecase "UC-R13\nAvaliar jornada e zona" as R13 <<produto>>
+  usecase "UC-R14\nConvidar um amigo que\nainda não usa a app" as R14 <<produto>>
+  usecase "UC-R15\nRegistar presenças sem\nrede (app do guarda)" as R15 <<produto>>
+  usecase "UC-R16\nEnviar dados de abates\nao ICNF" as R16 <<produto>>
+}
+
+rectangle "Plataforma" {
+  usecase "UC-R17\nMonitorizar, alertar\ne recuperar de falhas" as R17 <<produto>>
+  usecase "UC-R18\nPublicar nova versão\nsem parar o serviço" as R18 <<produto>>
+}
+
+C --> R01
+C --> R02
+C --> R03
+C --> R05
+C --> R06
+C --> R11
+C --> R12
+C --> R13
+C --> R14
+E --> R02
+E --> R04
+E --> R15
+E --> R16
+A --> R10
+A --> R08
+A --> R09
+OPS --> R17
+OPS --> R18
+
+R06 ..> PSP
+R08 ..> PSP
+R09 ..> PSP
+R06 ..> R07 : <<include>>
+R07 ..> AT
+R16 ..> ICNF
+R11 ..> NOT
+@enduml

@@ -1,0 +1,53 @@
+@startuml entidade
+!include _estilo.iuml
+title Casos de uso da entidade gestora
+left to right direction
+
+actor "Gestor da entidade" as E
+actor "ICNF" as ICNF <<externo>>
+
+rectangle "Portal da entidade" {
+  usecase "UC-E01\nConsultar painel" as E01
+  usecase "UC-E02\nCriar ou editar zona" as E02
+  usecase "UC-E03\nImportar nome e perímetro\ndo ICNF pelo processo" as E03
+  usecase "UC-E04\nDefinir calendário de\ncaça por espécie" as E04
+  usecase "UC-E05\nCriar e publicar jornada" as E05
+  usecase "UC-E06\nVerificar a data no\ncalendário da zona" as E06
+  usecase "UC-E07\nDefinir preço, preços para\nresidentes e sócios e extras" as E07
+  usecase "UC-E08\nCancelar jornada" as E08
+  usecase "UC-E09\nConsultar inscritos\ne documentos" as E09
+  usecase "UC-E10\nRealizar sorteio" as E10
+  usecase "UC-E11\nRegistar presença\n(código ou QR)" as E11
+  usecase "UC-E12\nValidar ou corrigir\ndeclaração de abates" as E12
+  usecase "UC-E13\nAcompanhar revenda" as E13
+  usecase "UC-E14\nConsultar financeiro\ne exportar CSV" as E14
+  usecase "UC-E15\nConsultar relatórios" as E15
+  usecase "UC-E16\nConsultar histórico" as E16
+  usecase "UC-E17\nEnviar sugestão ou\nreclamação sobre a app" as E17
+}
+
+E --> E01
+E --> E02
+E --> E05
+E --> E08
+E --> E09
+E --> E10
+E --> E11
+E --> E12
+E --> E13
+E --> E14
+E --> E15
+E --> E16
+E --> E17
+
+E03 .> E02 : <<extend>>
+E02 ..> E04 : <<include>>
+E05 ..> E06 : <<include>>
+E05 ..> E07 : <<include>>
+E03 ..> ICNF
+
+note bottom of E05
+  Só publica se a entidade e a zona
+  estiverem validadas pela administração.
+end note
+@enduml

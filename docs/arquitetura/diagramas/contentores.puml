@@ -1,0 +1,38 @@
+@startuml contentores
+!include _estilo.iuml
+title Contentores: o que corre e como fala
+left to right direction
+
+actor "Caçador\n(telemóvel)" as C
+actor "Entidade e\nadministração" as E
+
+rectangle "AWS (UE)" {
+  component "App web (PWA)\nReact + TypeScript\nservice worker" as WEB
+  component "CDN\nCloudFront" as CDN
+  component "API\nNode.js + Fastify" as API
+  component "Tarefas\nNode.js + pg-boss" as JOBS
+  database "PostgreSQL + PostGIS\n(RDS)" as DB
+  database "Ficheiros\n(S3, cifrado)" as S3
+  component "Contas\n(Cognito)" as AUTH
+}
+
+cloud "ICNF" as ICNF
+cloud "Prestador de\npagamentos" as PSP
+cloud "Faturação" as FAT
+cloud "OCR, e-mail,\nSMS, push" as EXT
+
+C --> CDN : HTTPS
+E --> CDN : HTTPS
+CDN --> WEB : ficheiros da app
+CDN --> API : /api
+CDN --> ICNF : /icnf (cache 24 h)
+WEB ..> AUTH : início de sessão
+API --> DB : SQL
+API --> S3 : URLs assinados
+API --> PSP : pedir pagamento
+PSP --> API : webhook
+JOBS --> DB : fila e prazos
+JOBS --> FAT : faturas
+JOBS --> EXT : ler documentos,\nenviar avisos
+JOBS --> S3
+@enduml

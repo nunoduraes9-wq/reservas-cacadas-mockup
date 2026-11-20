@@ -1,0 +1,38 @@
+@startuml pipeline
+!include _estilo.iuml
+title Do commit à produção
+
+start
+:Push numa branch / pull request;
+fork
+  :Lint, tipos, testes;
+fork again
+  :Testes da API com PostgreSQL;
+fork again
+  :Testes de ponta a ponta (Playwright);
+fork again
+  :Imagens Docker + Trivy;
+fork again
+  :terraform plan (se infra/ mudou);
+end fork
+if (Tudo passou e há revisão?) then (sim)
+  :Juntar ao master;
+else (não)
+  :Corrigir na branch;
+  stop
+endif
+:Publicar imagens no ECR (etiqueta = commit);
+:Migrações da base de dados (testes);
+:Atualizar ECS e app em testes;
+:Testes de fumo;
+if (Etiqueta de versão criada?) then (sim)
+  :Aprovação manual (ambiente producao);
+  :Mesmas imagens: migrações, ECS e app em produção;
+  if (Alarmes nos 15 min seguintes?) then (sim)
+    :Voltar à versão anterior;
+  else (não)
+  endif
+else (não)
+endif
+stop
+@enduml

@@ -45,14 +45,14 @@ Um botão flutuante "⚙ Demo", visível em todas as áreas, com:
 - Autenticação real, registo, recuperação de palavra-passe ou envio de email/SMS.
 - Integração real com um prestador de pagamentos, faturas ou cálculo de impostos.
 - Apps móveis nativas, notificações push, backend ou base de dados reais.
-- Funcionalidades da fase 2 (§10): reservas de grupo, lista de espera, avaliações, alojamento e serviços adicionais, integrações estatísticas institucionais.
+- Funcionalidades da fase 2 (§10): lista de espera, avaliações, alojamento, integrações estatísticas institucionais. (As reservas para várias pessoas e os extras passaram para o mockup: ver §5.7.)
 - Identidade visual. O nome da app e a identidade visual ainda estão por decidir; usa-se o nome provisório **"Jornada"** e uma paleta neutra em tons de terra (verdes e castanhos) [PRESSUPOSTO].
 
 ### 2.5 O que o produto real tem de refazer
 - Autenticação: o login fictício não tem segurança nenhuma.
 - O modelo de dados é um store simples no navegador, sem histórico real de alterações nem tratamento de concorrência.
 - Pagamentos, reembolsos e liquidação são simulados.
-- O modo sem rede é simulado com um interruptor, não com service workers reais.
+- O modo sem rede segue a rede do browser e o interruptor do menu de demonstração, mas não usa service workers: sem rede a app não abre se ainda não estiver aberta.
 - Acessibilidade: o objetivo é WCAG 2.2 AA (etiquetas, foco visível, contraste), mas nada foi auditado.
 - Os dados de exemplo são fictícios. Não usar nomes reais de entidades, pessoas, NIF, IBAN ou números de telefone.
 
@@ -190,6 +190,16 @@ Com P = 100 €, o mockup tem de mostrar exatamente: 105,00 € / 2,50 € · 0 
 - Todas as alterações a reservas, pagamentos e resultados ficam registadas no histórico.
 - Fora das vistas de operação da própria entidade, as estatísticas mostram-se só de forma agregada, nunca por caçador identificado.
 
+### 5.7 Documentos, rede, preços, amigos e sugestões
+- **Documentos:** ao carregar, a app lê o número, o titular e a validade e verifica se é o tipo pedido, se é do titular da conta e se está válido. O caçador não escreve datas. Documento rejeitado mostra o motivo.
+- **Licença e seguro válidos na data da jornada são sempre obrigatórios** para reservar, candidatar-se, pagar uma vaga de sorteio ou ser incluído na reserva de um amigo.
+- **Sem rede:** só a declaração de abates funciona (e fica na fila). Tudo o que precisa do servidor fica bloqueado, com o aviso ao lado do botão.
+- **Preços:** a entidade define o preço por caçador e, se quiser, preços para residentes no concelho e para sócios (cada caçador paga o mais baixo a que tem direito), e extras opcionais por pessoa (almoço no local, cão, guia…). Sem alojamento.
+- **Amigos:** o caçador sincroniza os contactos do telemóvel; os números que correspondem a caçadores registados passam a amigos. Pode reservar para si e para amigos de uma vez (uma senha por pessoa, um pagamento). Se um deles não puder ir, não se reserva ninguém.
+- **Reclamações e sugestões sobre a aplicação**, do caçador e da entidade, respondidas pela administração.
+- **Pesquisa:** cada filtro (espécies, regiões, modalidades) aceita vários valores.
+- **ICNF:** os mapas mostram as zonas de caça oficiais; a entidade importa nome, tipo e perímetro pelo número de processo; a administração compara a zona com o registo antes de a validar.
+
 ---
 
 ## 6. App do caçador (layout de telemóvel)
@@ -282,7 +292,7 @@ Regras: mostrar separadamente os valores declarados e os validados; contar **zer
 
 **No mockup (fase 1):** perfis e gestão das zonas · calendário, vagas e preços · admissão, reservas e pagamentos · cancelamentos e reembolsos · presenças e registo de abates · mapa e registo sem rede · relatórios básicos.
 
-**Evolução posterior — não construir:** reservas de grupos · lista de espera e avaliações · alojamento e serviços adicionais · integrações estatísticas institucionais.
+**Evolução posterior — não construir:** lista de espera e avaliações · alojamento · integrações estatísticas institucionais.
 
 ---
 

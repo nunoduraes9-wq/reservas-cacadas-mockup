@@ -64,6 +64,9 @@ Durante as tarefas:
 | C5 | "Surgiu um imprevisto e já não pode ir à jornada que reservou. Cancele. Antes de confirmar, diga-me quanto dinheiro recebe de volta." | Lê a confirmação e explica: 102,50 € se a vaga for revendida; nada se não for. | Acha a regra justa? Esperava outra coisa (por exemplo, reembolso com X dias de antecedência)? |
 | C6 | Moderador, antes: ⚙ Demo → **Marta** → Terreno → Ler QR → **Bruno Teste Silva** (marca a presença na jornada de hoje); depois ⚙ Demo → **Bruno** e **Sem rede**. "Está no fim da jornada de hoje, no campo, sem rede. Registe que abateu 2 perdizes." | Vê "Guardado no telemóvel". Depois o moderador põe **Online** e a pessoa vê "Sincronizado". | Encontra "Registar resultado"? Confia que fica guardado sem rede? Percebe "Zero abates"? |
 
+| C7 | Moderador, antes: Perfil → Amigos → Sincronizar contactos. "Vai caçar à ZCM de Vale Fictício a 26/11 com a Ana e a Carla. Reserve para os três, com almoço só para si e para a Ana." | Chega às três senhas com um só pagamento de 340,20 €. | Percebe "Quem vai"? Percebe porque o Eduardo não pode ser escolhido? A tabela de extras por pessoa é clara? |
+| C8 | Moderador, antes: entrar como **Eduardo**. "Quer reservar a mesma jornada. Resolva o que for preciso." | Carrega um seguro válido (exemplo "válido") e consegue avançar. | Percebe que a data foi lida do documento? Confia nisso? |
+
 ## Tarefas do gestor (PC, como Marta)
 
 | # | Tarefa (ler em voz alta) | Conta como sucesso | Observar |
@@ -72,6 +75,8 @@ Durante as tarefas:
 | G2 | "Publique uma jornada de perdiz-vermelha na ZCM de Vale Fictício para quarta-feira, 2 de dezembro: 8 vagas, 40 € por caçador." | A app recusa a publicação e a pessoa percebe porquê; escolhe uma quinta ou um domingo e publica. | Lê a mensagem? Percebe "rascunho" vs "publicar"? Teria escrito o preço base ou o preço com taxa? |
 | G3 | "A jornada de 22/11 é por sorteio e as candidaturas já fecharam. Faça o sorteio e diga-me quem ficou com lugar." | Realiza o sorteio e explica: residentes primeiro, depois os outros, e 4 suplentes. | A regra dos residentes faz sentido? Precisa de mostrar a alguém como o sorteio foi feito (a semente)? |
 | G4 | "Quanto é que a câmara vai receber da jornada de 26/11?" | Encontra em Financeiro (ou Relatórios) o valor da entidade (95% do preço base por reserva). | A comissão de 5% para a entidade é aceitável? Falta alguma informação para a contabilidade? |
+| G6 | "Na jornada de coelho de 17/12, os residentes do concelho pagam 30 € e há almoço a 12 €. Configure isso." | Preço para residentes 30,00 € e extra "Almoço no local" 12,00 €, guardado. | Encontra "Preços próprios e extras"? Que outros extras ofereceria? |
+| G7 | "Vai registar uma zona nova cujo processo no ICNF é o 2540. Comece a ficha." | Usa "Ir buscar os dados ao ICNF" e vê o perímetro oficial no mapa. | Conhece o número de processo de cor? Confia no perímetro do ICNF? |
 | G5 | "Hoje há jornada na Ribeira. O caçador Ana chegou: registe a presença dela com o QR." | Terreno → Ler QR → Ana aparece como "Presente". | Faria isto no telemóvel ou no papel? Quem faz isto no terreno: o gestor, um guarda, o guia? |
 
 ## Perguntas no fim (10 min)
@@ -97,6 +102,9 @@ E depois, em conversa:
 - **Sorteio:** residentes e sócios primeiro. Há outras prioridades (idade, quem não foi sorteado no ano anterior)?
 - **Declaração de abates:** 48 horas para declarar é razoável? Quem valida no terreno?
 - **Gestor:** que documentos é preciso mostrar à plataforma para provar que gere a zona?
+- **Preços e extras:** fazem preços diferentes para residentes ou sócios? Que extras vendem hoje (almoço, cão, guia, cartuchos)? Devem ser pagos na app ou no local?
+- **Amigos:** o amigo devia aceitar antes de poder ser incluído numa reserva? Quem paga se o amigo cancelar?
+- **Documentos:** aceitariam a validade lida automaticamente, ou querem sempre ver o documento?
 
 ## Folha de registo (uma por pessoa)
 
@@ -109,7 +117,9 @@ Pessoa: ______  Perfil: caçador / gestor  Telemóvel: ______  Data: ______
 | C3 / G3 | | | | |
 | C4 / G4 | | | | |
 | C5 / G5 | | | | |
-| C6 | | | | |
+| C6 / G6 | | | | |
+| C7 / G7 | | | | |
+| C8 | | | | |
 
 Notas finais (1–5): fácil ___ confiança ___ usaria ___
 

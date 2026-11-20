@@ -1,0 +1,27 @@
+@startuml sistema
+!include _estilo.iuml
+title O que o sistema faz sozinho (prazos e rede)
+left to right direction
+
+actor "Relógio do sistema" as R <<sistema>>
+actor "Rede do telemóvel" as NET <<externo>>
+actor "MB WAY" as MB <<externo>>
+
+rectangle "Regras automáticas" {
+  usecase "UC-S01\nLibertar vaga não paga\n(15 min MB WAY, até 48 h\ntransferência)" as S01
+  usecase "UC-S02\nConfirmar pagamento\nMB WAY aprovado" as S02
+  usecase "UC-S03\nOferecer vaga livre\nao suplente seguinte" as S03
+  usecase "UC-S04\nFechar revendas no\ninício da jornada" as S04
+  usecase "UC-S05\nMarcar ausentes no\nfim da jornada" as S05
+  usecase "UC-S06\nEnviar declarações\nguardadas sem rede" as S06
+  usecase "UC-S07\nBloquear ações que\nprecisam de rede" as S07
+}
+
+R --> S01
+R --> S04
+R --> S05
+MB --> S02
+NET --> S06
+NET --> S07
+S03 .> S01 : <<extend>>\n(jornada com sorteio)
+@enduml

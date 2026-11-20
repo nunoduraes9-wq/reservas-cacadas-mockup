@@ -1,0 +1,70 @@
+@startuml cacador
+!include _estilo.iuml
+title Casos de uso do caçador
+left to right direction
+
+actor "Caçador" as C
+actor "Amigo caçador" as F
+actor "ICNF" as ICNF <<externo>>
+actor "MB WAY / banco" as PAG <<externo>>
+actor "Contactos do telemóvel" as AG <<externo>>
+
+rectangle "App do caçador" {
+  usecase "UC-C01\nPesquisar jornadas\n(várias espécies, regiões,\nmodalidades, datas, preço)" as C01
+  usecase "UC-C02\nVer jornadas no mapa" as C02
+  usecase "UC-C03\nConsultar zona e\ncalendário de caça" as C03
+  usecase "UC-C04\nConsultar jornada\n(preço, extras, critérios)" as C04
+  usecase "UC-C05\nVerificar licença e seguro" as C05
+  usecase "UC-C06\nReservar e pagar" as C06
+  usecase "UC-C07\nReservar também\npara amigos" as C07
+  usecase "UC-C08\nEscolher extras\n(almoço, cão, guia)" as C08
+  usecase "UC-C09\nCandidatar-se a sorteio" as C09
+  usecase "UC-C10\nPagar vaga do sorteio" as C10
+  usecase "UC-C11\nCancelar reserva\n(revenda)" as C11
+  usecase "UC-C12\nVer reservas e senha QR" as C12
+  usecase "UC-C13\nCarregar documento\n(lido e verificado\nautomaticamente)" as C13
+  usecase "UC-C14\nSincronizar contactos\ne gerir amigos" as C14
+  usecase "UC-C15\nMostrar QR no\nponto de encontro" as C15
+  usecase "UC-C16\nDeclarar abates\n(também sem rede)" as C16
+  usecase "UC-C17\nReclamar de uma reserva" as C17
+  usecase "UC-C18\nEnviar sugestão ou\nreclamação sobre a app" as C18
+  usecase "UC-C19\nAdicionar jornada\nao calendário" as C19
+}
+
+C --> C01
+C --> C03
+C --> C04
+C --> C06
+C --> C09
+C --> C10
+C --> C11
+C --> C12
+C --> C13
+C --> C14
+C --> C15
+C --> C16
+C --> C17
+C --> C18
+
+C02 .> C01 : <<extend>>
+C02 ..> ICNF : zonas oficiais
+C06 ..> C05 : <<include>>
+C09 ..> C05 : <<include>>
+C10 ..> C05 : <<include>>
+C07 .> C06 : <<extend>>
+C08 .> C06 : <<extend>>
+C07 ..> C05 : <<include>>\n(para cada amigo)
+C19 .> C12 : <<extend>>
+C06 ..> PAG
+C10 ..> PAG
+C14 ..> AG
+C07 -- F
+C12 -- F : cada amigo vê\na sua senha
+
+note right of C05
+  Sempre obrigatórias, mesmo que
+  a jornada não as peça.
+  Sem rede, reservar, pagar e
+  cancelar ficam bloqueados.
+end note
+@enduml

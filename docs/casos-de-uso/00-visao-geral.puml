@@ -1,0 +1,35 @@
+@startuml visao-geral
+!include _estilo.iuml
+title Jornada: quem usa o sistema e para quê
+left to right direction
+
+actor "Caçador" as C
+actor "Entidade gestora" as E
+actor "Administração" as A
+actor "Relógio do sistema" as R <<sistema>>
+actor "ICNF\n(zonas de caça)" as ICNF <<externo>>
+actor "MB WAY / banco" as PAG <<externo>>
+
+rectangle "Jornada" {
+  usecase "Encontrar e reservar\numa jornada" as G1
+  usecase "Pagar e cancelar" as G2
+  usecase "Ir ao terreno e\ndeclarar abates" as G3
+  usecase "Gerir zonas, jornadas\ne preços" as G4
+  usecase "Gerir inscritos,\nsorteios e presenças" as G5
+  usecase "Validar entidades e zonas" as G6
+  usecase "Acompanhar dinheiro,\nreclamações e auditoria" as G7
+  usecase "Tratar prazos (retenções,\nrevendas, ausências)" as G8
+}
+
+C --> G1
+C --> G2
+C --> G3
+E --> G4
+E --> G5
+A --> G6
+A --> G7
+R --> G8
+G1 ..> ICNF : mapa oficial
+G4 ..> ICNF : perímetro oficial
+G2 ..> PAG
+@enduml
