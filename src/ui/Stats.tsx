@@ -79,7 +79,7 @@ export function StatsPanel({ jornadas, scope }: { jornadas: Jornada[]; scope: st
           <Table head={['Época', 'Espécie', 'Declarado', 'Validado']} rows={[...harvest.entries()].sort().map(([k, v]) => {
             const [season, sp] = k.split('|');
             return [season, speciesLabel(sp), v.declared, v.validated];
-          })} empty="Ainda sem declarações." />
+          })} empty="Ainda sem declarações" />
         </Card>
         <Card title={`Cobertura das declarações — ${scope}`}>
           <div className="space-y-2">

@@ -40,7 +40,7 @@ export function Profile() {
       <PageHead title="Perfil e documentos" />
       <div className="px-4 space-y-4 pb-6">
         <div className="flex items-center gap-4 bg-white rounded-2xl border border-stone-900/[0.08] p-4">
-          <div className="h-14 w-14 rounded-full bg-mato-800 text-stone-50 flex items-center justify-center font-display text-[22px] ring-2 ring-latao-300/60 ring-offset-2 ring-offset-white" aria-hidden>
+          <div className="h-14 w-14 rounded-full bg-mato-800 text-stone-50 flex items-center justify-center font-display text-[24px] ring-2 ring-latao-300/60 ring-offset-2 ring-offset-white" aria-hidden>
             {me.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
           </div>
           <div className="min-w-0">
@@ -76,8 +76,9 @@ export function Profile() {
 }
 
 function DocStatus({ d, today }: { d: Doc; today: string }) {
-  if (d.status === 'rejeitado') return <Chip tone="red">Rejeitado</Chip>;
-  return <Chip tone={d.validUntil < today ? 'red' : 'green'}>{d.validUntil < today ? 'Expirado' : 'Válido'} {fmtDate(d.validUntil)}</Chip>;
+  if (d.status === 'rejeitado') return <span className="text-sm text-red-700 font-medium whitespace-nowrap">Rejeitado</span>;
+  const expired = d.validUntil < today;
+  return <span className={cx('text-sm whitespace-nowrap tabular-nums', expired ? 'text-red-700 font-medium' : 'text-stone-500')}>{expired ? 'expirou' : 'até'} {fmtDate(d.validUntil)}</span>;
 }
 
 function Documents() {

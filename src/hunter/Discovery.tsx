@@ -58,7 +58,7 @@ export function ZonePage() {
         </Link>
         <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
           <div className="text-xs text-latao-200">Processo <span className="font-code">{z.processCode}</span> · zona {z.type}</div>
-          <h1 className="font-display text-[30px] leading-[1.05] mt-1">{z.name}</h1>
+          <h1 className="font-display text-[32px] leading-[1.05] mt-1">{z.name}</h1>
           <div className="text-sm text-stone-200 mt-1">{e.name} · {z.municipality}</div>
         </div>
       </div>
@@ -146,7 +146,7 @@ export function JornadaPage() {
         </Link>
         <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
           <Link to={`/c/zona/${z.id}`} className="text-xs text-latao-200 hover:text-latao-100">{z.name} · {e.name}</Link>
-          <h1 className="font-display text-[30px] leading-[1.05] mt-1">{j.species.map(speciesLabel).join(', ')}</h1>
+          <h1 className="font-display text-[32px] leading-[1.05] mt-1">{j.species.map(speciesLabel).join(', ')}</h1>
           <div className="text-sm text-stone-200 mt-1">{cap(j.modality)}</div>
         </div>
       </div>
@@ -159,17 +159,17 @@ export function JornadaPage() {
         <div className="grid grid-cols-3 bg-white rounded-xl border border-stone-900/[0.08] divide-x divide-stone-900/[0.08]">
           <div className="p-3">
             <div className="text-xs text-stone-500">Data</div>
-            <Figure className="block text-[22px] leading-tight text-stone-900 mt-1">{fmtDate(j.date).slice(0, 5)}</Figure>
+            <Figure className="block text-[24px] leading-tight text-stone-900 mt-1">{fmtDate(j.date).slice(0, 5)}</Figure>
             <div className="text-xs text-stone-500">{weekday(j.date)}</div>
           </div>
           <div className="p-3">
             <div className="text-xs text-stone-500">Horário</div>
-            <Figure className="block text-[22px] leading-tight text-stone-900 mt-1">{j.startTime}</Figure>
+            <Figure className="block text-[24px] leading-tight text-stone-900 mt-1">{j.startTime}</Figure>
             <div className="text-xs text-stone-500">até {j.endTime}</div>
           </div>
           <div className="p-3">
             <div className="text-xs text-stone-500">Vagas</div>
-            <Figure className="block text-[22px] leading-tight text-stone-900 mt-1">{free}<span className="text-stone-400 text-base">/{j.slots}</span></Figure>
+            <Figure className="block text-[24px] leading-tight text-stone-900 mt-1">{free}<span className="text-stone-400 text-base">/{j.slots}</span></Figure>
             <Meter value={j.slots - free} max={j.slots} className="mt-2" />
           </div>
         </div>
@@ -280,7 +280,7 @@ export function AdmissionPage() {
         {!s.online && <OfflineHint what={lottery ? 'A candidatura' : 'A reserva'} />}
         {lottery ? (
           <Button className="w-full" disabled={!adm.ok || !s.online} onClick={() => {
-            if (act((d) => { E.applyToLottery(d, me.id, me.id, j.id); }, 'Candidatura submetida.')) nav('/c/reservas?tab=candidaturas');
+            if (act((d) => { E.applyToLottery(d, me.id, me.id, j.id); }, 'Candidatura submetida')) nav('/c/reservas?tab=candidaturas');
           }}>Submeter candidatura</Button>
         ) : (
           <Button className="w-full" disabled={!adm.ok || !s.online} onClick={() => nav(`/c/jornada/${j.id}/pagamento`)}>Continuar</Button>

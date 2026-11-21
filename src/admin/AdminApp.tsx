@@ -42,7 +42,7 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-const H1 = ({ children }: { children: ReactNode }) => <h1 className="font-display text-[34px] leading-tight text-stone-900 mb-6">{children}</h1>;
+const H1 = ({ children }: { children: ReactNode }) => <h1 className="font-display text-[36px] leading-tight text-stone-900 mb-6">{children}</h1>;
 
 export function AdminRoutes() {
   return (
@@ -111,7 +111,7 @@ function EntitiesZones() {
             {e.verificationStatus !== 'verificada' && <Button small onClick={() => act((d) => E.setEntityVerification(d, me.id, e.id, 'verificada'), `${e.name} verificada.`)}>Aprovar</Button>}
             {e.verificationStatus === 'pendente' && <Button small variant="secondary" onClick={() => { setReject({ kind: 'entidade', id: e.id }); setReason(''); }}>Rejeitar</Button>}
             {e.verificationStatus === 'verificada' && (e.suspended
-              ? <Button small variant="secondary" onClick={() => act((d) => E.setEntitySuspended(d, me.id, e.id, false), 'Entidade reativada.')}>Reativar</Button>
+              ? <Button small variant="secondary" onClick={() => act((d) => E.setEntitySuspended(d, me.id, e.id, false), 'Entidade reativada')}>Reativar</Button>
               : <Button small variant="danger" onClick={() => { setReject({ kind: 'suspender', id: e.id }); setReason(''); }}>Suspender</Button>)}
           </div>,
         ])} />
@@ -173,7 +173,7 @@ function Payments() {
           const j = E.getJornada(s, b.jornadaId);
           return [<span key="r" className="font-code">{p.reference}</span>, E.userName(s, b.hunterId), `${fmtDate(j.date)} · ${E.getZone(s, j.zoneId).name}`, eur(p.amount),
             fmtDateTime(b.holdExpiresAt), <Button key="c" small onClick={() => act((d) => E.confirmPayment(d, me.id, p.id), `Recebimento confirmado (${p.reference}).`)}>Confirmar recebimento</Button>];
-        })} empty="Sem transferências pendentes." />
+        })} empty="Sem transferências pendentes" />
       </Card>
       <Card title="Retenções expiradas">
         <Table head={['Reserva', 'Caçador', 'Método', 'Expirou em', 'Estado']} rows={expired.map((b) => [
@@ -211,8 +211,8 @@ function Commissions() {
         <Table head={['Reserva', 'Caçador', 'Montante', 'Motivo', 'Estado', '']} rows={refunds.map((l) => {
           const b = E.getBooking(s, l.bookingId);
           return [b.code, E.userName(s, b.hunterId), eur(l.amount), l.note ?? '', l.processedAt ? <Chip key="s" tone="green">Reembolsado {fmtDate(l.processedAt)}</Chip> : <Chip key="s" tone="amber">Por processar</Chip>,
-            !l.processedAt && <Button key="b" small onClick={() => act((d) => E.markRefundProcessed(d, me.id, l.id), 'Marcado como reembolsado.')}>Marcar como reembolsado</Button>];
-        })} empty="Sem reembolsos." />
+            !l.processedAt && <Button key="b" small onClick={() => act((d) => E.markRefundProcessed(d, me.id, l.id), 'Marcado como reembolsado')}>Marcar como reembolsado</Button>];
+        })} empty="Sem reembolsos" />
       </Card>
       <Card title="Movimentos (todas as entidades)">
         <Table head={['Data', 'Reserva', 'Entidade', 'Movimento', 'Parte', 'Valor']} rows={rows.slice().reverse().slice(0, 300).map((l) => [
@@ -233,7 +233,7 @@ function Complaints() {
   const c = s.complaints.find((x) => x.id === sel);
   const [note, setNote] = useState('');
   const b = c?.bookingId ? E.getBooking(s, c.bookingId) : undefined;
-  const set = (st: Complaint['status']) => act((d) => E.updateComplaint(d, me.id, c!.id, st, st === 'resolvida' ? note : note || undefined), 'Estado atualizado.');
+  const set = (st: Complaint['status']) => act((d) => E.updateComplaint(d, me.id, c!.id, st, st === 'resolvida' ? note : note || undefined), 'Estado atualizado');
   return (
     <div className="space-y-4">
       <H1>Reclamações e sugestões</H1>
@@ -243,7 +243,7 @@ function Complaints() {
             fmtDate(x.createdAt), x.kind === 'sugestão' ? 'Sugestão' : x.bookingId ? 'Reclamação' : 'Reclamação (app)', E.userName(s, x.fromUserId), x.subject,
             <Chip key="s" tone={x.status === 'resolvida' ? 'green' : x.status === 'em análise' ? 'blue' : 'amber'}>{x.status}</Chip>,
             <Button key="b" small variant="secondary" onClick={() => { setSel(x.id); setNote(x.resolutionNote ?? ''); }}>Abrir</Button>,
-          ])} empty="Sem reclamações nem sugestões." />
+          ])} empty="Sem reclamações nem sugestões" />
         </Card>
         {c && (
           <Card title={c.subject}>

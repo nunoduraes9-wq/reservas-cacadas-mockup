@@ -79,7 +79,7 @@ function Occupancy() {
     <section className="bg-white rounded-xl border border-stone-900/[0.08] shadow-[0_1px_2px_rgba(31,27,22,0.04)] p-6">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h2 className="font-display text-[22px] text-stone-900">Ocupação das próximas três semanas</h2>
+          <h2 className="font-display text-[24px] text-stone-900">Ocupação das próximas três semanas</h2>
           <p className="text-sm text-stone-500 mt-1">{rows.length} jornadas publicadas · vagas ocupadas sobre o total</p>
         </div>
         <div className="text-right">
@@ -275,7 +275,7 @@ function SpeciesCalendarEditor({ z, onChange }: { z: Zone; onChange: (species: s
   const add = (sp: string) => onChange([...z.species, sp], [...z.species.map(cal), defaultCalendar(sp)]);
   const remove = (sp: string) => { const rest = z.species.filter((x) => x !== sp); onChange(rest, rest.map(cal)); };
   const toggleDay = (c: SpeciesCalendar, d: number) => set(c.species, { days: c.days.includes(d) ? c.days.filter((x) => x !== d) : [...c.days, d] });
-  const dayBtn = (on: boolean) => cx('h-8 min-w-[2.5rem] px-2 rounded-md text-[13px] border transition-colors duration-150',
+  const dayBtn = (on: boolean) => cx('h-8 min-w-[2.5rem] px-2 rounded-md text-xs border transition-colors duration-150',
     on ? 'bg-mato-700 border-mato-700 text-white' : 'bg-white border-stone-900/15 text-stone-600 hover:border-stone-900/30');
   return (
     <Card title="Espécies e calendário de caça">

@@ -190,7 +190,7 @@ function ResultCard({ id }: { id: string }) {
         <div className="flex items-start justify-between gap-3">
           <div className="font-medium text-stone-900 leading-snug">{z.name}</div>
           <div className="text-right flex-none">
-            <div className="font-display text-[19px] leading-tight text-stone-900 whitespace-nowrap">{eur(total)}</div>
+            <div className="font-display text-[20px] leading-tight text-stone-900 whitespace-nowrap">{eur(total)}</div>
             <div className="text-[11px] text-stone-500 whitespace-nowrap">{mine < j.basePrice ? 'o seu preço' : 'total c/ taxa'}</div>
           </div>
         </div>

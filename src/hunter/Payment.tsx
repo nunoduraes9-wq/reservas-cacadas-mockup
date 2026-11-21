@@ -247,7 +247,7 @@ export function BookingPaymentPage() {
           </>
         )}
         {pay?.status === 'pendente' && (
-          <Button variant="ghost" small disabled={!s.online} onClick={() => act((d) => { for (const x of pending) E.cancelByHunter(d, me.id, x.id); }, pending.length > 1 ? 'Reservas anuladas; vagas libertadas.' : 'Reserva anulada; vaga libertada.')}>{pending.length > 1 ? 'Desistir e libertar as vagas' : 'Desistir e libertar a vaga'}</Button>
+          <Button variant="ghost" small disabled={!s.online} onClick={() => act((d) => { for (const x of pending) E.cancelByHunter(d, me.id, x.id); }, pending.length > 1 ? 'Reservas anuladas e vagas libertadas' : 'Reserva anulada e vaga libertada')}>{pending.length > 1 ? 'Desistir e libertar as vagas' : 'Desistir e libertar a vaga'}</Button>
         )}
       </div>
     </div>

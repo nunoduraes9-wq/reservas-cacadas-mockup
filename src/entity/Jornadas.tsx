@@ -41,7 +41,7 @@ export function JornadasPage() {
     const can = E.entityCanPublish(s, E.getZone(s, j.zoneId));
     return (
       <div className="flex flex-wrap gap-1">
-        {j.status === 'rascunho' && <Button small disabled={!can.ok} title={can.reason} onClick={() => act((d) => E.publishJornada(d, me.id, j.id), 'Jornada publicada.')}>Publicar</Button>}
+        {j.status === 'rascunho' && <Button small disabled={!can.ok} title={can.reason} onClick={() => act((d) => E.publishJornada(d, me.id, j.id), 'Jornada publicada')}>Publicar</Button>}
         {!['cancelada', 'concluída', 'em curso'].includes(st) && <Link to={`/e/jornadas/${j.id}/editar`}><Button small variant="secondary">Editar</Button></Link>}
         {!['cancelada', 'concluída'].includes(st) && j.status !== 'rascunho' && <Button small variant="danger" onClick={() => { setCancelId(j.id); setReason(''); }}>Cancelar</Button>}
       </div>

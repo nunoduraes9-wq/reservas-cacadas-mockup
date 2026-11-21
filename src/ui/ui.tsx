@@ -178,26 +178,31 @@ export function Stat({ label, value, sub }: { label: string; value: ReactNode; s
   return (
     <div className="bg-white rounded-xl border border-stone-900/[0.08] p-5">
       <div className="text-sm text-stone-500">{label}</div>
-      <div className="font-display text-[34px] leading-none text-stone-900 mt-3 tabular-nums">{value}</div>
+      <div className="font-display text-[36px] leading-none text-stone-900 mt-3 tabular-nums">{value}</div>
       {sub && <div className="text-xs text-stone-500 mt-2">{sub}</div>}
     </div>
   );
 }
 
-export function Table({ head, rows, empty = 'Sem registos.' }: { head: ReactNode[]; rows: ReactNode[][]; empty?: string }) {
+const NUMERIC = /^[−+-]?\s*[\d\s.,]+\s*(€|%|h)?$/;
+const isNumericCell = (c: ReactNode) => typeof c === 'number' || (typeof c === 'string' && c.trim() !== '' && NUMERIC.test(c.trim()));
+
+export function Table({ head, rows, empty = 'Sem registos' }: { head: ReactNode[]; rows: ReactNode[][]; empty?: string }) {
+  // A column is numeric when every filled cell in it is a number or an amount.
+  const numeric = head.map((_, j) => rows.length > 0 && rows.every((r) => r[j] === '' || r[j] === '—' || r[j] == null || isNumericCell(r[j])) && rows.some((r) => isNumericCell(r[j])));
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs text-stone-500 border-b border-stone-900/[0.08]">
-            {head.map((h, i) => <th key={i} className="py-2 pr-4 font-normal">{h}</th>)}
+            {head.map((h, i) => <th key={i} className={cx('py-2 pr-4 last:pr-0 font-normal', numeric[i] && 'text-right')}>{h}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.length === 0 && <tr><td colSpan={head.length} className="py-6 text-center text-stone-500">{empty}</td></tr>}
           {rows.map((r, i) => (
             <tr key={i} className="border-b border-stone-900/[0.05] align-top hover:bg-stone-50 transition-colors duration-150">
-              {r.map((c, j) => <td key={j} className="py-2.5 pr-4">{c}</td>)}
+              {r.map((c, j) => <td key={j} className={cx('py-2.5 pr-4 last:pr-0', numeric[j] && 'text-right tabular-nums whitespace-nowrap')}>{c}</td>)}
             </tr>
           ))}
         </tbody>
@@ -252,7 +257,7 @@ export function SideNav({ base, items, label }: { base: string; items: readonly 
           {({ isActive }) => (
             <>
               {isActive && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-latao-300" />}
-              <Icon aria-hidden size={17} strokeWidth={1.5} />
+              <Icon aria-hidden size={18} strokeWidth={1.5} />
               {text}
             </>
           )}

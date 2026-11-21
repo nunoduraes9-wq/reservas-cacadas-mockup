@@ -93,7 +93,7 @@ export function Registrants() {
             p ? `${p.method === 'mbway' ? 'MB WAY' : 'Transferência'} · ${p.status}` : 'sem pagamento',
             <Button key="d" small variant="secondary" onClick={() => setDocsFor(b.hunterId)}>{docsOk ? 'Ver' : 'Ver · em falta'}</Button>,
           ];
-        })} empty="Sem reservas para esta jornada." />
+        })} empty="Sem reservas para esta jornada" />
       </Card>
 
       <Modal open={!!docsFor} title={`Documentos — ${docsFor ? E.userName(s, docsFor) : ''}`} onClose={() => setDocsFor(null)} footer={<Button onClick={() => setDocsFor(null)}>Fechar</Button>}>
@@ -185,12 +185,12 @@ export function FieldOps() {
             d ? (d.syncStatus === 'local' ? 'No telemóvel (por enviar)' : fmtDateTime(d.syncedAt ?? d.declaredAt)) : '—',
             d && d.syncStatus === 'sincronizado' && d.validationStatus === 'declarado' ? (
               <div key="a" className="flex gap-1">
-                <Button small onClick={() => act((x) => E.validateDecl(x, me.id, d.id), 'Declaração validada.')}>Validar</Button>
+                <Button small onClick={() => act((x) => E.validateDecl(x, me.id, d.id), 'Declaração validada')}>Validar</Button>
                 <Button small variant="secondary" onClick={() => { setCorr(d); setCorrReason(''); setCorrQty(Object.fromEntries(j.species.map((sp) => [sp, d.entries.find((e) => e.species === sp)?.quantity ?? 0]))); }}>Corrigir</Button>
               </div>
             ) : '—',
           ];
-        })} empty="Sem caçadores presentes." />
+        })} empty="Sem caçadores presentes" />
         <p className="text-xs text-stone-500 mt-2">“Zero abates” é uma declaração explícita do caçador. “Sem resposta” significa que o caçador esteve presente e não declarou nada nas 48 h seguintes.</p>
       </Card>
 
@@ -208,7 +208,7 @@ export function FieldOps() {
       <Modal open={!!corr} title="Corrigir declaração" onClose={() => setCorr(null)} footer={<>
         <Button variant="secondary" onClick={() => setCorr(null)}>Cancelar</Button>
         <Button disabled={!corrReason.trim()} onClick={() => {
-          if (act((x) => E.correctDecl(x, me.id, corr!.id, Object.entries(corrQty).map(([species, quantity]) => ({ species, quantity })), corrReason), 'Declaração corrigida.')) setCorr(null);
+          if (act((x) => E.correctDecl(x, me.id, corr!.id, Object.entries(corrQty).map(([species, quantity]) => ({ species, quantity })), corrReason), 'Declaração corrigida')) setCorr(null);
         }}>Guardar correção</Button>
       </>}>
         {corr && <>

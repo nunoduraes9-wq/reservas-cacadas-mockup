@@ -26,7 +26,7 @@ export function ClockRunner() {
 export function NetworkWatcher() {
   const act = useAct();
   useEffect(() => {
-    const on = () => act((d) => E.setOnline(d, true), 'Voltou a ter rede.');
+    const on = () => act((d) => E.setOnline(d, true), 'Voltou a ter rede');
     const off = () => act((d) => E.setOnline(d, false));
     if (!navigator.onLine) off();
     window.addEventListener('online', on);
@@ -119,11 +119,11 @@ export function DemoMenu() {
             <div className="flex gap-2">
               <Button small variant="secondary" disabled={!jid} onClick={() => {
                 const j = s.jornadas.find((x) => x.id === jid)!;
-                act((d) => E.advanceTo(d, Math.max(d.now, E.jornadaStart(j))), 'Relógio movido para o início da jornada.');
+                act((d) => E.advanceTo(d, Math.max(d.now, E.jornadaStart(j))), 'Relógio movido para o início da jornada');
               }}>Ir para a data da jornada (início)</Button>
               <Button small variant="secondary" disabled={!jid} onClick={() => {
                 const j = s.jornadas.find((x) => x.id === jid)!;
-                act((d) => E.advanceTo(d, Math.max(d.now, E.jornadaEnd(j) + MIN)), 'Relógio movido para o fim da jornada.');
+                act((d) => E.advanceTo(d, Math.max(d.now, E.jornadaEnd(j) + MIN)), 'Relógio movido para o fim da jornada');
               }}>Fim</Button>
             </div>
           </section>
@@ -151,7 +151,7 @@ export function DemoMenu() {
                     <div className="font-code">{p.reference}</div>
                     <div className="text-stone-400">{p.method === 'mbway' ? 'MB WAY' : 'Transferência'} · {eur(p.amount)} · {E.userName(s, b.hunterId)}</div>
                   </div>
-                  <Button small onClick={() => act((d) => E.confirmPayment(d, E.SYSTEM, p.id), 'Pagamento confirmado.')}>
+                  <Button small onClick={() => act((d) => E.confirmPayment(d, E.SYSTEM, p.id), 'Pagamento confirmado')}>
                     {p.method === 'mbway' ? 'Confirmar' : 'Recebida'}
                   </Button>
                 </div>

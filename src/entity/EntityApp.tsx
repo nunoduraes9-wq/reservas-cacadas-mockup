@@ -102,7 +102,7 @@ export function EntityRoutes() {
 export function H1({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 mb-6">
-      <h1 className="font-display text-[34px] leading-tight text-stone-900">{children}</h1>
+      <h1 className="font-display text-[36px] leading-tight text-stone-900">{children}</h1>
       {actions && <div className="flex gap-2">{actions}</div>}
     </div>
   );

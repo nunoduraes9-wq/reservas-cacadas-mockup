@@ -53,7 +53,7 @@ export const useStore = create<Store>()(
         try {
           for (const k of Object.keys(sessionStorage)) if (k.startsWith(FILTERS_KEY_PREFIX)) sessionStorage.removeItem(k);
         } catch { /* storage unavailable */ }
-        set({ s, toast: { text: 'Dados de demonstração repostos.', kind: 'ok' } });
+        set({ s, toast: { text: 'Dados de demonstração repostos', kind: 'ok' } });
       },
       notify: (text, kind = 'ok') => set({ toast: { text, kind } }),
     }),

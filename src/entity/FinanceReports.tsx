@@ -25,7 +25,7 @@ export function Resale() {
         <Table head={['Jornada', 'Vagas de revenda', 'Fila (FIFO)']} rows={open.map((j) => [
           `${fmtDate(j.date)} · ${E.getZone(s, j.zoneId).name}`, E.resaleSlots(s, j),
           E.pendingResales(s, j.id).map((b, i) => `${i + 1}. ${b.code} (${E.userName(s, b.hunterId)})`).join(' · '),
-        ])} empty="Sem vagas em revenda." />
+        ])} empty="Sem vagas em revenda" />
       </Card>
       <Card title="Cancelamentos pelos caçadores (por ordem de cancelamento)">
         <Table head={['#', 'Cancelada em', 'Reserva', 'Caçador', 'Jornada', 'Situação', 'Revendida a', 'Reembolso']} rows={cancelled.map((b, i) => {
@@ -35,7 +35,7 @@ export function Resale() {
           return [i + 1, fmtDateTime(b.cancelledAt!), <span key="c" className="font-code text-xs">{b.code}</span>, E.userName(s, b.hunterId),
             `${fmtDate(j.date)} · ${E.getZone(s, j.zoneId).name}`, <BookingChip key="s" b={b} />,
             to ? `${to.code} (${E.userName(s, to.hunterId)})` : '—', b.resaleStatus === 'aguarda_revenda' ? 'a decidir' : eur(t.refunds)];
-        })} empty="Sem cancelamentos." />
+        })} empty="Sem cancelamentos" />
       </Card>
       <Card title="Cancelamentos pela entidade">
         <Table head={['Reserva', 'Caçador', 'Jornada', 'Reembolso', 'Penalização']} rows={bookings.filter((b) => b.status === 'cancelada_pela_entidade').map((b) => {
@@ -81,7 +81,7 @@ export function Finance() {
           const n = jb.filter((b) => E.bookingLedger(s, b.id).some((l) => l.type === 'penalização_entidade')).length;
           return [`${fmtDate(j.date)} · ${E.getZone(s, j.zoneId).name}`, j.cancelledAt ? fmtDateTime(j.cancelledAt) : '—', n, eur(jt.refunds),
             <strong key="p">{n} × {eur(n ? jt.penalties / n : 0)} = {eur(jt.penalties)}</strong>];
-        })} empty="Nenhuma jornada cancelada." />
+        })} empty="Nenhuma jornada cancelada" />
       </Card>
       <Card title="Extrato por reserva" actions={
         <Select value={selB?.id ?? ''} onChange={(e) => setSel(e.target.value)} className="!w-auto" aria-label="Reserva">

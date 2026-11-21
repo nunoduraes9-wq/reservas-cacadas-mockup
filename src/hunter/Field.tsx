@@ -136,7 +136,7 @@ function FieldBooking({ b }: { b: Booking }) {
                 <span className="flex items-center gap-3 text-[15px] text-stone-900"><SpeciesSeal species={sp} />{speciesLabel(sp)}</span>
                 <div className="flex items-center gap-3">
                   <button type="button" aria-label={`Menos ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: Math.max(0, (qty[sp] ?? 0) - 1) })} className="h-11 w-11 rounded-full border border-stone-900/15 bg-white flex items-center justify-center text-stone-700 hover:bg-stone-100 active:scale-[0.97] transition-[background-color,transform] duration-150"><Minus aria-hidden size={18} strokeWidth={1.5} /></button>
-                  <span className="w-8 text-center font-display text-[26px] tabular-nums text-stone-900" aria-live="polite">{qty[sp] ?? 0}</span>
+                  <span className="w-8 text-center font-display text-[28px] tabular-nums text-stone-900" aria-live="polite">{qty[sp] ?? 0}</span>
                   <button type="button" aria-label={`Mais ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: (qty[sp] ?? 0) + 1 })} className="h-11 w-11 rounded-full bg-mato-700 flex items-center justify-center text-white hover:bg-mato-800 active:scale-[0.97] transition-[background-color,transform] duration-150"><Plus aria-hidden size={18} strokeWidth={1.5} /></button>
                 </div>
               </div>
@@ -153,7 +153,7 @@ function FieldBooking({ b }: { b: Booking }) {
             {!s.online && <p className="text-xs text-amber-800">Sem rede: a declaração fica guardada no telemóvel e será enviada quando houver rede.</p>}
             <Button className="w-full" disabled={!loc || (!zero && total === 0)} onClick={() => {
               act((d) => { E.declareHarvest(d, me.id, b.id, zero ? [] : entries, zero, loc!); },
-                s.online ? 'Declaração enviada.' : zero ? 'Zero abates — guardado no telemóvel' : 'Guardado no telemóvel — será enviado quando houver rede');
+                s.online ? 'Declaração enviada' : zero ? 'Zero abates — guardado no telemóvel' : 'Guardado no telemóvel — será enviado quando houver rede');
             }}>{zero ? 'Declarar zero abates' : 'Guardar declaração'}</Button>
           </div>
         </Card>

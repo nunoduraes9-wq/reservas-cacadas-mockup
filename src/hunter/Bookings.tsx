@@ -32,16 +32,16 @@ export function MyBookings() {
       <PageHead title="As minhas reservas" />
       <div className="px-4">
         <Tabs<Tab> value={tab} onChange={(t) => setParams({ tab: t })} tabs={[
-          { id: 'proximas', label: `Próximas (${upcoming.length})` },
-          { id: 'pendentes', label: `Pendentes (${pending.length})` },
-          { id: 'candidaturas', label: `Candidaturas (${apps.length})` },
+          { id: 'proximas', label: <>Próximas <Count n={upcoming.length} /></> },
+          { id: 'pendentes', label: <>Pendentes <Count n={pending.length} /></> },
+          { id: 'candidaturas', label: <>Candidaturas <Count n={apps.length} /></> },
           { id: 'historico', label: 'Histórico' },
         ]} />
       </div>
       <div className="p-4 space-y-3">
-        {tab === 'proximas' && (upcoming.length ? upcoming.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem reservas próximas.</Empty>)}
-        {tab === 'pendentes' && (pending.length ? pending.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem pagamentos pendentes.</Empty>)}
-        {tab === 'historico' && (history.length ? history.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem histórico.</Empty>)}
+        {tab === 'proximas' && (upcoming.length ? upcoming.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem reservas próximas</Empty>)}
+        {tab === 'pendentes' && (pending.length ? pending.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem pagamentos pendentes</Empty>)}
+        {tab === 'historico' && (history.length ? history.map((b) => <BookingRow key={b.id} b={b} />) : <Empty>Sem histórico</Empty>)}
         {tab === 'candidaturas' && (apps.length ? apps.map((a) => {
           const j = E.getJornada(s, a.jornadaId);
           const z = E.getZone(s, j.zoneId);
@@ -65,11 +65,13 @@ export function MyBookings() {
               </div>
             </div>
           );
-        }) : <Empty>Sem candidaturas a sorteios.</Empty>)}
+        }) : <Empty>Sem candidaturas a sorteios</Empty>)}
       </div>
     </div>
   );
 }
+
+const Count = ({ n }: { n: number }) => <span className="ml-0.5 text-stone-400 tabular-nums font-normal">{n}</span>;
 
 function BookingRow({ b }: { b: Booking }) {
   const s = useS();
@@ -82,7 +84,7 @@ function BookingRow({ b }: { b: Booking }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="font-medium text-stone-900 leading-snug">{z.name}</div>
-          <div className="font-medium tabular-nums whitespace-nowrap">{eur(b.totalPaid)}</div>
+          <div className="font-display text-[20px] leading-tight text-stone-900 whitespace-nowrap">{eur(b.totalPaid)}</div>
         </div>
         <div className="flex items-center gap-1.5 text-sm text-stone-600 mt-0.5"><SpeciesGlyphs species={j.species} /><span>{j.species.map(speciesLabel).join(', ')} · <span className="font-code text-xs">{j.startTime}</span></span></div>
         <div className="mt-2 flex items-center justify-between gap-2">
@@ -211,7 +213,7 @@ export function BookingDetail() {
       <Modal open={complaintOpen} title="Abrir reclamação" onClose={() => setComplaintOpen(false)} footer={<>
         <Button variant="secondary" onClick={() => setComplaintOpen(false)}>Cancelar</Button>
         <Button onClick={() => {
-          if (act((d) => { E.addComplaint(d, me.id, { kind: 'reclamação', bookingId: b.id, fromUserId: me.id, subject, text }); }, 'Reclamação enviada à administração.')) { setComplaintOpen(false); setSubject(''); setText(''); }
+          if (act((d) => { E.addComplaint(d, me.id, { kind: 'reclamação', bookingId: b.id, fromUserId: me.id, subject, text }); }, 'Reclamação enviada à administração')) { setComplaintOpen(false); setSubject(''); setText(''); }
         }}>Enviar</Button>
       </>}>
         <Field label="Assunto"><Input value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>
