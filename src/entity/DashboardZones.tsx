@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAct } from '../store/store';
@@ -11,7 +11,7 @@ import { SpeciesSearch } from '../ui/SpeciesSearch';
 import { SpeciesSeal } from '../ui/SpeciesArt';
 import { Button, Card, Chip, Field, Figure, Input, JornadaChip, Select, Stat, Table, Textarea, cap, cx } from '../ui/ui';
 import { MapView } from '../ui/MapView';
-import { icnfZoneByProcess, processNumber } from '../ui/icnf';
+import { icnfZoneByProcess, processNumber, searchIcnfZones, type IcnfZone } from '../ui/icnf';
 import { speciesLabel } from '../ui/helpers';
 import { H1, useScope } from './EntityApp';
 import type { Zone } from '../domain/types';
@@ -136,36 +136,43 @@ export function ZoneEditor() {
   const existing = allZones.find((z) => z.id === id);
   const blank: Zone = {
     id: 'nova', entityId: entity.id, name: '', processCode: '', type: entity.type, region: 'Alentejo', municipality: '',
-    perimeter: [[38.6, -8.0], [38.62, -7.95], [38.58, -7.93], [38.57, -7.99]], meetingPoint: { lat: 38.6, lng: -7.96, description: '' },
+    perimeter: [], meetingPoint: { lat: 39.5, lng: -8.0, description: '' },
     species: [], calendar: [], modalities: [], photos: ['Paisagem geral'], rules: '', access: '', includedServices: [], validationStatus: 'pendente',
   };
   const [z, setZ] = useState<Zone>(existing ?? blank);
-  const [geo, setGeo] = useState(JSON.stringify(z.perimeter));
+  const [geo, setGeo] = useState(z.perimeter.length ? JSON.stringify(z.perimeter) : '');
   const [geoErr, setGeoErr] = useState('');
   const [icnfMsg, setIcnfMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [icnfBusy, setIcnfBusy] = useState(false);
+  // What a click on the map does: pick the official zone (new zones) or move the meeting point.
+  const [mapMode, setMapMode] = useState<'zona' | 'encontro'>(existing ? 'encontro' : 'zona');
+  const [lastIcnfName, setLastIcnfName] = useState('');
   if (id !== 'nova' && !existing) return <p>Zona não encontrada.</p>;
-  /** Fills name, type and perimeter from the ICNF register, using the process number. */
-  const fetchIcnf = async () => {
-    const n = processNumber(z.processCode);
+  /** Fills name, process code, type and perimeter from an official ICNF zone. */
+  const applyIcnf = (found: IcnfZone) => {
+    if (!found.ring) { setIcnfMsg({ ok: false, text: `O ICNF não devolveu o perímetro de ${found.name}.` }); return; }
+    const ring = found.ring;
+    const lat = Math.round((ring.reduce((a, q) => a + q[0], 0) / ring.length) * 1e5) / 1e5;
+    const lng = Math.round((ring.reduce((a, q) => a + q[1], 0) / ring.length) * 1e5) / 1e5;
+    // The official name replaces an empty name or one that came from an earlier pick on the map.
+    setZ((cur) => ({ ...cur, name: !cur.name.trim() || cur.name === lastIcnfName ? found.name : cur.name, processCode: `${found.process}-ICNF`, type: found.type === 'ZCT' ? 'turística' : 'municipal',
+      perimeter: ring, meetingPoint: { ...cur.meetingPoint, lat, lng } }));
+    setLastIcnfName(found.name);
+    setGeo(JSON.stringify(ring));
+    setGeoErr('');
+    setMapMode('encontro');
+    setIcnfMsg({ ok: true, text: `${found.name} (${found.type}, processo ${found.process}): perímetro oficial carregado. Agora clique no mapa para pôr o ponto de encontro no sítio certo.` });
+  };
+  const loadByProcess = async (n: number | null) => {
     if (!n) { setIcnfMsg({ ok: false, text: 'Escreva primeiro o número de processo (ex.: 2540).' }); return; }
     setIcnfBusy(true);
     setIcnfMsg(null);
     try {
       const found = await icnfZoneByProcess(n);
       if (!found) setIcnfMsg({ ok: false, text: `O ICNF não tem nenhuma zona com o processo ${n}. As zonas de exemplo do mockup são fictícias.` });
-      else {
-        const ring = found.ring && found.ring.length >= 3 ? found.ring : z.perimeter;
-        const lat = ring.reduce((a, q) => a + q[0], 0) / ring.length;
-        const lng = ring.reduce((a, q) => a + q[1], 0) / ring.length;
-        setZ({ ...z, name: z.name.trim() || found.name, type: found.type === 'ZCT' ? 'turística' : 'municipal', perimeter: ring,
-          meetingPoint: { ...z.meetingPoint, lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 } });
-        setGeo(JSON.stringify(ring));
-        setGeoErr('');
-        setIcnfMsg({ ok: true, text: `Encontrada no ICNF: ${found.name} (${found.type}). Perímetro oficial carregado; confirme o ponto de encontro.` });
-      }
+      else applyIcnf(found);
     } catch {
-      setIcnfMsg({ ok: false, text: 'Não foi possível falar com o ICNF (sem rede?). Pode desenhar ou carregar o perímetro à mão.' });
+      setIcnfMsg({ ok: false, text: 'Não foi possível falar com o ICNF (sem rede?). Pode carregar o perímetro à mão.' });
     } finally {
       setIcnfBusy(false);
     }
@@ -196,8 +203,7 @@ export function ZoneEditor() {
             <Field label="Nome"><Input value={z.name} onChange={(e) => upd('name', e.target.value)} /></Field>
             <Field label="Código de processo"><Input value={z.processCode} onChange={(e) => upd('processCode', e.target.value)} placeholder="2540-ICNF" /></Field>
             <div className="col-span-2 -mt-1">
-              <Button small variant="secondary" disabled={icnfBusy || !s.online} onClick={fetchIcnf}>{icnfBusy ? 'A consultar o ICNF…' : 'Ir buscar os dados ao ICNF'}</Button>
-              {icnfMsg && <p className={cx('text-xs mt-1.5', icnfMsg.ok ? 'text-mato-800' : 'text-amber-900')} role="status">{icnfMsg.text}</p>}
+              <Button small variant="secondary" disabled={icnfBusy || !s.online} onClick={() => loadByProcess(processNumber(z.processCode))}>{icnfBusy ? 'A consultar o ICNF…' : 'Ir buscar os dados ao ICNF'}</Button>
             </div>
             <Field label="Tipo"><Select value={z.type} onChange={(e) => upd('type', e.target.value as Zone['type'])}><option value="municipal">municipal</option><option value="turística">turística</option></Select></Field>
             <Field label="Região"><Select value={z.region} onChange={(e) => upd('region', e.target.value)}>{REGIONS.map((r) => <option key={r}>{r}</option>)}</Select></Field>
@@ -214,20 +220,40 @@ export function ZoneEditor() {
             <Field label="Fotografias (legendas, separadas por vírgulas)" hint="Simulação: as fotografias são marcadores de posição."><Input value={z.photos.join(', ')} onChange={(e) => upd('photos', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} /></Field>
           </div>
         </Card>
-        <Card title="Mapa: perímetro e ponto de encontro">
-          <MapView height={300} icnf onPick={(lat, lng) => upd('meetingPoint', { ...z.meetingPoint, lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 })}
-            shapes={{ polygons: [{ points: z.perimeter }], markers: [{ at: [z.meetingPoint.lat, z.meetingPoint.lng], label: 'Ponto de encontro' }] }} />
-          <p className="text-xs text-stone-500 mt-1">Clique no mapa para mover o ponto de encontro. A camada "Zonas de caça (ICNF)" mostra os limites oficiais das zonas vizinhas.</p>
-          <div className="grid grid-cols-2 gap-3 mt-2">
-            <Field label="Ponto de encontro — descrição"><Input value={z.meetingPoint.description} onChange={(e) => upd('meetingPoint', { ...z.meetingPoint, description: e.target.value })} /></Field>
-            <div className="text-xs text-stone-600 pt-6">{z.meetingPoint.lat}, {z.meetingPoint.lng}</div>
+        <Card title="Mapa da zona">
+          <IcnfSearch disabled={!s.online} onPick={(zn) => loadByProcess(zn.process)} />
+          <div className="inline-flex rounded-lg border border-stone-900/10 bg-white p-0.5 text-sm mt-3 mb-2" role="group" aria-label="O que faz um clique no mapa">
+            {([['zona', 'Escolher a zona'], ['encontro', 'Ponto de encontro']] as const).map(([k, label]) => (
+              <button key={k} onClick={() => setMapMode(k)} aria-pressed={mapMode === k}
+                className={cx('h-8 px-3 rounded-md transition-colors duration-150', mapMode === k ? 'bg-stone-100 text-stone-900 font-medium' : 'text-stone-500 hover:text-stone-900')}>{label}</button>
+            ))}
           </div>
-          <Field label="Perímetro (GeoJSON Polygon ou [[lat, lng], …])" error={geoErr}>
-            <Textarea rows={4} className="font-code text-xs" value={geo} onChange={(e) => applyGeo(e.target.value)} />
-          </Field>
-          <Field label="Carregar ficheiro GeoJSON">
-            <Input type="file" accept=".json,.geojson" onChange={async (e) => { const f = e.target.files?.[0]; if (f) applyGeo(await f.text()); }} />
-          </Field>
+          <MapView height={340} icnf="on"
+            onIcnfPick={mapMode === 'zona' && s.online ? applyIcnf : undefined}
+            onPick={mapMode === 'encontro' ? (lat, lng) => upd('meetingPoint', { ...z.meetingPoint, lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 }) : undefined}
+            fitTo={z.perimeter.length < 3 ? [[36.95, -9.5], [42.15, -6.2]] : undefined}
+            shapes={z.perimeter.length < 3 ? {} : { polygons: [{ points: z.perimeter, label: z.name || 'Perímetro' }], markers: [{ at: [z.meetingPoint.lat, z.meetingPoint.lng], label: 'Ponto de encontro' }] }} />
+          <p className="text-xs text-stone-500 mt-1.5">
+            {mapMode === 'zona'
+              ? 'Aproxime o mapa até à sua zona (limites a castanho) e clique dentro dela: o nome, o processo, o tipo e o perímetro ficam preenchidos.'
+              : 'Clique no mapa para pôr o ponto de encontro. Os caçadores só o veem depois da reserva confirmada.'}
+          </p>
+          {icnfMsg && <p className={cx('text-sm mt-2 rounded-lg px-3 py-2', icnfMsg.ok ? 'bg-mato-50 text-mato-900' : 'bg-amber-50 text-amber-900')} role="status">{icnfMsg.text}</p>}
+          <div className="grid grid-cols-2 gap-3 mt-3">
+            <Field label="Ponto de encontro (descrição)"><Input value={z.meetingPoint.description} onChange={(e) => upd('meetingPoint', { ...z.meetingPoint, description: e.target.value })} /></Field>
+            <div className="text-xs text-stone-600 pt-6 font-code">{z.meetingPoint.lat}, {z.meetingPoint.lng}</div>
+          </div>
+          <details className="mt-3 text-sm">
+            <summary className="cursor-pointer text-stone-600 hover:text-stone-900">A zona não está no ICNF? Carregar ou editar o perímetro à mão</summary>
+            <div className="mt-2 space-y-2">
+              <Field label="Perímetro (GeoJSON Polygon ou [[lat, lng], …])" error={geoErr}>
+                <Textarea rows={4} className="font-code text-xs" value={geo} onChange={(e) => applyGeo(e.target.value)} />
+              </Field>
+              <Field label="Carregar ficheiro GeoJSON">
+                <Input type="file" accept=".json,.geojson" onChange={async (e) => { const f = e.target.files?.[0]; if (f) applyGeo(await f.text()); }} />
+              </Field>
+            </div>
+          </details>
         </Card>
       </div>
       <SpeciesCalendarEditor z={z} onChange={(species, calendar) => setZ({ ...z, species, calendar })} />
@@ -309,5 +335,42 @@ function DayMonthInput({ value, onChange, label }: { value: string; onChange: (m
       onBlur={() => setBad(!parse(text))}
       className={cx('w-[4.5rem] h-9 rounded-lg border bg-white text-center font-code text-sm tabular-nums text-stone-900 focus:outline-none focus:ring-2 focus:ring-mato-600/40',
         bad ? 'border-red-600' : 'border-stone-900/15 focus:border-mato-600')} />
+  );
+}
+
+/** Search box over the ICNF register: by name ("Alenquer") or by process number ("2540"). */
+function IcnfSearch({ onPick, disabled }: { onPick: (z: IcnfZone) => void; disabled?: boolean }) {
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState<IcnfZone[] | null>(null);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    if (q.trim().length < 2) { setResults(null); return; }
+    let alive = true;
+    const t = setTimeout(() => {
+      searchIcnfZones(q)
+        .then((r) => { if (alive) { setResults(r); setErr(''); } })
+        .catch(() => { if (alive) setErr('Não foi possível pesquisar no ICNF.'); });
+    }, 300);
+    return () => { alive = false; clearTimeout(t); };
+  }, [q]);
+  return (
+    <div className="relative">
+      <Field label="Procurar a zona no ICNF" hint="Pelo nome (ex.: Alenquer) ou pelo número de processo (ex.: 2540).">
+        <Input type="search" value={q} disabled={disabled} onChange={(e) => setQ(e.target.value)} placeholder="Nome da zona ou n.º de processo" />
+      </Field>
+      {err && <p className="text-xs text-amber-900 mt-1">{err}</p>}
+      {results && (
+        <ul className="absolute z-[600] left-0 right-0 mt-1 max-h-64 overflow-auto rounded-xl border border-stone-900/10 bg-white py-1 shadow-[0_8px_24px_rgba(31,27,22,0.12)]" aria-label="Zonas encontradas">
+          {results.length === 0 && <li className="px-3 py-2 text-sm text-stone-500">Nenhuma zona do ICNF com "{q.trim()}".</li>}
+          {results.map((r) => (
+            <li key={r.process}>
+              <button type="button" className="w-full text-left px-3 py-2 text-sm hover:bg-mato-50" onClick={() => { onPick(r); setQ(''); setResults(null); }}>
+                {r.name}<span className="block text-xs text-stone-500">Processo {r.process} · {r.type}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

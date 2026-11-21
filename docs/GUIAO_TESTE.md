@@ -76,7 +76,7 @@ Durante as tarefas:
 | G3 | "A jornada de 22/11 é por sorteio e as candidaturas já fecharam. Faça o sorteio e diga-me quem ficou com lugar." | Realiza o sorteio e explica: residentes primeiro, depois os outros, e 4 suplentes. | A regra dos residentes faz sentido? Precisa de mostrar a alguém como o sorteio foi feito (a semente)? |
 | G4 | "Quanto é que a câmara vai receber da jornada de 26/11?" | Encontra em Financeiro (ou Relatórios) o valor da entidade (95% do preço base por reserva). | A comissão de 5% para a entidade é aceitável? Falta alguma informação para a contabilidade? |
 | G6 | "Na jornada de coelho de 17/12, os residentes do concelho pagam 30 € e há almoço a 12 €. Configure isso." | Preço para residentes 30,00 € e extra "Almoço no local" 12,00 €, guardado. | Encontra "Preços próprios e extras"? Que outros extras ofereceria? |
-| G7 | "Vai registar uma zona nova cujo processo no ICNF é o 2540. Comece a ficha." | Usa "Ir buscar os dados ao ICNF" e vê o perímetro oficial no mapa. | Conhece o número de processo de cor? Confia no perímetro do ICNF? |
+| G7 | "Vai registar na app a ZCM de Alenquer. Comece a ficha da zona." | Encontra a zona no mapa (ou pela pesquisa), clica nela e vê o perímetro oficial preenchido. | Conhece o número de processo de cor? Confia no perímetro do ICNF? |
 | G5 | "Hoje há jornada na Ribeira. O caçador Ana chegou: registe a presença dela com o QR." | Terreno > Ler QR > Ana aparece como "Presente". | Faria isto no telemóvel ou no papel? Quem faz isto no terreno: o gestor, um guarda, o guia? |
 
 ## Perguntas no fim (10 min)

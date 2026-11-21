@@ -81,7 +81,7 @@ Comece com **Repor dados de demonstração**.
 - **Reservar para amigos, com almoço.** Bruno > Perfil > Amigos > Sincronizar contactos (no PC usa uma agenda de exemplo; no Android abre a agenda verdadeira). Depois, jornada de 26/11 > Reservar > Continuar > marque a Ana e a Carla e o almoço para quem quiser. Um só pagamento e uma senha para cada um. O Eduardo aparece bloqueado (seguro caducado).
 - **Preço para residentes.** A jornada de coelho-bravo de 17/12 (Vale Fictício) custa 52,50 € ao público e 31,50 € a residentes: compare a Ana com a Carla.
 - **Documentos lidos sozinhos.** Eduardo > a jornada de 26/11 diz "Atualize a licença ou o seguro". Perfil > Carregar documento > Seguro > exemplo *caducado* (rejeitado) e depois *válido* (verificado, com a validade lida do documento). A reserva fica disponível.
-- **Mapa do ICNF.** Em qualquer mapa, ligue "Zonas de caça (ICNF)" e toque numa zona para ver o nome e o número de processo. Marta > Zonas > Nova zona > código de processo `2540` > *Ir buscar os dados ao ICNF*: vem o nome e o perímetro oficial da ZCM de Alenquer.
+- **Mapa do ICNF.** Em qualquer mapa, ligue "Zonas de caça (ICNF)" e toque numa zona para ver o nome e o número de processo. Marta > Zonas > Nova zona: aproxime o mapa até uma zona (limites a castanho) e clique dentro dela, ou escreva "Alenquer" em *Procurar a zona no ICNF*. O nome, o processo, o tipo e o perímetro oficial ficam preenchidos; a seguir, um clique no mapa põe o ponto de encontro.
 - **Preços e extras da entidade.** Marta > Jornadas > Nova jornada > "Preços próprios e extras".
 - **Sugestões.** Caçador > Perfil > Reclamações e sugestões; entidade > Sugestões. A administração responde em Reclamações e sugestões.
 

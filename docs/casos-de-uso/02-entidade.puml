@@ -9,7 +9,7 @@ actor "ICNF" as ICNF <<externo>>
 rectangle "Portal da entidade" {
   usecase "UC-E01\nConsultar painel" as E01
   usecase "UC-E02\nCriar ou editar zona" as E02
-  usecase "UC-E03\nImportar nome e perímetro\ndo ICNF pelo processo" as E03
+  usecase "UC-E03\nEscolher a zona no mapa\ndo ICNF (clique, nome ou\nprocesso): perímetro automático" as E03
   usecase "UC-E04\nDefinir calendário de\ncaça por espécie" as E04
   usecase "UC-E05\nCriar e publicar jornada" as E05
   usecase "UC-E06\nVerificar a data no\ncalendário da zona" as E06

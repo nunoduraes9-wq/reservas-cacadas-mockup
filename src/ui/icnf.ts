@@ -44,23 +44,42 @@ async function query(params: Record<string, string>) {
   return data.features as { attributes: { num_def: number; fig_ord: string; desig_fig: string }; geometry?: { rings: number[][][] } }[];
 }
 
-const toZone = (f: Awaited<ReturnType<typeof query>>[number]): IcnfZone => ({ process: f.attributes.num_def, type: f.attributes.fig_ord, name: f.attributes.desig_fig });
+type Feature = Awaited<ReturnType<typeof query>>[number];
 
-/** Que zona de caça oficial há neste ponto (ou null se não houver). */
-export async function icnfZoneAt(lat: number, lng: number): Promise<IcnfZone | null> {
-  const f = await query({ geometry: `${lng},${lat}`, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', returnGeometry: 'false' });
-  return f[0] ? toZone(f[0]) : null;
-}
-
-/** Zona pelo número de processo, com o perímetro (o maior anel, simplificado a ~200 pontos). */
-export async function icnfZoneByProcess(process: number): Promise<IcnfZone | null> {
-  const f = await query({ where: `num_def=${Math.trunc(process)}`, returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0005' });
-  if (!f[0]) return null;
-  const rings = f[0].geometry?.rings ?? [];
+/** O maior anel do polígono, simplificado a ~200 pontos e em [lat, lng]. */
+function withRing(f: Feature): IcnfZone {
+  const rings = f.geometry?.rings ?? [];
   const biggest = rings.reduce<number[][]>((a, b) => (b.length > a.length ? b : a), []);
   const step = Math.max(1, Math.ceil(biggest.length / 200));
   const ring = biggest.filter((_, i) => i % step === 0).map(([x, y]) => [y, x] as [number, number]);
-  return { ...toZone(f[0]), ring };
+  return { ...toZone(f), ...(ring.length >= 3 ? { ring } : {}) };
+}
+
+const toZone = (f: Feature): IcnfZone => ({ process: f.attributes.num_def, type: f.attributes.fig_ord, name: f.attributes.desig_fig });
+const SHAPE = { returnGeometry: 'true', outSR: '4326', maxAllowableOffset: '0.0005' };
+
+/** Que zona de caça oficial há neste ponto (ou null). Com `shape`, traz também o perímetro. */
+export async function icnfZoneAt(lat: number, lng: number, shape = false): Promise<IcnfZone | null> {
+  const f = await query({ geometry: `${lng},${lat}`, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects',
+    ...(shape ? SHAPE : { returnGeometry: 'false' }) });
+  if (!f[0]) return null;
+  return shape ? withRing(f[0]) : toZone(f[0]);
+}
+
+/** Zona pelo número de processo, com o perímetro. */
+export async function icnfZoneByProcess(process: number): Promise<IcnfZone | null> {
+  const f = await query({ where: `num_def=${Math.trunc(process)}`, ...SHAPE });
+  return f[0] ? withRing(f[0]) : null;
+}
+
+/** Procura zonas pelo nome ou pelo número de processo (até 8 resultados, sem perímetro). */
+export async function searchIcnfZones(term: string): Promise<IcnfZone[]> {
+  const clean = term.trim().replace(/['%_\\]/g, ' ').replace(/\s+/g, ' ').toUpperCase();
+  if (clean.length < 2) return [];
+  const num = /^\d+$/.test(clean) ? Number(clean) : null;
+  const where = num !== null ? `num_def=${num}` : `UPPER(desig_fig) LIKE '%${clean}%'`;
+  const f = await query({ where, returnGeometry: 'false', orderByFields: 'desig_fig', resultRecordCount: '8' });
+  return f.map(toZone);
 }
 
 /** "9101-ICNF", "9101" ou "ZCM 9101" → 9101. */

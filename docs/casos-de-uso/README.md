@@ -51,7 +51,7 @@ Os casos de uso com fundo branco e a marca «produto» ainda não existem no moc
 |---|---|---|
 | UC-E01 | Consultar o painel | Mockup |
 | UC-E02 | Criar ou editar zona | Mockup |
-| UC-E03 | Importar nome, tipo e perímetro do ICNF pelo número de processo | Mockup (serviço real do ICNF) |
+| UC-E03 | Escolher a zona no mapa do ICNF (clicar nela, ou procurar pelo nome ou pelo processo): nome, processo, tipo e perímetro preenchidos sozinhos | Mockup (serviço real do ICNF) |
 | UC-E04 | Definir o calendário de caça de cada espécie | Mockup |
 | UC-E05 | Criar e publicar jornada | Mockup |
 | UC-E06 | Verificar a data no calendário da zona | Mockup |

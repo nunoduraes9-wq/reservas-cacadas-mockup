@@ -679,6 +679,7 @@ export function saveZone(s: AppState, actor: string, input: Zone) {
   requireOnline(s);
   // One calendar entry per species of the zone, no orphans.
   const z: Zone = { ...input, calendar: input.species.map((sp) => input.calendar?.find((c) => c.species === sp) ?? defaultCalendar(sp)) };
+  if (!z.perimeter || z.perimeter.length < 3) fail('Falta o perímetro: escolha a zona no mapa do ICNF ou carregue o GeoJSON.');
   for (const c of z.calendar) {
     const name = speciesLabel(c.species);
     if (!isValidDayMonth(c.from) || !isValidDayMonth(c.to)) fail(`${name}: indique o início e o fim do período no formato dd/mm.`);

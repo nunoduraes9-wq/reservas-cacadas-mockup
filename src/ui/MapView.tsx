@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { IcnfTiles, icnfZoneAt } from './icnf';
+import { IcnfTiles, icnfZoneAt, type IcnfZone } from './icnf';
 
 export interface MapShape {
   polygons?: { points: [number, number][]; color?: string; label?: string }[];
@@ -14,13 +14,20 @@ export interface MapShape {
  * drawn on a plain background with a notice, so the map never blocks a flow.
  * With `icnf`, the official hunting zones of the ICNF can be switched on in the layer control
  * ("on" shows them from the start); clicking the map then says which official zone is there.
+ * With `onIcnfPick`, clicking inside an official zone hands over that zone with its perimeter.
  */
-export function MapView({ shapes, height = 220, onPick, fitTo, className, icnf }: { shapes: MapShape; height?: number; onPick?: (lat: number, lng: number) => void; fitTo?: [number, number][]; className?: string; icnf?: boolean | 'on' }) {
+export function MapView({ shapes, height = 220, onPick, onIcnfPick, fitTo, className, icnf }: {
+  shapes: MapShape; height?: number; onPick?: (lat: number, lng: number) => void; onIcnfPick?: (z: IcnfZone) => void;
+  fitTo?: [number, number][]; className?: string; icnf?: boolean | 'on';
+}) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
   const pickRef = useRef(onPick);
   pickRef.current = onPick;
+  const icnfPickRef = useRef(onIcnfPick);
+  icnfPickRef.current = onIcnfPick;
+  const officialRef = useRef<IcnfTiles | null>(null);
   const [tilesFailed, setTilesFailed] = useState(false);
   const key = JSON.stringify(shapes);
   const fitKey = JSON.stringify(fitTo ?? null);
@@ -37,27 +44,37 @@ export function MapView({ shapes, height = 220, onPick, fitTo, className, icnf }
     tiles.addTo(m);
     if (icnf) {
       const official = new IcnfTiles();
+      officialRef.current = official;
       if (icnf === 'on') official.addTo(m);
-      L.control.layers(undefined, { 'Zonas de caça (ICNF)': official }, { collapsed: height < 260, position: 'topright' }).addTo(m);
+      L.control.layers(undefined, { 'Zonas de caça (ICNF)': official }, { collapsed: icnf === 'on' || height < 260, position: 'topright' }).addTo(m);
       m.on('click', async (e: L.LeafletMouseEvent) => {
-        if (pickRef.current || !m.hasLayer(official)) return;
-        const popup = L.popup().setLatLng(e.latlng).setContent('A consultar o ICNF…').openOn(m);
+        const take = icnfPickRef.current;
+        if ((pickRef.current && !take) || !m.hasLayer(official)) return;
+        const popup = L.popup().setLatLng(e.latlng).setContent(take ? 'A carregar a zona do ICNF…' : 'A consultar o ICNF…').openOn(m);
         try {
-          const z = await icnfZoneAt(e.latlng.lat, e.latlng.lng);
-          popup.setContent(z ? `<strong>${z.name}</strong><br>Processo ${z.process} · ${z.type}` : 'Sem zona de caça oficial neste ponto.');
+          const z = await icnfZoneAt(e.latlng.lat, e.latlng.lng, !!take);
+          popup.setContent(z ? `<strong>${z.name}</strong><br>Processo ${z.process} · ${z.type}${take ? '<br>Perímetro carregado.' : ''}` : 'Sem zona de caça oficial neste ponto.');
+          if (z && take) take(z);
         } catch {
           popup.setContent('Não foi possível consultar o ICNF (sem rede?).');
         }
       });
     }
     layer.current = L.layerGroup().addTo(m);
-    m.on('click', (e: L.LeafletMouseEvent) => pickRef.current?.(e.latlng.lat, e.latlng.lng));
+    m.on('click', (e: L.LeafletMouseEvent) => { if (!icnfPickRef.current) pickRef.current?.(e.latlng.lat, e.latlng.lng); });
     map.current = m;
     return () => {
       m.remove();
       map.current = null;
     };
   }, []);
+
+  // Choosing a zone needs the official layer visible.
+  useEffect(() => {
+    const m = map.current;
+    const o = officialRef.current;
+    if (m && o && onIcnfPick && !m.hasLayer(o)) o.addTo(m);
+  }, [onIcnfPick]);
 
   useEffect(() => {
     const m = map.current;
