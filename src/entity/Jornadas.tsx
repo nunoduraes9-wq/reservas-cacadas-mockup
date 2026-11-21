@@ -63,7 +63,7 @@ export function JornadasPage() {
           <div className="grid grid-cols-7 gap-1">
             {cells.map((d, i) => (
               <div key={i} className={cx('min-h-[96px] rounded-lg border p-1.5 text-xs', !d ? 'bg-transparent border-transparent' : d === ymd(s.now) ? 'border-mato-700 ring-1 ring-mato-700 bg-white' : 'border-stone-900/[0.08] bg-white')}>
-                {d && <div className={cx('font-serif text-[15px] leading-none mb-1', d === ymd(s.now) ? 'text-mato-800' : 'text-stone-500')}>{Number(d.slice(8))}</div>}
+                {d && <div className={cx('font-display text-[15px] leading-none mb-1', d === ymd(s.now) ? 'text-mato-800' : 'text-stone-500')}>{Number(d.slice(8))}</div>}
                 {d && jornadas.filter((j) => j.date === d).map((j) => (
                   <Link key={j.id} to={`/e/inscritos?j=${j.id}`} className={cx('block truncate rounded-md pl-1.5 pr-1 py-0.5 mt-1 border-l-2 transition-colors duration-150', j.status === 'cancelada' ? 'border-red-600 bg-stone-50 text-stone-400 line-through' : j.status === 'rascunho' ? 'border-stone-300 bg-stone-50 text-stone-500' : 'border-mato-700 bg-mato-50 text-stone-800 hover:bg-mato-100')}
                     title={`${E.getZone(s, j.zoneId).name} — ${j.species.join(', ')}`}>

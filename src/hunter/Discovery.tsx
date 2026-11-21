@@ -26,7 +26,7 @@ export function ZoneMap({ zone, height = 200, extraMarker }: { zone: Zone; heigh
           polygons: [{ points: zone.perimeter, label: `Perímetro · processo ${zone.processCode}` }],
           markers: [{ at: [zone.meetingPoint.lat, zone.meetingPoint.lng], label: `Ponto de encontro: ${zone.meetingPoint.description}` }, ...(extraMarker ? [extraMarker] : [])],
         }} />
-        <p className="flex items-start gap-1.5 text-xs text-stone-600 mt-2"><MapPin aria-hidden size={14} strokeWidth={1.5} className="mt-0.5 flex-none text-mato-700" /><span>Ponto de encontro: {zone.meetingPoint.description} ({zone.meetingPoint.lat.toFixed(4)}, <span className="font-mono">{zone.meetingPoint.lng.toFixed(4)}</span>)</span></p>
+        <p className="flex items-start gap-1.5 text-xs text-stone-600 mt-2"><MapPin aria-hidden size={14} strokeWidth={1.5} className="mt-0.5 flex-none text-mato-700" /><span>Ponto de encontro: {zone.meetingPoint.description} ({zone.meetingPoint.lat.toFixed(4)}, <span className="font-code">{zone.meetingPoint.lng.toFixed(4)}</span>)</span></p>
       </div>
     );
   }
@@ -57,8 +57,8 @@ export function ZonePage() {
           <ChevronLeft aria-hidden size={18} strokeWidth={1.5} />Voltar
         </Link>
         <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
-          <div className="text-xs text-latao-200">Processo <span className="font-mono">{z.processCode}</span> · zona {z.type}</div>
-          <h1 className="font-serif text-[30px] leading-[1.05] mt-1">{z.name}</h1>
+          <div className="text-xs text-latao-200">Processo <span className="font-code">{z.processCode}</span> · zona {z.type}</div>
+          <h1 className="font-display text-[30px] leading-[1.05] mt-1">{z.name}</h1>
           <div className="text-sm text-stone-200 mt-1">{e.name} · {z.municipality}</div>
         </div>
       </div>
@@ -146,7 +146,7 @@ export function JornadaPage() {
         </Link>
         <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
           <Link to={`/c/zona/${z.id}`} className="text-xs text-latao-200 hover:text-latao-100">{z.name} · {e.name}</Link>
-          <h1 className="font-serif text-[30px] leading-[1.05] mt-1">{j.species.map(speciesLabel).join(', ')}</h1>
+          <h1 className="font-display text-[30px] leading-[1.05] mt-1">{j.species.map(speciesLabel).join(', ')}</h1>
           <div className="text-sm text-stone-200 mt-1">{cap(j.modality)}</div>
         </div>
       </div>

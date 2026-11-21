@@ -26,7 +26,7 @@ Os casos de uso com fundo branco e a marca «produto» ainda não existem no moc
 | ID | Caso de uso | Onde | Estado |
 |---|---|---|---|
 | UC-C01 | Pesquisar jornadas com várias espécies, regiões e modalidades ao mesmo tempo | Pesquisar | Mockup |
-| UC-C02 | Ver jornadas no mapa, com as zonas de caça oficiais do ICNF | Pesquisar → Mapa | Mockup |
+| UC-C02 | Ver jornadas no mapa, com as zonas de caça oficiais do ICNF | Pesquisar > Mapa | Mockup |
 | UC-C03 | Consultar a zona e o calendário de caça de cada espécie | Zona | Mockup |
 | UC-C04 | Consultar a jornada: o seu preço, os extras e os critérios | Jornada | Mockup |
 | UC-C05 | Verificar licença e seguro (sempre obrigatórios) | Admissão | Mockup |
@@ -42,7 +42,7 @@ Os casos de uso com fundo branco e a marca «produto» ainda não existem no moc
 | UC-C15 | Mostrar o QR no ponto de encontro | Jornada (terreno) | Mockup |
 | UC-C16 | Declarar abates, também sem rede | Jornada (terreno) | Mockup |
 | UC-C17 | Reclamar de uma reserva | Reserva | Mockup |
-| UC-C18 | Enviar sugestão ou reclamação sobre a app | Perfil → Reclamações e sugestões | Mockup |
+| UC-C18 | Enviar sugestão ou reclamação sobre a app | Perfil > Reclamações e sugestões | Mockup |
 | UC-C19 | Adicionar a jornada ao calendário do telemóvel | Reserva confirmada | Mockup |
 
 ### Entidade gestora

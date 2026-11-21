@@ -178,7 +178,7 @@ export function Stat({ label, value, sub }: { label: string; value: ReactNode; s
   return (
     <div className="bg-white rounded-xl border border-stone-900/[0.08] p-5">
       <div className="text-sm text-stone-500">{label}</div>
-      <div className="font-serif text-[34px] leading-none text-stone-900 mt-3 tabular-nums">{value}</div>
+      <div className="font-display text-[34px] leading-none text-stone-900 mt-3 tabular-nums">{value}</div>
       {sub && <div className="text-xs text-stone-500 mt-2">{sub}</div>}
     </div>
   );
@@ -210,7 +210,7 @@ export function Bar({ label, value, max, text }: { label: string; value: number;
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
     <div className="text-sm">
-      <div className="flex justify-between mb-1.5"><span className="text-stone-700">{label}</span><span className="font-mono text-xs text-stone-500 tabular-nums">{text ?? value}</span></div>
+      <div className="flex justify-between mb-1.5"><span className="text-stone-700">{label}</span><span className="font-code text-xs text-stone-500 tabular-nums">{text ?? value}</span></div>
       <div className="h-1.5 bg-stone-100 rounded-full"><div className="h-1.5 bg-mato-600 rounded-full" style={{ width: `${Math.min(100, pct)}%` }} /></div>
     </div>
   );
@@ -234,7 +234,7 @@ export function Wordmark({ sub, inverse }: { sub: string; inverse?: boolean }) {
     <div className="flex items-center gap-2.5">
       <Mark />
       <div>
-        <div className={cx('font-serif text-[20px] leading-none', inverse ? 'text-stone-50' : 'text-stone-900')}>Jornada</div>
+        <div className={cx('font-display text-[20px] leading-none', inverse ? 'text-stone-50' : 'text-stone-900')}>Jornada</div>
         <div className={cx('text-xs leading-tight mt-1', inverse ? 'text-mato-200' : 'text-stone-500')}>{sub}</div>
       </div>
     </div>
@@ -264,7 +264,7 @@ export function SideNav({ base, items, label }: { base: string; items: readonly 
 
 /** Large figure set in the serif, used for prices and key numbers. */
 export function Figure({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cx('font-serif tabular-nums tracking-[-0.01em]', className)}>{children}</span>;
+  return <span className={cx('font-display tabular-nums tracking-[-0.01em]', className)}>{children}</span>;
 }
 
 /** A thin meter for occupancy: filled share in loden, the rest as a hairline track. */

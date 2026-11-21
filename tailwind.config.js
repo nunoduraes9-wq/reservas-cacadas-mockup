@@ -4,9 +4,12 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
-        serif: ['Newsreader', 'Georgia', '"Times New Roman"', 'serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Consolas', 'monospace'],
+        // Barlow: a plain grotesque drawn after road and map signage. Reads well outdoors and on small
+        // screens, and its figures are clear. The condensed cut carries titles, prices and dates.
+        sans: ['Barlow', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        display: ['"Barlow Condensed"', 'Barlow', 'system-ui', 'sans-serif'],
+        // Booking codes and times: the same family with tabular figures, instead of a monospace.
+        code: ['Barlow', 'system-ui', 'sans-serif'],
       },
       transitionTimingFunction: { out: 'cubic-bezier(0.22, 1, 0.36, 1)' },
       colors: {

@@ -28,7 +28,7 @@ function HunterShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2.5">
             <Mark />
             <div>
-              <div className="font-serif text-[20px] leading-none text-stone-50">Jornada</div>
+              <div className="font-display text-[20px] leading-none text-stone-50">Jornada</div>
               <div className="text-xs text-mato-200 leading-tight mt-1">{me?.name}</div>
             </div>
           </div>
@@ -87,7 +87,7 @@ export function PageHead({ title, back, children }: { title: string; back?: stri
           <ChevronLeft aria-hidden size={18} strokeWidth={1.5} />Voltar
         </NavLink>
       )}
-      <h1 className="font-serif text-[28px] leading-[1.1] text-stone-900">{title}</h1>
+      <h1 className="font-display text-[28px] leading-[1.1] text-stone-900">{title}</h1>
       {children}
     </div>
   );

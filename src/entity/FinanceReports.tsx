@@ -32,7 +32,7 @@ export function Resale() {
           const j = E.getJornada(s, b.jornadaId);
           const to = b.resoldToBookingId ? E.getBooking(s, b.resoldToBookingId) : undefined;
           const t = E.ledgerTotals(E.bookingLedger(s, b.id));
-          return [i + 1, fmtDateTime(b.cancelledAt!), <span key="c" className="font-mono text-xs">{b.code}</span>, E.userName(s, b.hunterId),
+          return [i + 1, fmtDateTime(b.cancelledAt!), <span key="c" className="font-code text-xs">{b.code}</span>, E.userName(s, b.hunterId),
             `${fmtDate(j.date)} · ${E.getZone(s, j.zoneId).name}`, <BookingChip key="s" b={b} />,
             to ? `${to.code} (${E.userName(s, to.hunterId)})` : '—', b.resaleStatus === 'aguarda_revenda' ? 'a decidir' : eur(t.refunds)];
         })} empty="Sem cancelamentos." />

@@ -102,7 +102,7 @@ export function DemoMenu() {
 
           <section className="space-y-2">
             <div className="text-xs text-stone-400">Relógio simulado</div>
-            <div className="font-mono text-base">{fmtDateTime(s.now)} <span className="text-stone-400 text-xs">({weekday(ymd(s.now))})</span></div>
+            <div className="font-code text-base">{fmtDateTime(s.now)} <span className="text-stone-400 text-xs">({weekday(ymd(s.now))})</span></div>
             <div className="flex flex-wrap gap-2">
               <Button small variant="secondary" onClick={() => jump(15 * MIN)}>+15 min</Button>
               <Button small variant="secondary" onClick={() => jump(HOUR)}>+1 h</Button>
@@ -148,7 +148,7 @@ export function DemoMenu() {
               return (
                 <div key={p.id} className="flex items-center justify-between gap-2 bg-stone-800 rounded-lg px-2 py-1.5">
                   <div className="text-xs">
-                    <div className="font-mono">{p.reference}</div>
+                    <div className="font-code">{p.reference}</div>
                     <div className="text-stone-400">{p.method === 'mbway' ? 'MB WAY' : 'Transferência'} · {eur(p.amount)} · {E.userName(s, b.hunterId)}</div>
                   </div>
                   <Button small onClick={() => act((d) => E.confirmPayment(d, E.SYSTEM, p.id), 'Pagamento confirmado.')}>

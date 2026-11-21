@@ -25,14 +25,14 @@ Objetivo: ver se caçadores e gestores conseguem usar o mockup sozinhos, onde se
    ```
 
 2. Caçadores: no telemóvel deles, na mesma rede Wi-Fi, abrir `http://<IP do PC>:5173` (o IP vê-se com `ipconfig`). Gestores: no PC, em ecrã grande.
-3. **⚙ Demo → Repor dados de demonstração.** Isto repõe as reservas e os filtros da pesquisa.
+3. **Demo > Repor dados de demonstração.** Isto repõe as reservas e os filtros da pesquisa.
 4. Entrar como:
    - caçador: **Bruno Teste Silva** (documentos válidos, sem reserva para 26/11);
    - gestor: **Marta Gestora (Vale Fictício)**.
 5. Pedir autorização para tomar notas (e gravar o ecrã, se a pessoa aceitar).
 6. Ter à mão a folha de registo (fim deste documento).
 
-O botão ⚙ Demo é só para o moderador. Se a pessoa lhe tocar, diga que é uma ferramenta de teste.
+O botão Demo é só para o moderador. Se a pessoa lhe tocar, diga que é uma ferramenta de teste.
 
 ## Como conduzir
 
@@ -62,9 +62,9 @@ Durante as tarefas:
 | C3 | "Na ZCM da Ribeira Fictícia, em que meses e em que dias da semana se pode caçar tordo, e quantos pode abater por dia?" | Encontra a página da zona: 1 nov – 20 fev, quintas, domingos e feriados, máx. 40 por dia. | Chega à página da zona a partir de uma jornada? Os desenhos dos animais ajudam? Percebe "3.º dom. de ago" no pombo-torcaz? |
 | C4 | "Procure jornadas de galinhola. E de codorniz." | Encontra a galinhola pela pesquisa nos filtros; na codorniz vê que ainda não há jornadas. | Procura na fila de botões, na barra de pesquisa ou desiste? A mensagem de "ainda não há" é clara? |
 | C5 | "Surgiu um imprevisto e já não pode ir à jornada que reservou. Cancele. Antes de confirmar, diga-me quanto dinheiro recebe de volta." | Lê a confirmação e explica: 102,50 € se a vaga for revendida; nada se não for. | Acha a regra justa? Esperava outra coisa (por exemplo, reembolso com X dias de antecedência)? |
-| C6 | Moderador, antes: ⚙ Demo → **Marta** → Terreno → Ler QR → **Bruno Teste Silva** (marca a presença na jornada de hoje); depois ⚙ Demo → **Bruno** e **Sem rede**. "Está no fim da jornada de hoje, no campo, sem rede. Registe que abateu 2 perdizes." | Vê "Guardado no telemóvel". Depois o moderador põe **Online** e a pessoa vê "Sincronizado". | Encontra "Registar resultado"? Confia que fica guardado sem rede? Percebe "Zero abates"? |
+| C6 | Moderador, antes: Demo > **Marta** > Terreno > Ler QR > **Bruno Teste Silva** (marca a presença na jornada de hoje); depois Demo > **Bruno** e **Sem rede**. "Está no fim da jornada de hoje, no campo, sem rede. Registe que abateu 2 perdizes." | Vê "Guardado no telemóvel". Depois o moderador põe **Online** e a pessoa vê "Sincronizado". | Encontra "Registar resultado"? Confia que fica guardado sem rede? Percebe "Zero abates"? |
 
-| C7 | Moderador, antes: Perfil → Amigos → Sincronizar contactos. "Vai caçar à ZCM de Vale Fictício a 26/11 com a Ana e a Carla. Reserve para os três, com almoço só para si e para a Ana." | Chega às três senhas com um só pagamento de 340,20 €. | Percebe "Quem vai"? Percebe porque o Eduardo não pode ser escolhido? A tabela de extras por pessoa é clara? |
+| C7 | Moderador, antes: Perfil > Amigos > Sincronizar contactos. "Vai caçar à ZCM de Vale Fictício a 26/11 com a Ana e a Carla. Reserve para os três, com almoço só para si e para a Ana." | Chega às três senhas com um só pagamento de 340,20 €. | Percebe "Quem vai"? Percebe porque o Eduardo não pode ser escolhido? A tabela de extras por pessoa é clara? |
 | C8 | Moderador, antes: entrar como **Eduardo**. "Quer reservar a mesma jornada. Resolva o que for preciso." | Carrega um seguro válido (exemplo "válido") e consegue avançar. | Percebe que a data foi lida do documento? Confia nisso? |
 
 ## Tarefas do gestor (PC, como Marta)
@@ -77,7 +77,7 @@ Durante as tarefas:
 | G4 | "Quanto é que a câmara vai receber da jornada de 26/11?" | Encontra em Financeiro (ou Relatórios) o valor da entidade (95% do preço base por reserva). | A comissão de 5% para a entidade é aceitável? Falta alguma informação para a contabilidade? |
 | G6 | "Na jornada de coelho de 17/12, os residentes do concelho pagam 30 € e há almoço a 12 €. Configure isso." | Preço para residentes 30,00 € e extra "Almoço no local" 12,00 €, guardado. | Encontra "Preços próprios e extras"? Que outros extras ofereceria? |
 | G7 | "Vai registar uma zona nova cujo processo no ICNF é o 2540. Comece a ficha." | Usa "Ir buscar os dados ao ICNF" e vê o perímetro oficial no mapa. | Conhece o número de processo de cor? Confia no perímetro do ICNF? |
-| G5 | "Hoje há jornada na Ribeira. O caçador Ana chegou: registe a presença dela com o QR." | Terreno → Ler QR → Ana aparece como "Presente". | Faria isto no telemóvel ou no papel? Quem faz isto no terreno: o gestor, um guarda, o guia? |
+| G5 | "Hoje há jornada na Ribeira. O caçador Ana chegou: registe a presença dela com o QR." | Terreno > Ler QR > Ana aparece como "Presente". | Faria isto no telemóvel ou no papel? Quem faz isto no terreno: o gestor, um guarda, o guia? |
 
 ## Perguntas no fim (10 min)
 

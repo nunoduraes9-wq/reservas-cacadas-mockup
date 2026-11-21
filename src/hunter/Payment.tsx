@@ -77,7 +77,7 @@ export function NewPaymentPage() {
             <DateTile seed={z.id} date={j.date} small />
             <div className="min-w-0">
               <div className="font-medium text-stone-900">{z.name}</div>
-              <div className="text-sm text-stone-600">{j.species.map(speciesLabel).join(', ')} · <span className="font-mono text-xs">{j.startTime}–{j.endTime}</span></div>
+              <div className="text-sm text-stone-600">{j.species.map(speciesLabel).join(', ')} · <span className="font-code text-xs">{j.startTime}–{j.endTime}</span></div>
               <div className="text-xs text-stone-500 mt-0.5">{free} {free === 1 ? 'vaga livre' : 'vagas livres'}{resale ? ' · vaga de revenda' : ''}</div>
             </div>
           </div>
@@ -140,7 +140,7 @@ export function NewPaymentPage() {
               </tr>
             ))}
             <tr><td className="py-0.5 text-stone-600">Plataforma (5%)</td><td className="text-right tabular-nums">{eur(fees)}</td></tr>
-            <tr className="border-t border-stone-900/[0.08]"><td className="pt-3 font-medium">Total</td><td className="text-right pt-3 font-serif text-[24px] tabular-nums">{eur(total)}</td></tr>
+            <tr className="border-t border-stone-900/[0.08]"><td className="pt-3 font-medium">Total</td><td className="text-right pt-3 font-display text-[24px] tabular-nums">{eur(total)}</td></tr>
           </tbody></table>
           {ids.length > 1 && <p className="text-xs text-stone-500 mt-2">Cada pessoa recebe a sua senha com código e QR. A licença e o seguro de cada um já foram verificados.</p>}
         </Card>
@@ -208,17 +208,17 @@ export function BookingPaymentPage() {
               <div className="font-medium text-stone-900">{z.name} · {fmtDate(j.date)}</div>
               <div className="text-sm text-stone-600">{group.length > 1 ? `Total de ${group.length} caçadores` : 'Total'}</div>
             </div>
-            <div className="font-serif text-[24px] tabular-nums text-stone-900">{eur(groupTotal || b.totalPaid)}</div>
+            <div className="font-display text-[24px] tabular-nums text-stone-900">{eur(groupTotal || b.totalPaid)}</div>
           </div>
           <div className={cx('mt-4 flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm', left < 5 * 60_000 ? 'bg-red-50 text-red-800' : 'bg-latao-100 text-latao-700')}>
             <Clock aria-hidden size={16} strokeWidth={1.5} className="flex-none" />
-            <span>Vaga reservada até <strong className="font-medium">{fmtDateTime(b.holdExpiresAt)}</strong> — faltam <strong className="font-mono font-medium">{fmtCountdown(left)}</strong></span>
+            <span>Vaga reservada até <strong className="font-medium">{fmtDateTime(b.holdExpiresAt)}</strong> — faltam <strong className="font-code font-medium">{fmtCountdown(left)}</strong></span>
           </div>
         </Card>
         {pay?.status === 'pendente' && pay.method === 'mbway' && (
           <Card title="Pedido enviado — aprove na app MB WAY">
             <div className="text-sm space-y-2">
-              <p>Enviámos um pedido de {eur(groupTotal || pay.amount)} para o número <span className="font-mono">{pay.phone}</span>.</p>
+              <p>Enviámos um pedido de {eur(groupTotal || pay.amount)} para o número <span className="font-code">{pay.phone}</span>.</p>
               <div className="flex items-center gap-2 text-stone-600"><Loader2 aria-hidden size={16} strokeWidth={1.5} className="animate-spin" /> A aguardar confirmação do pagamento…</div>
               <p className="text-xs text-stone-500">Simulação: {s.mbwayAutoConfirm ? 'confirma automaticamente após 5 segundos' : 'confirme no menu Demo'}.</p>
             </div>
@@ -227,11 +227,11 @@ export function BookingPaymentPage() {
         {pay?.status === 'pendente' && pay.method === 'transferência' && (
           <Card title="Dados para transferência">
             <dl className="text-sm space-y-1">
-              <dt className="text-stone-500 text-xs">IBAN</dt><dd className="font-mono">{DEMO_IBAN}</dd>
+              <dt className="text-stone-500 text-xs">IBAN</dt><dd className="font-code">{DEMO_IBAN}</dd>
               <dt className="text-stone-500 text-xs">{group.length > 1 ? 'Uma transferência por caçador' : 'Montante'}</dt>
               <dd className="font-medium">{group.length > 1 ? pending.map((x) => `${eur(x.totalPaid)} (${E.userName(s, x.hunterId).split(' ')[0]})`).join(' + ') : eur(pay.amount)}</dd>
               <dt className="text-stone-500 text-xs">{group.length > 1 ? 'Referências (uma em cada transferência)' : 'Referência (obrigatória no descritivo)'}</dt>
-              <dd className="font-mono text-lg">{group.length > 1 ? pending.map((x) => s.payments.filter((p) => p.bookingId === x.id).at(-1)?.reference).join(' · ') : pay.reference}</dd>
+              <dd className="font-code text-lg">{group.length > 1 ? pending.map((x) => s.payments.filter((p) => p.bookingId === x.id).at(-1)?.reference).join(' · ') : pay.reference}</dd>
               <dt className="text-stone-500 text-xs">Prazo</dt><dd>{fmtDateTime(b.holdExpiresAt)} (faltam {fmtCountdown(left)})</dd>
             </dl>
             <p className="text-xs text-stone-500 mt-2">A reserva é confirmada quando a plataforma registar o recebimento.</p>
@@ -280,7 +280,7 @@ export function ConfirmedPage() {
           <div className="bg-mato-800 text-white px-5 pt-4 pb-5">
             <div className="flex items-center justify-between text-xs text-mato-100">
               <span>Senha de jornada</span>
-              <span className="font-mono">{fmtDate(j.date)} · {j.startTime}</span>
+              <span className="font-code">{fmtDate(j.date)} · {j.startTime}</span>
             </div>
             <div className="mt-3 text-[15px] font-medium leading-snug">{z.name}</div>
             {tickets.length > 1 && <div className="text-sm text-stone-50">{E.userName(s, tb.hunterId)}</div>}
@@ -293,7 +293,7 @@ export function ConfirmedPage() {
           <div className="px-5 py-5 flex flex-col items-center">
             <QRCodeSVG value={tb.code} size={156} fgColor="#1c1917" />
             <div className="mt-4 text-xs text-stone-500">Código da reserva</div>
-            <div className="font-mono text-2xl tracking-[0.08em] text-stone-900">{tb.code}</div>
+            <div className="font-code text-2xl tracking-[0.08em] text-stone-900">{tb.code}</div>
             <div className="text-xs text-stone-500 mt-2">Mostre este QR no ponto de encontro</div>
             {tb.extras?.length ? <div className="text-xs text-stone-600 mt-2">Inclui: {tb.extras.map((x) => x.label.toLowerCase()).join(', ')}</div> : null}
           </div>

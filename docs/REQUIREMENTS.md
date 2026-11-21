@@ -1,4 +1,4 @@
-# Plataforma de Reservas de Caçadas — Requisitos do Mockup
+# Plataforma de reservas de caçadas: requisitos do mockup
 
 > **Fonte:** "Projeto da App — Plataforma de reservas de caçadas" (outubro de 2026, 15 páginas).
 > **Objetivo deste documento:** especificação completa e pronta a construir de um **mockup clicável e funcional**, que se consiga implementar sem precisar de fazer mais perguntas.
@@ -24,9 +24,9 @@ Uma plataforma aberta às entidades gestoras de **zonas de caça municipais e tu
   - **App do caçador:** layout de telemóvel (360–430 px de largura). No computador, aparece dentro de uma moldura de telemóvel centrada. Representa as futuras apps Android/iOS.
   - **Portal da entidade:** layout de computador (≥1024 px), também utilizável em tablet.
   - **Backoffice de administração:** layout de computador.
-- **Uma faixa permanente "PROTÓTIPO — dados fictícios"** em todos os ecrãs.
+- **Uma faixa permanente "Protótipo · dados fictícios"** em todos os ecrãs.
 
-### 2.2 Tecnologia recomendada [PRESSUPOSTO — pode ser trocada, com justificação]
+### 2.2 Tecnologia recomendada [PRESSUPOSTO: pode ser trocada, com justificação]
 - Vite + React + TypeScript, React Router e Tailwind CSS.
 - Estado num único store (Zustand, ou React context + reducer), **guardado em `localStorage`**, com um botão **"Repor dados de demonstração"** no menu de demonstração.
 - Mapa: Leaflet com mosaicos do OpenStreetMap, e os perímetros das zonas como polígonos GeoJSON nos dados de exemplo. Se os mosaicos não carregarem, mostra-se uma imagem de substituição; o mapa nunca pode bloquear um fluxo.
@@ -34,7 +34,7 @@ Uma plataforma aberta às entidades gestoras de **zonas de caça municipais e tu
 - Sem backend. Todas as regras de negócio ficam em funções puras em `src/domain/`, para poderem ter testes unitários (ver §11).
 
 ### 2.3 Menu de demonstração (ferramentas só do mockup)
-Um botão flutuante "⚙ Demo", visível em todas as áreas, com:
+Um botão flutuante "Demo", visível em todas as áreas, com:
 - **Trocar de perfil / utilizador** (qualquer utilizador dos dados de exemplo).
 - **Controlo do relógio:** mostra o "agora" simulado e tem os botões "+15 min", "+1 h", "+1 dia" e "Ir para a data da jornada". Todos os prazos (retenção de vagas, início das jornadas) usam este relógio.
 - **Interruptor de rede:** "Online / Sem rede". Simula o modo sem rede do fluxo de terreno (§5.5).
@@ -64,19 +64,19 @@ Cada utilizador tem uma conta individual e as permissões dependem do perfil. Os
 
 | Capacidade | Caçador | Entidade (só as suas zonas) | Administrador |
 |---|---|---|---|
-| Pesquisar e ver jornadas publicadas | ✅ | ✅ (as suas) | ✅ |
-| Candidatar-se / reservar / pagar / cancelar a sua reserva | ✅ | — | — |
-| Carregar e ver os seus documentos | ✅ | — | — |
-| Ver documentos dos inscritos | — | ✅ só para reservas nas suas jornadas | ✅ |
-| Ver o ponto de encontro e o perímetro **exatos** da zona | Só com uma reserva **confirmada** nessa zona | ✅ | ✅ |
-| Criar ou editar zonas e jornadas | — | ✅ (exige entidade validada e zona validada) | ✅ (ver; pode suspender) |
-| Realizar sorteios, aceitar/recusar candidaturas | — | ✅ | — |
-| Registar presenças, validar declarações de abates | — | ✅ | — |
-| Cancelar uma jornada | — | ✅ | ✅ |
-| Declarar abates da sua reserva | ✅ | — | — |
-| Validar entidades e zonas | — | — | ✅ |
-| Comissões, reembolsos, reclamações | — | Vê os seus valores | ✅ gere |
-| Histórico de alterações | — | Os seus registos | ✅ todos |
+| Pesquisar e ver jornadas publicadas | Sim | Sim (as suas) | Sim |
+| Candidatar-se / reservar / pagar / cancelar a sua reserva | Sim | Não | Não |
+| Carregar e ver os seus documentos | Sim | Não | Não |
+| Ver documentos dos inscritos | Não | Sim, só para reservas nas suas jornadas | Sim |
+| Ver o ponto de encontro e o perímetro **exatos** da zona | Só com uma reserva **confirmada** nessa zona | Sim | Sim |
+| Criar ou editar zonas e jornadas | Não | Sim (exige entidade validada e zona validada) | Sim (ver; pode suspender) |
+| Realizar sorteios, aceitar/recusar candidaturas | Não | Sim | Não |
+| Registar presenças, validar declarações de abates | Não | Sim | Não |
+| Cancelar uma jornada | Não | Sim | Sim |
+| Declarar abates da sua reserva | Sim | Não | Não |
+| Validar entidades e zonas | Não | Não | Sim |
+| Comissões, reembolsos, reclamações | Não | Vê os seus valores | Gere |
+| Histórico de alterações | Não | Os seus registos | Todos |
 
 **Regra da localização exata:** antes de ter uma reserva confirmada, o caçador vê apenas o concelho/região e um círculo com a área aproximada. Depois da confirmação, vê o polígono do perímetro e o ponto de encontro.
 
@@ -210,7 +210,7 @@ Navegação inferior: **Pesquisar · Reservas · Jornada (terreno) · Perfil**.
 |---|---|---|---|
 | H-01 | Pesquisa / Descoberta | Filtros: espécie, região, data (intervalo), modalidade, preço total (intervalo). Resultados em cartões: nome da zona, região, data, espécies, modalidade, **preço total (1,05 P)**, vagas disponíveis, modo de admissão ("Sorteio" / "Reserva imediata"). Alternar entre lista e mapa. Estado vazio: "Sem jornadas para estes filtros" e um botão "Limpar filtros". | Abrir uma jornada |
 | H-02 | Página da zona | Entidade e tipo, área aproximada no mapa (exata só depois da confirmação), espécies, modalidades, fotografias (imagens de substituição), regras, acessos, serviços incluídos, próximas jornadas da zona | Escolher uma jornada |
-| H-03 | Detalhe da jornada | Época, espécies, data e horário, vagas livres/total, critérios de admissão com ✅/❌ para o caçador atual, **discriminação do preço** (preço base, plataforma 5%, total), condições de cancelamento, limites, estado | "Reservar" ou "Candidatar-me ao sorteio" |
+| H-03 | Detalhe da jornada | Época, espécies, data e horário, vagas livres/total, critérios de admissão com "cumpre" ou "não cumpre" para o caçador atual, **discriminação do preço** (preço base, plataforma 5%, total), condições de cancelamento, limites, estado | "Reservar" ou "Candidatar-me ao sorteio" |
 | H-04 | Admissão | Lista dos critérios face aos documentos do caçador. Documentos em falta ou expirados têm ligação para o H-10. Nos sorteios: grupo de prioridade, prazo de candidatura e data do sorteio | Submeter candidatura ou avançar para o pagamento |
 | H-05 | Pagamento | Resumo e escolha do método. **MB WAY:** campo do telemóvel, depois o estado "Pedido enviado — aprove na app MB WAY" com contagem decrescente. **Transferência:** IBAN, valor, referência única, prazo e contagem decrescente. | Pagar |
 | H-06 | Reserva confirmada | Código de reserva, QR, resumo da jornada, **ponto de encontro e perímetro exatos agora visíveis**, "Adicionar ao calendário" (simulado) | — |
@@ -219,7 +219,7 @@ Navegação inferior: **Pesquisar · Reservas · Jornada (terreno) · Perfil**.
 | H-09 | Jornada no terreno | Disponível no dia da jornada para uma reserva confirmada: mostra o QR para o registo de presença, o mapa com a posição do caçador e "Registar resultado", que abre o formulário de abates (contador por espécie permitida, local por GPS ou mapa, opção "Zero abates"). Mostra o indicador sem rede e a fila de sincronização. | Declarar |
 | H-10 | Perfil e documentos | Dados pessoais, licença e seguro com datas de validade (a vermelho quando expirados), carregamentos (simulados), concelho, associações | Carregar documento |
 
-**Critérios de aceitação — caçador**
+**Critérios de aceitação: caçador**
 - **AC-H1** Dado que há jornadas nos dados de exemplo, quando filtro pela espécie "Perdiz-vermelha" e pela região "Alentejo", então só aparecem as jornadas publicadas correspondentes com vagas livres ou candidaturas abertas, com o preço total já com a comissão de 5%.
 - **AC-H2** Dado que o meu seguro expirou antes da data da jornada, quando abro a admissão, então a reserva fica bloqueada e a linha do seguro diz "Seguro expirado em DD/MM/AAAA", com uma ligação para carregar um novo.
 - **AC-H3** Dado que escolho MB WAY, quando o pagamento é confirmado dentro de 15 minutos, então a reserva passa a "Confirmada" e vejo um código de reserva e um QR.
@@ -246,7 +246,7 @@ Navegação lateral: **Painel · Zonas · Jornadas · Inscritos · Terreno · Re
 | E-08 | Relatórios | Relatórios básicos (indicadores da fonte p.9, só das próprias zonas): abates por espécie e época, ocupação em %, valor transacionado, presenças, cobertura das declarações (declaradas / validadas / zero / sem resposta) |
 | E-09 | Histórico | Histórico de alterações filtrado pelos registos da própria entidade |
 
-**Critérios de aceitação — entidade**
+**Critérios de aceitação: entidade**
 - **AC-E1** Dado que a minha entidade está "pendente", quando abro Jornadas, então "Publicar" está desativado e uma faixa explica que o administrador tem primeiro de validar a entidade.
 - **AC-E2** Dada uma jornada com sorteio com 12 candidatos para 8 vagas (4 residentes), quando realizo o sorteio, então os 4 residentes são selecionados primeiro, outros 4 são selecionados ao acaso, os 4 restantes ficam como suplentes 1–4 e a semente do sorteio fica registada.
 - **AC-E3** Dado um caçador com reserva confirmada, quando escrevo o código de reserva no dia da jornada, então fica "Presente". Noutro dia, a ação é recusada com uma explicação.
@@ -268,7 +268,7 @@ Navegação lateral: **Painel · Zonas · Jornadas · Inscritos · Terreno · Re
 | A-06 | Estatísticas | Indicadores agregados da §9 de todas as entidades, com a nota "Os dados descrevem as entidades aderentes, não todo o país." |
 | A-07 | Auditoria | Histórico completo de alterações com filtros (autor, ação, objeto, data) |
 
-**Critérios de aceitação — administração**
+**Critérios de aceitação: administração**
 - **AC-A1** Dada uma entidade pendente, quando a aprovo, então o utilizador dessa entidade pode publicar jornadas nas zonas validadas e a aprovação fica no histórico.
 - **AC-A2** Dada uma transferência pendente com a referência "JR-7K3Q9-T", quando confirmo o recebimento antes de a retenção expirar, então a reserva passa a "Confirmada".
 
@@ -292,7 +292,7 @@ Regras: mostrar separadamente os valores declarados e os validados; contar **zer
 
 **No mockup (fase 1):** perfis e gestão das zonas · calendário, vagas e preços · admissão, reservas e pagamentos · cancelamentos e reembolsos · presenças e registo de abates · mapa e registo sem rede · relatórios básicos.
 
-**Evolução posterior — não construir:** lista de espera e avaliações · alojamento · integrações estatísticas institucionais.
+**Evolução posterior (não construir):** lista de espera e avaliações · alojamento · integrações estatísticas institucionais.
 
 ---
 

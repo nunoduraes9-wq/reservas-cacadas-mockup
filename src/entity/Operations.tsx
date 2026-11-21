@@ -63,7 +63,7 @@ export function Registrants() {
         }>
           <p className="text-sm text-stone-600 mb-2">
             Candidaturas até {j.applicationDeadline ? fmtDateTime(j.applicationDeadline) : '—'} · sorteio previsto {j.lotteryAt ? fmtDateTime(j.lotteryAt) : '—'} · {apps.length} candidatos para {j.slots} vagas.
-            {j.lotteryDrawnAt && <> Realizado em {fmtDateTime(j.lotteryDrawnAt)} com a semente <strong className="font-mono">{j.lotterySeed}</strong> (registada no histórico{drawAudit ? `, ${drawAudit.id}` : ''}).</>}
+            {j.lotteryDrawnAt && <> Realizado em {fmtDateTime(j.lotteryDrawnAt)} com a semente <strong className="font-code">{j.lotterySeed}</strong> (registada no histórico{drawAudit ? `, ${drawAudit.id}` : ''}).</>}
           </p>
           <p className="text-xs text-stone-500 mb-2">Ordem: residentes e sócios primeiro (aleatório entre si), depois os restantes. Os não selecionados ficam numa lista de suplentes numerada.</p>
           <Table head={['Posição', 'Caçador', 'Grupo', 'Estado', 'Reserva']} rows={[...apps].sort((a, b) =>
@@ -74,7 +74,7 @@ export function Registrants() {
               E.userName(s, a.hunterId),
               <Chip key="g" tone={a.priorityGroup === 'geral' ? 'gray' : 'green'}>{PRIORITY[a.priorityGroup]}</Chip>,
               a.status,
-              ob ? <span key="b"><span className="font-mono text-xs">{ob.code}</span> <BookingChip b={ob} />{ob.status === 'pendente_pagamento' && <span className="text-xs text-stone-500"> até {fmtDateTime(ob.holdExpiresAt)}</span>}</span> : '—',
+              ob ? <span key="b"><span className="font-code text-xs">{ob.code}</span> <BookingChip b={ob} />{ob.status === 'pendente_pagamento' && <span className="text-xs text-stone-500"> até {fmtDateTime(ob.holdExpiresAt)}</span>}</span> : '—',
             ];
           })} />
         </Card>
@@ -86,7 +86,7 @@ export function Registrants() {
           const prof = E.profileOf(s, b.hunterId);
           const docsOk = !!prof && prof.licenceValidUntil >= j.date && prof.insuranceValidUntil >= j.date;
           return [
-            <span key="c" className="font-mono text-xs">{b.code}</span>,
+            <span key="c" className="font-code text-xs">{b.code}</span>,
             E.userName(s, b.hunterId),
             PRIORITY[E.priorityGroupFor(s, b.hunterId, j)],
             <BookingChip key="s" b={b} />,
@@ -155,15 +155,15 @@ export function FieldOps() {
           <Button variant="secondary" className="w-full mt-2" onClick={() => setQrOpen(true)}><ScanLine aria-hidden size={16} strokeWidth={1.5} />Ler QR</Button>
           {!isToday && <p className="text-xs text-amber-800 mt-2">Só é possível registar presenças no dia da jornada ({fmtDate(j.date)}).</p>}
           <div className="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
-            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-serif text-[28px] leading-none tabular-nums mb-1">{counts.presente}</div>presentes</div>
-            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-serif text-[28px] leading-none tabular-nums mb-1">{counts.porRegistar}</div>por registar</div>
-            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-serif text-[28px] leading-none tabular-nums mb-1">{counts.ausente}</div>ausentes</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-display text-[28px] leading-none tabular-nums mb-1">{counts.presente}</div>presentes</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-display text-[28px] leading-none tabular-nums mb-1">{counts.porRegistar}</div>por registar</div>
+            <div className="bg-stone-50 border border-stone-900/[0.06] rounded-lg p-3"><div className="font-display text-[28px] leading-none tabular-nums mb-1">{counts.ausente}</div>ausentes</div>
           </div>
         </Card>
         <Card title="Presenças" className="lg:col-span-2">
           <Table head={['Caçador', 'Código', 'Presença', 'Hora']} rows={bookings.map((b) => {
             const a = s.attendance.find((x) => x.bookingId === b.id);
-            return [E.userName(s, b.hunterId), <span key="c" className="font-mono text-xs">{b.code}</span>,
+            return [E.userName(s, b.hunterId), <span key="c" className="font-code text-xs">{b.code}</span>,
               b.status === 'ausente' ? <Chip key="p" tone="red">Ausente</Chip> : a?.status === 'presente' ? <Chip key="p" tone="green">Presente ({a.method})</Chip> : <Chip key="p" tone="gray">Ainda não</Chip>,
               a?.status === 'presente' ? fmtDateTime(a.checkedInAt) : '—'];
           })} />
@@ -199,7 +199,7 @@ export function FieldOps() {
         <ul className="space-y-1">
           {bookings.filter((b) => b.status === 'confirmada').map((b) => (
             <li key={b.id}><Button variant="secondary" className="w-full !justify-between flex" onClick={() => { doCheckIn(b.code, 'qr'); setQrOpen(false); }}>
-              <span className="font-mono">{b.code}</span> <span>{E.userName(s, b.hunterId)}</span></Button></li>
+              <span className="font-code">{b.code}</span> <span>{E.userName(s, b.hunterId)}</span></Button></li>
           ))}
           {!bookings.some((b) => b.status === 'confirmada') && <li className="text-sm text-stone-500">Nenhum QR por ler.</li>}
         </ul>

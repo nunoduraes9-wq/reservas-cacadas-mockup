@@ -8,3 +8,6 @@ body {
   font-feature-settings: 'tnum' 1;
 }
 .leaflet-container { font: inherit; }
+/* Titles, prices and dates in the condensed cut, always semibold; codes and times with a little tracking. */
+.font-display { font-weight: 600; letter-spacing: 0; }
+.font-code { font-weight: 500; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }

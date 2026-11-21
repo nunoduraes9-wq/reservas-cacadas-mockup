@@ -78,7 +78,7 @@ export function DateTile({ seed, date, small }: { seed: string; date: string; sm
       <Topo seed={seed} />
       <div className="absolute inset-0 bg-mato-900/30 flex flex-col items-center justify-center text-stone-50">
         <span className="text-[11px] leading-none text-mato-100">{wd}</span>
-        <span className={cx('font-serif tabular-nums leading-none mt-1', small ? 'text-[24px]' : 'text-[30px]')}>{d}</span>
+        <span className={cx('font-display tabular-nums leading-none mt-1', small ? 'text-[24px]' : 'text-[30px]')}>{d}</span>
         <span className="text-[11px] leading-none text-latao-200 mt-1">{MONTHS[m - 1]}</span>
       </div>
     </div>

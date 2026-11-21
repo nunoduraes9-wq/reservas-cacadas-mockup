@@ -49,7 +49,7 @@ function Shell({ children }: { children: ReactNode }) {
         <header className="bg-white border-b border-stone-900/[0.08] px-8 min-h-16 py-3 flex flex-wrap items-center gap-4 justify-between">
           <div>
             <div className="text-[15px] font-medium text-stone-900">{entity.name}</div>
-            <div className="text-xs text-stone-500">Entidade {entity.type} · {entity.verificationStatus}{entity.suspended ? ' · suspensa' : ''} · agora <span className="font-mono">{fmtDateTime(s.now)}</span></div>
+            <div className="text-xs text-stone-500">Entidade {entity.type} · {entity.verificationStatus}{entity.suspended ? ' · suspensa' : ''} · agora <span className="font-code">{fmtDateTime(s.now)}</span></div>
           </div>
           <label className="flex items-center gap-2 text-sm text-stone-600">
             Zona
@@ -102,7 +102,7 @@ export function EntityRoutes() {
 export function H1({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 mb-6">
-      <h1 className="font-serif text-[34px] leading-tight text-stone-900">{children}</h1>
+      <h1 className="font-display text-[34px] leading-tight text-stone-900">{children}</h1>
       {actions && <div className="flex gap-2">{actions}</div>}
     </div>
   );

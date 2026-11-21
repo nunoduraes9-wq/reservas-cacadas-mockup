@@ -49,7 +49,7 @@ export function Dashboard() {
         <Card title="Alertas">
           <ul className="text-sm space-y-1">
             {unvalidated.map((z) => <li key={z.id}>Zona <strong>{z.name}</strong> por validar pela administração ({z.validationStatus}).</li>)}
-            {expiring.map((b) => <li key={b.id}>Reserva <span className="font-mono">{b.code}</span> expira às {fmtDateTime(b.holdExpiresAt)} se não for paga.</li>)}
+            {expiring.map((b) => <li key={b.id}>Reserva <span className="font-code">{b.code}</span> expira às {fmtDateTime(b.holdExpiresAt)} se não for paga.</li>)}
             {!unvalidated.length && !expiring.length && <li className="text-stone-500">Sem alertas.</li>}
           </ul>
         </Card>
@@ -79,7 +79,7 @@ function Occupancy() {
     <section className="bg-white rounded-xl border border-stone-900/[0.08] shadow-[0_1px_2px_rgba(31,27,22,0.04)] p-6">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h2 className="font-serif text-[22px] text-stone-900">Ocupação das próximas três semanas</h2>
+          <h2 className="font-display text-[22px] text-stone-900">Ocupação das próximas três semanas</h2>
           <p className="text-sm text-stone-500 mt-1">{rows.length} jornadas publicadas · vagas ocupadas sobre o total</p>
         </div>
         <div className="text-right">
@@ -102,7 +102,7 @@ function Occupancy() {
               <div className="h-6 rounded-md bg-stone-100 overflow-hidden" title={`${E.getZone(s, j.zoneId).name}: ${occ}/${j.slots}`}>
                 <div className={isToday ? 'h-full bg-mato-700' : 'h-full bg-mato-300'} style={{ width: `${pct}%` }} />
               </div>
-              <div className="text-right font-mono text-xs text-stone-600 tabular-nums">{occ}/{j.slots}</div>
+              <div className="text-right font-code text-xs text-stone-600 tabular-nums">{occ}/{j.slots}</div>
             </li>
           );
         })}
@@ -223,7 +223,7 @@ export function ZoneEditor() {
             <div className="text-xs text-stone-600 pt-6">{z.meetingPoint.lat}, {z.meetingPoint.lng}</div>
           </div>
           <Field label="Perímetro (GeoJSON Polygon ou [[lat, lng], …])" error={geoErr}>
-            <Textarea rows={4} className="font-mono text-xs" value={geo} onChange={(e) => applyGeo(e.target.value)} />
+            <Textarea rows={4} className="font-code text-xs" value={geo} onChange={(e) => applyGeo(e.target.value)} />
           </Field>
           <Field label="Carregar ficheiro GeoJSON">
             <Input type="file" accept=".json,.geojson" onChange={async (e) => { const f = e.target.files?.[0]; if (f) applyGeo(await f.text()); }} />
@@ -307,7 +307,7 @@ function DayMonthInput({ value, onChange, label }: { value: string; onChange: (m
     <input aria-label={label} aria-invalid={bad} value={text} placeholder="dd/mm"
       onChange={(e) => { setText(e.target.value); const md = parse(e.target.value); if (md) { setBad(false); onChange(md); } }}
       onBlur={() => setBad(!parse(text))}
-      className={cx('w-[4.5rem] h-9 rounded-lg border bg-white text-center font-mono text-sm tabular-nums text-stone-900 focus:outline-none focus:ring-2 focus:ring-mato-600/40',
+      className={cx('w-[4.5rem] h-9 rounded-lg border bg-white text-center font-code text-sm tabular-nums text-stone-900 focus:outline-none focus:ring-2 focus:ring-mato-600/40',
         bad ? 'border-red-600' : 'border-stone-900/15 focus:border-mato-600')} />
   );
 }

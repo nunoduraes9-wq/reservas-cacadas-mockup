@@ -40,12 +40,12 @@ export function Profile() {
       <PageHead title="Perfil e documentos" />
       <div className="px-4 space-y-4 pb-6">
         <div className="flex items-center gap-4 bg-white rounded-2xl border border-stone-900/[0.08] p-4">
-          <div className="h-14 w-14 rounded-full bg-mato-800 text-stone-50 flex items-center justify-center font-serif text-[22px] ring-2 ring-latao-300/60 ring-offset-2 ring-offset-white" aria-hidden>
+          <div className="h-14 w-14 rounded-full bg-mato-800 text-stone-50 flex items-center justify-center font-display text-[22px] ring-2 ring-latao-300/60 ring-offset-2 ring-offset-white" aria-hidden>
             {me.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
           </div>
           <div className="min-w-0">
-            <div className="font-serif text-[20px] leading-tight text-stone-900">{me.name}</div>
-            <div className="text-sm text-stone-500">Licença n.º <span className="font-mono">{p.licenceNumber}</span></div>
+            <div className="font-display text-[20px] leading-tight text-stone-900">{me.name}</div>
+            <div className="text-sm text-stone-500">Licença n.º <span className="font-code">{p.licenceNumber}</span></div>
           </div>
         </div>
         <Card title="Licença e seguro">
@@ -146,7 +146,7 @@ function Documents() {
             {result && (
               <div className={cx('rounded-lg p-3 text-sm', result.status === 'verificado' ? 'bg-mato-50 text-mato-900' : 'bg-red-50 text-red-900')} role="status">
                 <div className="font-medium">{result.status === 'verificado' ? 'Documento verificado' : 'Documento rejeitado'}</div>
-                <div className="text-xs mt-1">Lido do documento: n.º <span className="font-mono">{result.number}</span> · {result.holderName} · válido até {fmtDate(result.validUntil)}</div>
+                <div className="text-xs mt-1">Lido do documento: n.º <span className="font-code">{result.number}</span> · {result.holderName} · válido até {fmtDate(result.validUntil)}</div>
                 {result.rejectReason && <div className="text-xs mt-1">{result.rejectReason} Carregue outro ficheiro.</div>}
               </div>
             )}

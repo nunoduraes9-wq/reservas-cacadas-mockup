@@ -33,7 +33,7 @@ function Shell({ children }: { children: ReactNode }) {
       <div className="flex-1 min-w-0">
         <header className="bg-white border-b border-stone-900/[0.08] px-8 h-16 flex justify-between items-center">
           <div className="text-[15px] font-medium text-stone-900">Administração da plataforma</div>
-          <div className="text-xs text-stone-500">agora <span className="font-mono">{fmtDateTime(s.now)}</span></div>
+          <div className="text-xs text-stone-500">agora <span className="font-code">{fmtDateTime(s.now)}</span></div>
         </header>
         <nav className="md:hidden flex flex-wrap gap-1 p-2">{NAV.map(([to, label]) => <NavLink key={to} to={`/a/${to}`} className={({ isActive }) => cx('text-xs px-2 py-1 rounded-md', isActive ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-700')}>{label}</NavLink>)}</nav>
         <main className="px-8 py-8 max-w-[1440px]">{children}</main>
@@ -42,7 +42,7 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-const H1 = ({ children }: { children: ReactNode }) => <h1 className="font-serif text-[34px] leading-tight text-stone-900 mb-6">{children}</h1>;
+const H1 = ({ children }: { children: ReactNode }) => <h1 className="font-display text-[34px] leading-tight text-stone-900 mb-6">{children}</h1>;
 
 export function AdminRoutes() {
   return (
@@ -171,7 +171,7 @@ function Payments() {
         <Table head={['Referência', 'Caçador', 'Jornada', 'Montante', 'Prazo', '']} rows={transfers.map((p) => {
           const b = E.getBooking(s, p.bookingId);
           const j = E.getJornada(s, b.jornadaId);
-          return [<span key="r" className="font-mono">{p.reference}</span>, E.userName(s, b.hunterId), `${fmtDate(j.date)} · ${E.getZone(s, j.zoneId).name}`, eur(p.amount),
+          return [<span key="r" className="font-code">{p.reference}</span>, E.userName(s, b.hunterId), `${fmtDate(j.date)} · ${E.getZone(s, j.zoneId).name}`, eur(p.amount),
             fmtDateTime(b.holdExpiresAt), <Button key="c" small onClick={() => act((d) => E.confirmPayment(d, me.id, p.id), `Recebimento confirmado (${p.reference}).`)}>Confirmar recebimento</Button>];
         })} empty="Sem transferências pendentes." />
       </Card>
@@ -251,7 +251,7 @@ function Complaints() {
             <p className="text-xs text-stone-500 mt-1">De {E.userName(s, c.fromUserId)} · {fmtDateTime(c.createdAt)} · estado: {c.status}</p>
             {b && (
               <div className="mt-3 text-sm bg-stone-50 rounded p-2">
-                Reserva <span className="font-mono">{b.code}</span> · {E.getZone(s, E.getJornada(s, b.jornadaId).zoneId).name} · {fmtDate(E.getJornada(s, b.jornadaId).date)} <BookingChip b={b} />
+                Reserva <span className="font-code">{b.code}</span> · {E.getZone(s, E.getJornada(s, b.jornadaId).zoneId).name} · {fmtDate(E.getJornada(s, b.jornadaId).date)} <BookingChip b={b} />
                 {(() => { const d = s.declarations.find((x) => x.bookingId === b.id); return d?.correction ? <div className="text-xs mt-1">Correção: {JSON.stringify(d.correction.before)} → {JSON.stringify(d.correction.after)} — {d.correction.reason}</div> : null; })()}
               </div>
             )}

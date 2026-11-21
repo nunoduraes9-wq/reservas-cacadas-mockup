@@ -28,11 +28,11 @@ Depois abra http://localhost:5173.
 | `npm run build` | Verificação de tipos e build de produção |
 | `docker compose up --build` | Constrói a imagem (com os testes) e serve o mockup em http://localhost:8080 |
 
-O estado fica guardado em `localStorage` (chave `jornada-mockup-v4`; os filtros da pesquisa ficam em `sessionStorage`, por utilizador). Use **⚙ Demo → Repor dados de demonstração** para recomeçar a partir dos dados de exemplo.
+O estado fica guardado em `localStorage` (chave `jornada-mockup-v4`; os filtros da pesquisa ficam em `sessionStorage`, por utilizador). Use **Demo > Repor dados de demonstração** para recomeçar a partir dos dados de exemplo.
 
 ## Utilizadores de demonstração
 
-O ecrã inicial é um login fictício: basta clicar num utilizador. Também pode trocar de utilizador a qualquer momento no menu ⚙ Demo.
+O ecrã inicial é um login fictício: basta clicar num utilizador. Também pode trocar de utilizador a qualquer momento no menu Demo.
 
 | Perfil | Utilizador | Notas |
 |---|---|---|
@@ -49,7 +49,7 @@ O ecrã inicial é um login fictício: basta clicar num utilizador. Também pode
 
 Todos os nomes, NIF, IBAN, telefones e emails são fictícios.
 
-## O menu ⚙ Demo
+## O menu Demo
 
 O botão flutuante no canto inferior direito está em todos os ecrãs.
 
@@ -63,27 +63,27 @@ O botão flutuante no canto inferior direito está em todos os ecrãs.
 
 Comece cada um com **Repor dados de demonstração**.
 
-1. **Reservar e pagar.** Ana → Pesquisar, toque em *Perdiz-vermelha* na fila de espécies, depois Filtros → Região *Alentejo* → ZCM de Vale Fictício 26/11 (105,00 €) → Reservar → Continuar → MB WAY → Pagar. Ao fim de cerca de 5 s: código e QR, e aparecem o ponto de encontro e o perímetro exatos.
-2. **Transferência expirada.** Bruno → mesma jornada → Transferência bancária → Pagar. ⚙ Demo `+48 h`. A reserva aparece como "Expirada" e as vagas livres voltam de 7 para 8.
-3. **Sorteio.** Marta → Inscritos → jornada de 22/11 (sorteio) → Realizar sorteio. Os 4 residentes saem primeiro, depois outros 4, e os 4 suplentes ficam numerados de 1 a 4. A semente é mostrada e registada. Diogo → Reservas → Candidaturas → Pagar.
-4. **Cancelar com revenda.** Depois do cenário 1: Ana → Reservas → a reserva → Cancelar reserva (a confirmação mostra os resultados 102,50 € / sem reembolso). O Bruno reserva a mesma jornada ("Vaga de revenda"). A Ana vê "Reembolso: 102,50 €". Em Marta → Financeiro → Extrato por reserva: a reserva da Ana mostra entidade 0,00 € e plataforma 2,50 €; a do Bruno mostra 95,00 € e 10,00 €.
-5. **Cancelar sem revenda.** Carla → a sua reserva de 29/11 (Ribeira Fictícia) → Cancelar. ⚙ Demo: escolha essa jornada → Ir para a data da jornada. Resultado: "Não revendida", sem reembolso, entidade 95,00 €, plataforma 10,00 €.
-6. **A entidade cancela.** Marta → Jornadas → Lista → 01/12 (Lebre, feriado, esgotada, 6 reservas) → Cancelar. A confirmação anuncia uma penalização de 2,50 € por reserva (15,00 € no total). Depois: 6 reembolsos de 105,00 € e "Cancelada pela entidade". Financeiro → "Penalizações por jornadas canceladas" mostra 6 × 2,50 € = 15,00 €.
-7. **Terreno sem rede.** Marta → Terreno (jornada de hoje) → 📷 Ler QR → Ana. Ana → ⚙ Demo `Sem rede` → Jornada → Registar resultado → 2 perdizes → Usar localização atual → Guardar ("Guardado no telemóvel…"). ⚙ Demo `Online` → "Sincronizado". Marta → Terreno → Validar.
-8. **Zero abates vs sem resposta.** Marta → Terreno (jornada de 05/11) ou Relatórios. "Zero abates" (Carla) e "Sem resposta" (Diogo) aparecem em linhas e contagens separadas.
-9. **Adesão.** Sofia → Jornadas: aparece a faixa e "Publicar" está desativado. Administração → Entidades e zonas → Aprovar *Associação Caça Serra Exemplo* e Validar *ZCM da Serra Exemplo*. Sofia → Jornadas → Publicar o rascunho. Ana → Pesquisar, *Javali* / *Trás-os-Montes*: a jornada aparece.
+1. **Reservar e pagar.** Ana > Pesquisar, toque em *Perdiz-vermelha* na fila de espécies, depois Filtros > Região *Alentejo* > ZCM de Vale Fictício 26/11 (105,00 €) > Reservar > Continuar > MB WAY > Pagar. Ao fim de cerca de 5 s: código e QR, e aparecem o ponto de encontro e o perímetro exatos.
+2. **Transferência expirada.** Bruno > mesma jornada > Transferência bancária > Pagar. No menu Demo, `+48 h`. A reserva aparece como "Expirada" e as vagas livres voltam de 7 para 8.
+3. **Sorteio.** Marta > Inscritos > jornada de 22/11 (sorteio) > Realizar sorteio. Os 4 residentes saem primeiro, depois outros 4, e os 4 suplentes ficam numerados de 1 a 4. A semente é mostrada e registada. Diogo > Reservas > Candidaturas > Pagar.
+4. **Cancelar com revenda.** Depois do cenário 1: Ana > Reservas > a reserva > Cancelar reserva (a confirmação mostra os resultados 102,50 € / sem reembolso). O Bruno reserva a mesma jornada ("Vaga de revenda"). A Ana vê "Reembolso: 102,50 €". Em Marta > Financeiro > Extrato por reserva: a reserva da Ana mostra entidade 0,00 € e plataforma 2,50 €; a do Bruno mostra 95,00 € e 10,00 €.
+5. **Cancelar sem revenda.** Carla > a sua reserva de 29/11 (Ribeira Fictícia) > Cancelar. Demo: escolha essa jornada > Ir para a data da jornada. Resultado: "Não revendida", sem reembolso, entidade 95,00 €, plataforma 10,00 €.
+6. **A entidade cancela.** Marta > Jornadas > Lista > 01/12 (Lebre, feriado, esgotada, 6 reservas) > Cancelar. A confirmação anuncia uma penalização de 2,50 € por reserva (15,00 € no total). Depois: 6 reembolsos de 105,00 € e "Cancelada pela entidade". Financeiro > "Penalizações por jornadas canceladas" mostra 6 × 2,50 € = 15,00 €.
+7. **Terreno sem rede.** Marta > Terreno (jornada de hoje) > Ler QR > Ana. Ana > Demo `Sem rede` > Jornada > Registar resultado > 2 perdizes > Usar localização atual > Guardar ("Guardado no telemóvel…"). Demo `Online` > "Sincronizado". Marta > Terreno > Validar.
+8. **Zero abates vs sem resposta.** Marta > Terreno (jornada de 05/11) ou Relatórios. "Zero abates" (Carla) e "Sem resposta" (Diogo) aparecem em linhas e contagens separadas.
+9. **Adesão.** Sofia > Jornadas: aparece a faixa e "Publicar" está desativado. Administração > Entidades e zonas > Aprovar *Associação Caça Serra Exemplo* e Validar *ZCM da Serra Exemplo*. Sofia > Jornadas > Publicar o rascunho. Ana > Pesquisar, *Javali* / *Trás-os-Montes*: a jornada aparece.
 
 ## Mais para experimentar
 
 Comece com **Repor dados de demonstração**.
 
 - **Pesquisa com várias coisas ao mesmo tempo.** Toque em *Galinhola* e *Javali* na fila de espécies e, em Filtros, em *Alentejo* e *Beira Interior*. Aparecem as jornadas de qualquer uma das espécies em qualquer uma das regiões.
-- **Reservar para amigos, com almoço.** Bruno → Perfil → Amigos → Sincronizar contactos (no PC usa uma agenda de exemplo; no Android abre a agenda verdadeira). Depois, jornada de 26/11 → Reservar → Continuar → marque a Ana e a Carla e o almoço para quem quiser. Um só pagamento e uma senha para cada um. O Eduardo aparece bloqueado (seguro caducado).
+- **Reservar para amigos, com almoço.** Bruno > Perfil > Amigos > Sincronizar contactos (no PC usa uma agenda de exemplo; no Android abre a agenda verdadeira). Depois, jornada de 26/11 > Reservar > Continuar > marque a Ana e a Carla e o almoço para quem quiser. Um só pagamento e uma senha para cada um. O Eduardo aparece bloqueado (seguro caducado).
 - **Preço para residentes.** A jornada de coelho-bravo de 17/12 (Vale Fictício) custa 52,50 € ao público e 31,50 € a residentes: compare a Ana com a Carla.
-- **Documentos lidos sozinhos.** Eduardo → a jornada de 26/11 diz "Atualize a licença ou o seguro". Perfil → Carregar documento → Seguro → exemplo *caducado* (rejeitado) e depois *válido* (verificado, com a validade lida do documento). A reserva fica disponível.
-- **Mapa do ICNF.** Em qualquer mapa, ligue "Zonas de caça (ICNF)" e toque numa zona para ver o nome e o número de processo. Marta → Zonas → Nova zona → código de processo `2540` → *Ir buscar os dados ao ICNF*: vem o nome e o perímetro oficial da ZCM de Alenquer.
-- **Preços e extras da entidade.** Marta → Jornadas → Nova jornada → "Preços próprios e extras".
-- **Sugestões.** Caçador → Perfil → Reclamações e sugestões; entidade → Sugestões. A administração responde em Reclamações e sugestões.
+- **Documentos lidos sozinhos.** Eduardo > a jornada de 26/11 diz "Atualize a licença ou o seguro". Perfil > Carregar documento > Seguro > exemplo *caducado* (rejeitado) e depois *válido* (verificado, com a validade lida do documento). A reserva fica disponível.
+- **Mapa do ICNF.** Em qualquer mapa, ligue "Zonas de caça (ICNF)" e toque numa zona para ver o nome e o número de processo. Marta > Zonas > Nova zona > código de processo `2540` > *Ir buscar os dados ao ICNF*: vem o nome e o perímetro oficial da ZCM de Alenquer.
+- **Preços e extras da entidade.** Marta > Jornadas > Nova jornada > "Preços próprios e extras".
+- **Sugestões.** Caçador > Perfil > Reclamações e sugestões; entidade > Sugestões. A administração responde em Reclamações e sugestões.
 
 ## Mapa do código
 

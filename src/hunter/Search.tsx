@@ -190,12 +190,12 @@ function ResultCard({ id }: { id: string }) {
         <div className="flex items-start justify-between gap-3">
           <div className="font-medium text-stone-900 leading-snug">{z.name}</div>
           <div className="text-right flex-none">
-            <div className="font-medium text-stone-900 tabular-nums whitespace-nowrap">{eur(total)}</div>
+            <div className="font-display text-[19px] leading-tight text-stone-900 whitespace-nowrap">{eur(total)}</div>
             <div className="text-[11px] text-stone-500 whitespace-nowrap">{mine < j.basePrice ? 'o seu preço' : 'total c/ taxa'}</div>
           </div>
         </div>
         <div className="text-sm text-stone-600 mt-0.5">{j.species.map(speciesLabel).join(', ')} · {j.modality}</div>
-        <div className="text-xs text-stone-500 mt-1">{z.region} · <span className="font-mono">{j.startTime}</span> · {j.admissionMode === 'sorteio' ? 'sorteio' : 'reserva imediata'}</div>
+        <div className="text-xs text-stone-500 mt-1">{z.region} · <span className="font-code">{j.startTime}</span> · {j.admissionMode === 'sorteio' ? 'sorteio' : 'reserva imediata'}</div>
         <div className="mt-2.5 flex items-center gap-2">
           <Meter value={j.slots - free} max={j.slots} className="flex-1" />
           <span className="text-xs text-stone-600 whitespace-nowrap">{free} de {j.slots} vagas</span>

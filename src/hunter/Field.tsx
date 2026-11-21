@@ -45,7 +45,7 @@ export function FieldDay() {
             <ul className="space-y-1">
               {candidates.map((b) => {
                 const j = E.getJornada(s, b.jornadaId);
-                return <li key={b.id}><Link className="flex items-center gap-3 rounded-lg p-1 hover:bg-stone-50" to={`/c/terreno/${b.id}`}><DateTile seed={j.zoneId} date={j.date} small /><span className="text-sm"><span className="block font-medium text-stone-900">{E.getZone(s, j.zoneId).name}</span><span className="font-mono text-xs text-stone-500">{b.code}</span></span></Link></li>;
+                return <li key={b.id}><Link className="flex items-center gap-3 rounded-lg p-1 hover:bg-stone-50" to={`/c/terreno/${b.id}`}><DateTile seed={j.zoneId} date={j.date} small /><span className="text-sm"><span className="block font-medium text-stone-900">{E.getZone(s, j.zoneId).name}</span><span className="font-code text-xs text-stone-500">{b.code}</span></span></Link></li>;
               })}
             </ul>
           </Card>
@@ -58,7 +58,7 @@ export function FieldDay() {
         <Card title="Fila de sincronização">
           {queue.length === 0 ? <p className="text-sm text-stone-500">Nada por enviar.</p> : (
             <ul className="text-sm space-y-1">
-              {queue.map((d) => <li key={d.id} className="flex items-start gap-2"><CloudOff aria-hidden size={16} strokeWidth={1.5} className="mt-0.5 text-amber-700 flex-none" /><span><span className="font-mono text-xs">{E.getBooking(s, d.bookingId).code}</span> · {declStatusText(d)} <span className="text-xs text-stone-500">({fmtDateTime(d.declaredAt)})</span></span></li>)}
+              {queue.map((d) => <li key={d.id} className="flex items-start gap-2"><CloudOff aria-hidden size={16} strokeWidth={1.5} className="mt-0.5 text-amber-700 flex-none" /><span><span className="font-code text-xs">{E.getBooking(s, d.bookingId).code}</span> · {declStatusText(d)} <span className="text-xs text-stone-500">({fmtDateTime(d.declaredAt)})</span></span></li>)}
             </ul>
           )}
           <p className="text-xs text-stone-500 mt-2">As declarações guardadas sem rede são enviadas automaticamente quando a ligação voltar.</p>
@@ -92,14 +92,14 @@ function FieldBooking({ b }: { b: Booking }) {
           <DateTile seed={z.id} date={j.date} small />
           <div className="flex-1 min-w-0">
             <div className="font-medium text-stone-900">{z.name}</div>
-            <div className="text-sm text-stone-600"><span className="font-mono text-xs">{j.startTime}–{j.endTime}</span> · {fmtDate(j.date)}</div>
+            <div className="text-sm text-stone-600"><span className="font-code text-xs">{j.startTime}–{j.endTime}</span> · {fmtDate(j.date)}</div>
             <div className="mt-1.5"><BookingChip b={b} /></div>
           </div>
         </div>
         {b.status === 'confirmada' && (
           <div className="text-center mt-4 pt-4 border-t border-dashed border-stone-900/15">
             <QRCodeSVG value={b.code} size={148} fgColor="#1f1b16" className="inline-block" />
-            <div className="font-mono text-lg tracking-wide text-stone-900">{b.code}</div>
+            <div className="font-code text-lg tracking-wide text-stone-900">{b.code}</div>
             <div className="text-xs text-stone-500">Mostre o QR à entidade para registar a presença.</div>
           </div>
         )}
@@ -136,7 +136,7 @@ function FieldBooking({ b }: { b: Booking }) {
                 <span className="flex items-center gap-3 text-[15px] text-stone-900"><SpeciesSeal species={sp} />{speciesLabel(sp)}</span>
                 <div className="flex items-center gap-3">
                   <button type="button" aria-label={`Menos ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: Math.max(0, (qty[sp] ?? 0) - 1) })} className="h-11 w-11 rounded-full border border-stone-900/15 bg-white flex items-center justify-center text-stone-700 hover:bg-stone-100 active:scale-[0.97] transition-[background-color,transform] duration-150"><Minus aria-hidden size={18} strokeWidth={1.5} /></button>
-                  <span className="w-8 text-center font-serif text-[26px] tabular-nums text-stone-900" aria-live="polite">{qty[sp] ?? 0}</span>
+                  <span className="w-8 text-center font-display text-[26px] tabular-nums text-stone-900" aria-live="polite">{qty[sp] ?? 0}</span>
                   <button type="button" aria-label={`Mais ${speciesLabel(sp)}`} onClick={() => setQty({ ...qty, [sp]: (qty[sp] ?? 0) + 1 })} className="h-11 w-11 rounded-full bg-mato-700 flex items-center justify-center text-white hover:bg-mato-800 active:scale-[0.97] transition-[background-color,transform] duration-150"><Plus aria-hidden size={18} strokeWidth={1.5} /></button>
                 </div>
               </div>
